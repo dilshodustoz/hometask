@@ -130,7 +130,6 @@
     const spOk = (i, n, txt) => { const s = M.A[i].sp[n]; return okText("A" + i + "." + n, txt, s.ah, s.cs); };
     const spAns = (i, n) => { const s = M.A[i].sp[n]; return s.o.find(o => spOk(i, n, o)) || ""; };
     const cWord = i => M.C[i].o[keyOf("C", i)] || "";
-    const shuf = (a, sd) => ctx.order(a.length, sd).map(j => a[j]);
     const ruleOf = t => (M.rules || []).filter(r => r.type === t)[0];
     const praise = () => ["Barakalla!", "Zo'r!", "To'g'ri!", "Ajoyib!", "Mana bu boshqa gap!"][Math.floor(Math.random() * 5)];
     const dots = m => `<div class="og-miss">${[0, 1, 2].map(n => `<i class="${m > n ? "on" : ""}"></i>`).join("")}</div>`;
@@ -154,6 +153,18 @@
     Q.push(...lagC);
     (M.D || []).forEach((_, i) => Q.push("D" + i));
     const BASE = Q.length;
+    // 28.11: to'g'ri javob o'rni muvozanatli — ketma-ket har 4 ta savolda 1-2-3-4 o'rinlar bir martadan (aralash),
+    // shuning uchun bir o'quvchida javob bir joyga to'planib qolmaydi (o'quvchi fikri: "ko'pincha 4-variant").
+    const SLOT = {};
+    { let blk = [], m = 0;
+      Q.forEach(q => { const k = q.replace(/\d+$/, ""), i = +q.slice(k.length);
+        const ids = k === "B" || k === "D" || k === "Cm" ? [q] : k === "Af" ? ((M.A[i] || {}).sp || []).map((_, n) => q + "." + n) : [];
+        ids.forEach(id => { if (!blk.length) blk = ctx.order(4, seed("slot" + (m++))); SLOT[id] = blk.shift(); });
+      }); }
+    const slotFor = (id, suf) => { const base = id.split("~")[0], s0 = SLOT[base + suf]; if (s0 == null || id === base) return s0;
+      const o = ctx.order(4, seed("rep" + id + suf)); return o[0] !== s0 ? o[0] : o[1]; };   // takrorda boshqa o'rin
+    const place = (n, ok, slot, sd) => { const o = ctx.order(n, sd); if (ok < 0 || ok >= n || slot == null) return o;
+      const r = o.filter(j => j !== ok); r.splice(slot % n, 0, ok); return r; };
     Q.push(...G.extra);   // qayta chiqadigan kartalar (qayta yuklanganda ham)
     let pos = 0, shownTip = {};
     const doneN = () => Object.keys(G.done).length;
@@ -229,7 +240,7 @@
 
     // ---------- B / C / D: variant tanlash (to'g'ri topmaguncha) ----------
     function mc(id, k, i, rep) {
-      const x = M[k][i], ord = ctx.order(x.o.length, ctx.KEY + k + i + (rep ? id : ""));
+      const x = M[k][i], ord = place(x.o.length, keyOf(k, i), slotFor(id, ""), ctx.KEY + k + i + (rep ? id : ""));
       const lab = { B: ["🧠 Qoida", "To'g'ri variantni tanlang"], C: ["🔤 O'z so'zingiz", "Qaysi biri to'g'ri yozilgan?"], D: ["📖 Reading sinonim", "Matnda shu ma'no boshqa so'z bilan berilgan. Qaysi biri?"] }[k];
       const q = k === "D" ? `<div class="og-q" style="font-size:1.5rem;text-align:center;margin:10px 0 18px">${esc(x.q)} = ?</div>` : `<div class="og-ex">${esc(x.q).replace(/_{2,}/, '<span class="og-gap">?</span>')}</div>`;
       let miss = 0;
@@ -306,7 +317,7 @@
         B.innerHTML = `<div class="og-card"><span class="og-tag">✍️ ${i + 1}-gap · ${rep ? "🔁 Takror" : "2-qadam"}</span><span class="og-tag or">${esc(x.type)}</span>
           <div class="og-q">To'g'risini tanlang <span style="color:var(--muted);font-size:.9rem;font-weight:600">(${esc(orig)})</span></div>
           <div class="og-ed">${h}</div><div id="ogH">${spMiss >= 2 && x.izoh ? `<div class="og-hint">💡 <b>Yordam:</b> ${esc(x.izoh)}</div>` : ""}</div>
-          <div class="og-opts">${shuf(s.o, ctx.KEY + id + n).map((o, m) => `<button class="og-o" data-v="${esc(o)}"><kbd>${m + 1}</kbd><span>${esc(o)}</span></button>`).join("")}</div></div>`;
+          <div class="og-opts">${place(s.o.length, s.o.indexOf(spAns(i, n)), slotFor(id, "." + n), ctx.KEY + id + n).map(j => s.o[j]).map((o, m) => `<button class="og-o" data-v="${esc(o)}"><kbd>${m + 1}</kbd><span>${esc(o)}</span></button>`).join("")}</div></div>`;
         F.className = "og-ft"; F.innerHTML = `<div class="og-fn" style="text-align:center">${x.sp.length > 1 ? `${n + 1}-joy (${x.sp.length} tadan)` : "Variantni bosing"}</div>`;
         B.querySelectorAll(".og-o").forEach(b => b.onclick = () => {
           const v = b.dataset.v;

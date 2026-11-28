@@ -149,7 +149,7 @@ td.m{font-family:var(--f-mono);font-size:.85rem}
       <button class="btn" id="bReplay" title="Shift+Enter">⟲ Gapni qayta</button>
       <button class="btn" id="bBack">◀ 3 s oldindan</button>
       <button class="btn" id="bWord">🔤 Faqat so'z</button>
-      <button class="btn" id="bSlow" aria-pressed="false">🐢 0.75×</button>
+      <button class="btn" id="bSlow" title="Tezlik: 0.75× · 1× · 1.25× · 1.5×">⏱ 1×</button>
       <button class="btn" id="bGive">Ko'rsat</button>
       <button class="btn" id="bPause">⏸ To'xtat</button>
       <button class="btn" id="bEnd">Yakunlash</button>
@@ -303,7 +303,10 @@ async function loadAudio(id){
   const [t,p]=id.split("_"),urls=[CDN+t+"/"+p+".m4a","../audio/listening/"+t+"/"+p+".m4a"];
   let last;for(const u of urls){try{const r=await fetch(u);if(!r.ok)throw new Error("audio "+r.status);const b=URL.createObjectURL(await r.blob());blobs[id]=b;return b;}catch(e){last=e;}}
   throw last;}
-let rate=1;
+const RATES=[0.75,1,1.25,1.5];
+let rate=(()=>{try{const r=+localStorage.getItem("ad_rate");return RATES.includes(r)?r:1;}catch(e){return 1;}})();
+function rateUI(){const b=$("bSlow");if(!b)return;b.textContent=(rate<1?"🐢 ":rate>1?"🐇 ":"⏱ ")+rate+"×";b.classList.toggle("primary",rate!==1);b.setAttribute("aria-label","Tezlik "+rate+"×, o'zgartirish uchun bosing");}
+function setRate(r){rate=r;try{localStorage.setItem("ad_rate",String(r));}catch(e){}audio.playbackRate=rate;if(S)S.rates[rate]=1;rateUI();}
 
 /* ---------- state ---------- */
 let V=1,P=null,S=null,raf=0;
@@ -317,7 +320,7 @@ function initUI(){
   $("bCheck").onclick=check; $("bReplay").onclick=()=>replay("chunk"); $("bBack").onclick=()=>replay("back");
   $("bWord").onclick=()=>replay("word"); $("bGive").onclick=give; $("bEnd").onclick=()=>finish();
   $("bPause").onclick=togglePause;
-  $("bSlow").onclick=()=>{rate=rate===1?0.75:1;$("bSlow").setAttribute("aria-pressed",rate<1);$("bSlow").classList.toggle("primary",rate<1);audio.playbackRate=rate;};
+  $("bSlow").onclick=()=>setRate(RATES[(RATES.indexOf(rate)+1)%RATES.length]);rateUI();
   document.addEventListener("keydown",e=>{
     if(!S) return;
     if(e.key==="Enter"&&e.shiftKey){e.preventDefault();replay("chunk");return;}
@@ -343,7 +346,7 @@ async function start(){
   try{audio.src=await loadAudio(P.id);}catch(e){$("spT").textContent="Audio yuklanmadi";$("spP").textContent="Internetni tekshirib, qayta urinib ko'ring.";return;}
   audio.playbackRate=rate;
   const [a,b]=$("range").value.split("-").map(Number);
-  S={V,part:P.id,from:a,to:b,cur:a,state:"idle",level:1,streak:0,hard:0,t0:Date.now(),plans:{},replays:0,log:[],pred:{ok:0,n:0},cards:[],remed:null,levelHist:[]};
+  S={V,part:P.id,from:a,to:b,cur:a,state:"idle",level:1,streak:0,hard:0,t0:Date.now(),plans:{},replays:0,log:[],pred:{ok:0,n:0},cards:[],remed:null,levelHist:[],rates:{[rate]:1}};
   $("splash").hidden=true;$("res").hidden=true;$("hist").innerHTML="";
   try{$("stage").scrollIntoView({behavior:"smooth",block:"start"});}catch(e){}
   if(V===5){$("pending").hidden=false;$("pending").innerHTML="";}
@@ -357,7 +360,7 @@ function stops(ci){ if(S.remed) return true; return plan(ci).length>0; }
 /* ---------- playback loop ---------- */
 let stopTime=null,playEnd=null,onStop=null;
 function stopLoop(){cancelAnimationFrame(raf);raf=0;}
-function playSeg(from,to,cb){audio.currentTime=Math.max(0,from);audio.playbackRate=rate;stopTime=to;onStop=cb;audio.play().catch(()=>{});loop();}
+function playSeg(from,to,cb,r){audio.currentTime=Math.max(0,from);audio.playbackRate=r||rate;stopTime=to;onStop=cb;audio.play().catch(()=>{});loop();}
 function loop(){stopLoop();const tick=()=>{
   const t=audio.currentTime;
   if(S) highlight(t);
@@ -367,7 +370,7 @@ function loop(){stopLoop();const tick=()=>{
 
 function playFrom(ci,t){ // continuous mode across chunks
   S.cur=ci;render(ci);S.state="flow";
-  setCtrl(V===5?["bPause","bEnd"]:["bPause","bEnd"]);
+  setCtrl(["bPause","bSlow","bEnd"]);
   audio.currentTime=t;audio.playbackRate=rate;stopTime=null;audio.play().catch(()=>{});loop();}
 function flowTick(t){
   const c=P.chunks[S.cur];
@@ -519,7 +522,7 @@ function replay(kind,auto){
   if(kind==="chunk") playSeg(c.s,c.stopAt,focusFirst);
   else if(kind==="back") playSeg(Math.max(c.s,w.s-3),c.stopAt,focusFirst);
   else { const prev=c.words[w.wi-1]; const from=Math.max(c.s, prev? prev.s : w.s-0.15); const wl=c.words[(b?b.ids[b.ids.length-1]:0)];
-    const old=rate;rate=Math.min(rate,0.85);playSeg(from,wl.e+0.18,()=>{rate=old;audio.playbackRate=rate;focusFirst();});}
+    playSeg(from,wl.e+0.18,()=>{audio.playbackRate=rate;focusFirst();},Math.min(rate,0.85));}
 }
 function togglePause(){if(!S)return;if(audio.paused){audio.play();$("bPause").textContent="⏸ To'xtat";loop();}else{audio.pause();$("bPause").textContent="▶ Davom";}}
 
@@ -583,7 +586,8 @@ function finish(){
   const wrong=L.filter(l=>!l.first);
   const cat=l=>{const t=canon(l.typed[0]||""),g=canon(l.ans);if(!t)return l.timeout?"ulgurmadi":"bo'sh";if(g===t+"s"||t===g+"s")return "-s qo'shimcha";const d=lev(t,g)[t.length][g.length];return d<=2&&g.length>3?"imlo":"boshqa so'z";};
   const cats={};wrong.forEach(l=>{const c=cat(l);cats[c]=(cats[c]||0)+1;});
-  const prev=store("ad_hist")||[];const rec={v:V,part:P.id,n,first,date:new Date().toISOString().slice(0,16),mins};
+  const spd=Object.keys(S.rates).map(Number).sort((a,b)=>a-b).map(r=>r+"×").join("/");
+  const prev=store("ad_hist")||[];const rec={v:V,part:P.id,n,first,date:new Date().toISOString().slice(0,16),mins,sp:spd};
   store("ad_hist",[rec].concat(prev).slice(0,20));
   const pct=n?Math.round(first/n*100):0;
   let h=`<h2>Natija · ${VERS[V-1].name}${S.remed?" (xatolar ustida)":""}</h2>
@@ -592,6 +596,7 @@ function finish(){
    <div class="stat"><b>${L.reduce((s,l)=>s+l.miss,0)}</b><span>jami xato urinish</span></div>
    <div class="stat"><b>${S.replays}</b><span>o'zi bosgan qayta eshitish</span></div>
    <div class="stat"><b>${mins}</b><span>daqiqa</span></div>
+   <div class="stat"><b>${spd}</b><span>tezlik</span></div>
    ${V===2?`<div class="stat"><b>${S.pred.ok}/${S.pred.n}</b><span>so'z turi to'g'ri taxmin</span></div>`:""}
    ${V===4?`<div class="stat"><b>${Math.max(1,...S.levelHist,S.level)}</b><span>eng yuqori daraja</span></div>`:""}
   </div>`;
@@ -604,7 +609,7 @@ function finish(){
   if(prev.length) h+=`<p class="note">Oldingi urinishlar: ${prev.slice(0,5).map(r=>`V${r.v} ${r.part}: ${r.first}/${r.n}`).join(" · ")}</p>`;
   h+=`<p class="note" id="sendSt">Natija ustozga yuborilmoqda…</p>`;
   $("res").innerHTML=h;$("res").hidden=false;
-  if(n) sendLog({v:V,part:P.id,r:S.remed?1:0,rg:S.remed?"":(S.from+1)+"-"+(S.to+1),n,first,miss:L.reduce((s,l)=>s+l.miss,0),rep:S.replays,min:+mins,
+  if(n) sendLog({v:V,part:P.id,r:S.remed?1:0,rg:S.remed?"":(S.from+1)+"-"+(S.to+1),n,first,miss:L.reduce((s,l)=>s+l.miss,0),rep:S.replays,min:+mins,sp:spd,
     pred:V===2?S.pred.ok+"/"+S.pred.n:"",lvl:V===4?Math.max(1,...S.levelHist,S.level):"",
     wrong:wrong.slice(0,20).map(l=>l.ans+"="+(l.typed[0]||"-"))},$("sendSt"));
   else $("sendSt").textContent="";
