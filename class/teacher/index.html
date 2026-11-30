@@ -1464,6 +1464,8 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
   $("otherGo").onclick = () => showTab(sess ? sess.skill : "speaking");
 
   // ---------- Home task (uy vazifasi: Reading / Listening / Writing / Speaking) ----------
+  let hwAlias = {};   // NOM_YASHIR_ (30.11): test id -> o'quvchi ko'radigan nom ("Practice Test N")
+  try { hwAlias = JSON.parse(localStorage.getItem("hw_alias_c") || "{}"); } catch (e) {}
   let hwLog = null, hwCur = null, hwSk = "listening", wTasks = null, sTasks = null;
   const HW_LK = { reading: "cls_hw_test", listening: "cls_hw_ltest", writing: "cls_hw_wtask", speaking: "cls_hw_stask", drill: "cls_hw_dtask" };
   const HW_IC = { reading: "📖", listening: "🎧", writing: "✍️", speaking: "🎙", drill: "🎯" };
@@ -1784,7 +1786,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
   function hwLoad() {
     if (hwBusy) return; hwBusy = true;
     if (!hwLog) try { const j = localStorage.getItem("hw_log_c"); if (j) { hwLog = JSON.parse(j); hwShowList(); } } catch (e) {}
-    return api({ admin: "hw_list" }).finally(() => { hwBusy = false; }).then(r => { if (r.ok) { hwLog = Object.assign({}, r.log, hwClsMap(r.cls)); try { localStorage.setItem("hw_log_c", JSON.stringify(hwLog)); } catch (e) {} hwShowList(); spBackfill(); } else $("hwList").innerHTML = `<tr><td colspan="6">⚠️ ${CLS.esc(r.error)}</td></tr>`; })
+    return api({ admin: "hw_list" }).finally(() => { hwBusy = false; }).then(r => { if (r.ok) { if (r.alias) { hwAlias = r.alias; try { localStorage.setItem("hw_alias_c", JSON.stringify(hwAlias)); } catch (e) {} } hwLog = Object.assign({}, r.log, hwClsMap(r.cls)); try { localStorage.setItem("hw_log_c", JSON.stringify(hwLog)); } catch (e) {} hwShowList(); spBackfill(); } else $("hwList").innerHTML = `<tr><td colspan="6">⚠️ ${CLS.esc(r.error)}</td></tr>`; })
       .catch(e => { $("hwList").innerHTML = `<tr><td colspan="6">⚠️ ${CLS.esc(e.message)}</td></tr>`; });
   }
   // Darsdagi testlar (class_log.json): Home task ro'yxatida "🏫 Darsda" bo'lib turadi — natija + error log
@@ -1808,7 +1810,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
     const chat = String(CLS.GROUPS[group].chat);
     const rows = Object.keys(hwLog).filter(id => hwLog[id].chats[chat] && (hwLog[id].skill || "reading") === hwReal() && (hwReal() !== "writing" || isMM(hwLog[id].t) === (hwSk === "drill"))).map(id => Object.assign({ id: id, t: hwLog[id].t, skill: hwLog[id].skill || "reading", title: hwLog[id].title, cls: hwLog[id].cls || "" }, hwLog[id].chats[chat]))
       .sort((a, b) => (b.at || "").localeCompare(a.at || ""));
-    $("hwList").innerHTML = rows.length ? rows.map((h, i) => `<tr><td>${i + 1}</td><td>${h.skill === "speaking" ? (/^prep/.test(h.t) ? "📝" : "🎙") : h.skill === "writing" && isMM(h.t) ? "🎯" : HW_IC[h.skill] || "📖"} ${h.cls ? `<span class="badge b-warn" title="Darsda ishlangan test: natija va error log">🏫 Darsda</span> ` : ""}${CLS.esc(h.title)}${h.skill === "speaking" ? ` <span class="muted">· ${/^prep/.test(h.t) ? "preparation" : "mock"}</span>` : ""}</td><td>${CLS.esc(h.deadline_text)}</td>
+    $("hwList").innerHTML = rows.length ? rows.map((h, i) => `<tr><td>${i + 1}</td><td>${h.skill === "speaking" ? (/^prep/.test(h.t) ? "📝" : "🎙") : h.skill === "writing" && isMM(h.t) ? "🎯" : HW_IC[h.skill] || "📖"} ${h.cls ? `<span class="badge b-warn" title="Darsda ishlangan test: natija va error log">🏫 Darsda</span> ` : ""}${CLS.esc(h.title)}${hwAlias[h.t] && (h.skill === "reading" || h.skill === "listening") ? ` <span class="muted" style="font-size:.8rem" title="O'quvchilar kabinetda va test sahifasida shu nomni ko'radi">· 👁 ${CLS.esc(hwAlias[h.t])}</span>` : ""}${h.skill === "speaking" ? ` <span class="muted">· ${/^prep/.test(h.t) ? "preparation" : "mock"}</span>` : ""}</td><td>${CLS.esc(h.deadline_text)}</td>
       <td>${fmtAt(h.at)} · ${h.sent.length} ta${h.fail && h.fail.length ? ` <span class="badge b-bad">${h.fail.length} bormadi</span>` : ""}</td>
       <td id="hwc_${h.id}">—</td><td style="white-space:nowrap"><button class="btn btn-secondary btn-sm" data-id="${h.id}">Kim topshirdi</button> ${h.cls ? "" : `<button class="btn btn-secondary btn-sm" data-del="${h.id}" title="Vazifani ro'yxatdan (va o'quvchi kabinetidan) o'chirish">🗑</button>`}</td></tr>`).join("")
       : `<tr><td colspan="6" class="muted">Bu guruhga hali ${HW_IC[hwSk] || ""} ${hwName(hwSk)} uy vazifasi yuborilmagan.</td></tr>`;
