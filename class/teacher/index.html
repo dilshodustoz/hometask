@@ -1804,6 +1804,42 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
     });
     return out;
   }
+  // MUDDAT_OZG_ (30.11): yuborilgan vazifa muddatini o'zgartirish (qayta yubormasdan; topshirmaganlarga "Muddat o'zgardi" xabari)
+  function hwDlOpen(id, chat) {
+    const h = hwLog[id], info = h && h.chats[chat]; if (!info) return;
+    let dlg = $("hwDlDlg");
+    if (!dlg) {
+      dlg = document.createElement("dialog"); dlg.id = "hwDlDlg";
+      dlg.style.cssText = "border:none;border-radius:16px;padding:20px;max-width:380px;width:calc(100% - 32px);box-shadow:0 20px 60px rgba(0,0,0,.3);background:var(--card,#fff);color:inherit";
+      dlg.innerHTML = `<div style="font-weight:700;font-size:17px;margin-bottom:4px">⏰ Muddatni o'zgartirish</div>
+        <div class="muted" id="hwDlT" style="font-size:.85rem;margin-bottom:12px"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><label style="flex:1"><span class="field-label">Sana</span><input class="field" id="hwDlDate" type="date"></label>
+        <label><span class="field-label">Soat</span><input class="field" id="hwDlTime" type="time" style="width:140px"></label></div>
+        <label style="display:flex;gap:8px;align-items:center;font-size:.9rem;margin-bottom:14px"><input type="checkbox" id="hwDlN" checked> Topshirmaganlarga "Muddat o'zgardi" xabari yuborilsin</label>
+        <div id="hwDlMsg" class="muted" style="font-size:.85rem;min-height:1.2em;margin-bottom:8px"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-secondary" id="hwDlX" type="button">Bekor qilish</button><button class="btn" id="hwDlOk" type="button">Saqlash</button></div>`;
+      document.body.appendChild(dlg);
+      $("hwDlX").onclick = () => dlg.close();
+    }
+    const cur = new Date(info.deadline || Date.now()), tz = new Date(cur.getTime() + 5 * 3600000);   // Toshkent vaqti
+    $("hwDlT").textContent = `${h.title} · ${CLS.GROUPS[group].name} · hozirgi muddat: ${info.deadline_text || "—"}`;
+    $("hwDlDate").value = tz.toISOString().slice(0, 10); $("hwDlTime").value = tz.toISOString().slice(11, 16);
+    $("hwDlMsg").textContent = ""; $("hwDlOk").disabled = false; $("hwDlOk").textContent = "Saqlash";
+    $("hwDlOk").onclick = () => {
+      const date = $("hwDlDate").value, time = $("hwDlTime").value;
+      if (!date || !time) { $("hwDlMsg").textContent = "⚠️ Sana va soatni tanlang"; return; }
+      $("hwDlOk").disabled = true; $("hwDlOk").textContent = "Saqlanmoqda…";
+      api({ admin: "hw_deadline", id: id, chat: chat, date: date, time: time, notify: $("hwDlN").checked }).then(r => {
+        if (!r.ok) { $("hwDlMsg").textContent = "⚠️ " + (r.error || "Xato"); $("hwDlOk").disabled = false; $("hwDlOk").textContent = "Saqlash"; return; }
+        info.deadline = r.deadline; info.deadline_text = r.deadline_text;
+        $("hwDlMsg").textContent = "✓ Yangi muddat: " + r.deadline_text + (r.notified ? " · " + r.notified + " o'quvchiga xabar ketdi" : "");
+        $("hwDlOk").textContent = "✓ Saqlandi";
+        try { localStorage.setItem("hw_log_c", JSON.stringify(hwLog)); } catch (e) {}
+        hwShowList(); setTimeout(() => dlg.close(), 1400);
+      }).catch(e => { $("hwDlMsg").textContent = "⚠️ " + e.message; $("hwDlOk").disabled = false; $("hwDlOk").textContent = "Saqlash"; });
+    };
+    dlg.showModal();
+  }
   function hwShowList() {
     try { hwWhoTxt(); if (!$("hwWhoBox").classList.contains("hide")) hwWhoDraw(); } catch (e) {}
     if (!hwLog) return;
@@ -1812,10 +1848,11 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
       .sort((a, b) => (b.at || "").localeCompare(a.at || ""));
     $("hwList").innerHTML = rows.length ? rows.map((h, i) => `<tr><td>${i + 1}</td><td>${h.skill === "speaking" ? (/^prep/.test(h.t) ? "📝" : "🎙") : h.skill === "writing" && isMM(h.t) ? "🎯" : HW_IC[h.skill] || "📖"} ${h.cls ? `<span class="badge b-warn" title="Darsda ishlangan test: natija va error log">🏫 Darsda</span> ` : ""}${CLS.esc(h.title)}${hwAlias[h.t] && (h.skill === "reading" || h.skill === "listening") ? ` <span class="muted" style="font-size:.8rem" title="O'quvchilar kabinetda va test sahifasida shu nomni ko'radi">· 👁 ${CLS.esc(hwAlias[h.t])}</span>` : ""}${h.skill === "speaking" ? ` <span class="muted">· ${/^prep/.test(h.t) ? "preparation" : "mock"}</span>` : ""}</td><td>${CLS.esc(h.deadline_text)}</td>
       <td>${fmtAt(h.at)} · ${h.sent.length} ta${h.fail && h.fail.length ? ` <span class="badge b-bad">${h.fail.length} bormadi</span>` : ""}</td>
-      <td id="hwc_${h.id}">—</td><td style="white-space:nowrap"><button class="btn btn-secondary btn-sm" data-id="${h.id}">Kim topshirdi</button> ${h.cls ? "" : `<button class="btn btn-secondary btn-sm" data-del="${h.id}" title="Vazifani ro'yxatdan (va o'quvchi kabinetidan) o'chirish">🗑</button>`}</td></tr>`).join("")
+      <td id="hwc_${h.id}">—</td><td style="white-space:nowrap"><button class="btn btn-secondary btn-sm" data-id="${h.id}">Kim topshirdi</button> ${h.cls ? "" : `<button class="btn btn-secondary btn-sm" data-dl="${h.id}" title="Muddatni o'zgartirish (qayta yubormasdan)">⏰</button> `}${h.cls ? "" : `<button class="btn btn-secondary btn-sm" data-del="${h.id}" title="Vazifani ro'yxatdan (va o'quvchi kabinetidan) o'chirish">🗑</button>`}</td></tr>`).join("")
       : `<tr><td colspan="6" class="muted">Bu guruhga hali ${HW_IC[hwSk] || ""} ${hwName(hwSk)} uy vazifasi yuborilmagan.</td></tr>`;
     $("hwListSk").textContent = "· " + (HW_IC[hwSk] || "") + " " + hwName(hwSk);
     $("hwList").querySelectorAll("button[data-id]").forEach(b => b.onclick = () => hwStatus(b.dataset.id));
+    $("hwList").querySelectorAll("button[data-dl]").forEach(b => b.onclick = () => hwDlOpen(b.dataset.dl, chat));   // MUDDAT_OZG_ (30.11)
     $("hwList").querySelectorAll("button[data-del]").forEach(b => b.onclick = () => {
       const id = b.dataset.del, h = hwLog[id], gname = CLS.GROUPS[group].name;
       if (!confirm(`"${h.title}" vazifasini ${gname} ro'yxatidan o'chiramizmi?\n\nVazifa bu ro'yxatdan va o'quvchilar kabinetidan olinadi. Topshirilgan natijalar jadvalda saqlanib qoladi.`)) return;
