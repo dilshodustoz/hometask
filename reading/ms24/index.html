@@ -1282,7 +1282,7 @@ async function afterSubmit() {
   }
   function gotResult(r) {
     sent = true;
-    review = r; elInit(r);
+    review = r; window.HW_RV = r; elInit(r);
     lsDel(ST); lsDel(PEND);
     document.getElementById("hwRvTitle").textContent = me ? me.title : "Natija";
     document.getElementById("hwRvScore").textContent = `${me ? me.name + " · " : ""}Natija: ${r.raw}/${r.total} · Band ${r.band}`;
@@ -1370,6 +1370,201 @@ async function afterSubmit() {
     bar.innerHTML = "⚠️ Internet xatosi";
     show("Internet xatosi", "Ulanishni tekshirib, sahifani yangilang.", "Yangilash", () => location.reload());
   });
+})();
+</script>
+
+<!-- EL_DOCK_ (30.11): error log / javoblar oynasi yon panel (noutbuk) yoki pastki varaq (telefon); test sahifasi (Part 1-3) ko'rinib turadi -->
+<style>
+  #hwBar{position:static;flex-shrink:0;padding:6px 12px}
+  body{padding-bottom:0}
+  #hwReview.dock{inset:auto;background:#fff;padding:0;overflow:hidden;display:none;flex-direction:column;align-items:stretch;justify-content:flex-start;box-shadow:0 0 24px rgba(15,23,42,.28)}
+  #hwReview.dock .card{max-width:none;border-radius:0;padding:0 14px;margin:0;flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  #hwReview.dock .top{top:0;padding:10px 0 8px;margin-bottom:0;flex-wrap:wrap;z-index:2}
+  #hwReview.dock .top h3{font-size:16px}
+  #hwReview.dock .tabs{position:sticky;top:var(--elTop,58px);background:#fff;z-index:2;margin:0;padding:8px 0;border-bottom:1px solid #e5e7eb;flex-wrap:wrap}
+  .eld-ctl{display:flex;gap:6px;align-items:center}
+  .eld-ctl button{white-space:nowrap}
+  .eld-hint{font-size:12.5px;color:#475569;background:#f1f5f9;border-radius:8px;padding:6px 9px;margin:8px 0 0}
+  .eld-go{margin-top:6px;background:#eef2ff!important;color:#3730a3!important;border:1px solid #c7d2fe!important;border-radius:8px;padding:5px 10px;font:600 13px system-ui,sans-serif;cursor:pointer}
+  .eld-go:hover{background:#e0e7ff!important}
+  mark.el-proof{background:#fde047;color:inherit;border-radius:2px;box-shadow:0 0 0 2px #fde047;animation:eldPulse 1.2s ease 2}
+  @keyframes eldPulse{50%{background:#fb923c;box-shadow:0 0 0 3px #fb923c}}
+  .q-nav-btn.eld-ok{background:#dcfce7}.q-nav-btn.eld-bad{background:#fee2e2}
+  .q-nav-btn.eld-ok.active,.q-nav-btn.eld-bad.active{background:#111827}
+  /* noutbuk: o'ngda yon panel, test chapda siqiladi */
+  @media (min-width:1000px){
+    #hwReview.dock{top:0;right:0;bottom:0;width:var(--elw,460px);border-left:1px solid #cbd5e1}
+    body.eld-open{padding-right:var(--elw,460px)}
+    .eld-size{display:none!important}
+  }
+  /* telefon / planshet: pastki varaq (yarim / to'liq / kichik) */
+  @media (max-width:999px){
+    #hwReview.dock{left:0;right:0;bottom:0;height:52dvh;border-radius:14px 14px 0 0;border-top:1px solid #cbd5e1}
+    #hwReview.dock[data-s="full"]{height:calc(100dvh - 8px)}
+    #hwReview.dock[data-s="mini"]{height:auto}
+    #hwReview.dock[data-s="mini"] .tabs,#hwReview.dock[data-s="mini"] #hwRvList,#hwReview.dock[data-s="mini"] .eld-hint{display:none}
+    #hwReview.dock[data-s="mini"] .top{border-bottom:0;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+    body.eld-open{padding-bottom:52dvh}
+    body.eld-open.eld-full{padding-bottom:0}
+    body.eld-open.eld-mini{padding-bottom:var(--elMini,56px)}
+    #hwReview.dock .card{padding:0 12px}
+    .eld-grip{width:44px;height:5px;border-radius:3px;background:#cbd5e1;margin:7px auto 0;flex-shrink:0}
+    #hwReview.dock .top{padding:4px 0 6px}
+    #hwReview.dock .top h3{font-size:15px}
+    #hwReview.dock .top button{padding:6px 9px}
+    #hwBar{font-size:12.5px;gap:6px;padding:5px 8px}
+    #hwBar button{padding:5px 9px;font-size:12.5px}
+    body.eld-open #hwBar,body.eld-open .brand-strip,body.eld-open .part-banner{display:none}
+    body.eld-open .cd-top{padding:2px 8px}
+    #hwReview.dock #hwRvTitle{display:none}
+    #hwReview.dock #hwRvScore{font-size:13px;font-weight:700;color:#0f172a}
+    #hwReview.dock .top{flex-wrap:nowrap}
+    #hwReview.dock .eld-ctl{gap:4px}
+    #hwReview.dock .eld-ctl button{padding:5px 8px;font-size:13px}
+    #hwReview.dock .tabs{padding:6px 0;gap:4px}
+    #hwReview.dock .tabs button{padding:3px 10px;font-size:13px}
+    .eld-hint{font-size:12px;padding:5px 8px;margin:4px 0 0}
+    #hwReview.dock .el-note{font-size:12.5px}
+  }
+  @media (min-width:1000px){.eld-grip{display:none}}
+</style>
+<script>
+(function () {
+  const rv = document.getElementById("hwReview");
+  if (!rv || rv.dataset.eld) return;
+  rv.dataset.eld = "1";
+  rv.classList.add("dock");
+  rv.dataset.s = "half";
+  const card = rv.querySelector(".card"), top = rv.querySelector(".top");
+  rv.insertAdjacentHTML("afterbegin", '<div class="eld-grip"></div>');
+  const closeBtn = top.querySelector("button");
+  const ctl = document.createElement("div"); ctl.className = "eld-ctl";
+  ctl.innerHTML = '<button class="eld-size" data-to="mini" title="Kichraytirish: matnni ko\'proq ko\'rish">⬇ Matn</button><button class="eld-size" data-to="full" title="Kattalashtirish">⬆ Katta</button>';
+  top.insertBefore(ctl, closeBtn); ctl.appendChild(closeBtn);
+  const hint = document.createElement("div"); hint.className = "eld-hint";
+  hint.innerHTML = window.matchMedia("(min-width:1000px)").matches
+    ? "📖 Chapda to'liq test ochiq: pastdagi <b>Part 1 · 2 · 3</b> bilan passajlarni almashtiring. <b>📍 Matnda ko'rsatish</b> isbot jumlasini sariq qilib ko'rsatadi."
+    : "📖 Test tepada ochiq (<b>Part 1·2·3</b>, <b>Matn/Savollar</b>). <b>⬇</b> oynani kichraytiradi, <b>📍</b> isbotni sariq qiladi.";
+  top.insertAdjacentElement("afterend", hint);
+
+  function setS(s) {
+    rv.dataset.s = s;
+    document.body.classList.toggle("eld-full", s === "full");
+    document.body.classList.toggle("eld-mini", s === "mini");
+    const sz = ctl.querySelectorAll(".eld-size");
+    sz[0].dataset.to = s === "mini" ? "half" : "mini"; sz[0].textContent = s === "mini" ? "⬆ Error log" : "⬇ Matn";
+    sz[1].dataset.to = s === "full" ? "half" : "full"; sz[1].textContent = s === "full" ? "⬇ Yarim" : "⬆ Katta";
+    sz[1].style.display = s === "mini" ? "none" : "";
+    measure();
+  }
+  function measure() {
+    requestAnimationFrame(() => {
+      rv.style.setProperty("--elTop", top.offsetHeight + "px");
+      if (rv.dataset.s === "mini") document.body.style.setProperty("--elMini", rv.offsetHeight + "px");
+    });
+  }
+  ctl.addEventListener("click", e => { const b = e.target.closest(".eld-size"); if (b) setS(b.dataset.to); });
+  rv.querySelector(".eld-grip").onclick = () => setS(rv.dataset.s === "half" ? "full" : "half");
+  rv.querySelector(".tabs").addEventListener("click", () => { if (rv.dataset.s === "mini") setS("half"); });
+
+  // oyna ochilganda/yopilganda body ga belgi (testni siqish uchun)
+  new MutationObserver(() => {
+    const open = rv.style.display && rv.style.display !== "none";
+    if (open && !document.body.classList.contains("eld-open")) { setS("half"); fillAnswers(); }
+    document.body.classList.toggle("eld-open", !!open);
+    measure();
+  }).observe(rv, { attributes: true, attributeFilter: ["style"] });
+
+  // o'quvchining javoblarini testga qo'yish + navigatsiyada ✅/❌ ranglar
+  let filled = false;
+  function fillAnswers() {
+    const r = window.HW_RV; if (!r || filled || typeof answers === "undefined") return;
+    filled = true;
+    let any = false; for (const k in answers) if (answers[k]) { any = true; break; }
+    if (!any) (r.review || []).forEach(x => { if (x.you) answers[x.n] = String(x.you); });
+    try { switchPart(curPart, true); } catch (e) {}
+  }
+  if (typeof renderNav === "function") {
+    const rn0 = renderNav;
+    renderNav = function () {
+      rn0.apply(this, arguments);
+      const r = window.HW_RV; if (!r) return;
+      (r.review || []).forEach(x => { const b = document.getElementById("nav-" + x.n); if (b) b.classList.add(x.ok ? "eld-ok" : "eld-bad"); });
+    };
+  }
+
+  // 📍 Matnda ko'rsatish
+  const norm = c => /[‘’ʼ`´]/.test(c) ? "'" : /[“”]/.test(c) ? '"' : /[–—−]/.test(c) ? "-" : c.toLowerCase();
+  function unmark() { document.querySelectorAll("mark.el-proof").forEach(m => { const p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); }); }
+  function markText(root, needle) {
+    if (!root || !needle) return null;
+    const nodes = [], map = []; let s = "", sp = true;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let t; (t = w.nextNode());) {
+      if (t.parentElement.closest(".heading-dz-wrap,.dz,.para-letter,.t-ana")) continue;
+      const v = t.nodeValue;
+      for (let i = 0; i < v.length; i++) {
+        const c = v[i];
+        if (/\s/.test(c)) { if (!sp) { s += " "; map.push([nodes.length, i]); sp = true; } }
+        else { s += norm(c); map.push([nodes.length, i]); sp = false; }
+      }
+      nodes.push(t);
+    }
+    const parts = String(needle).replace(/\s+/g, " ").split(/\s*(?:\.\.\.|…)\s*/).map(x => x.trim()).filter(x => x.length > 3).sort((a, b) => b.length - a.length);
+    for (const p of parts) {
+      let q = ""; for (const c of p) q += norm(c);
+      let at = s.indexOf(q);
+      if (at < 0 && q.length > 40) { q = q.slice(0, 40); at = s.indexOf(q); }
+      if (at < 0) continue;
+      const a = map[at], z = map[at + q.length - 1];
+      let first = null;
+      for (let k = z[0]; k >= a[0]; k--) {
+        let t = nodes[k];
+        const st = k === a[0] ? a[1] : 0, en = k === z[0] ? z[1] + 1 : t.nodeValue.length;
+        if (en <= st) continue;
+        if (en < t.nodeValue.length) t.splitText(en);
+        if (st > 0) t = t.splitText(st);
+        const m = document.createElement("mark"); m.className = "el-proof";
+        t.parentNode.insertBefore(m, t); m.appendChild(t); first = m;
+      }
+      return first;
+    }
+    return null;
+  }
+  function scrollIn(box, el) {
+    if (!box || !el) return;
+    const br = box.getBoundingClientRect(), er = el.getBoundingClientRect();
+    box.scrollTo({ top: box.scrollTop + er.top - br.top - box.clientHeight / 3, behavior: "smooth" });
+  }
+  function locate(n) {
+    const r = window.HW_RV, x = r && (r.review || []).find(y => +y.n === +n);
+    const p = partOf(n);
+    if (p !== curPart) switchPart(p, true);
+    unmark();
+    const phone = !window.matchMedia("(min-width:1000px)").matches;
+    if (phone) { if (rv.dataset.s === "full") setS("half"); setMobileView("passage"); }
+    setTimeout(() => {
+      try { focusQ(n); } catch (e) {}
+      const pbox = document.getElementById("passage-container"), qbox = document.getElementById("questions-container");
+      const m = x && x.quote ? markText(pbox.querySelector(".passage-text"), x.quote) : null;
+      if (m) scrollIn(pbox, m);
+      const qe = typeof qEl === "function" ? qEl(n) : null;
+      if (qe && (!phone || !m)) { if (phone && !m) setMobileView("questions"); scrollIn(qbox, qe); }
+    }, 80);
+  }
+  // har bir savol kartasiga tugma qo'shish
+  const list = document.getElementById("hwRvList");
+  new MutationObserver(() => {
+    list.querySelectorAll(".el-row[data-q], .hw-item").forEach(row => {
+      if (row.querySelector(".eld-go")) return;
+      const n = row.dataset.q || ((row.querySelector(".q") || {}).textContent || "").replace(/^\D*(\d+).*$/s, "$1");
+      if (!/^\d+$/.test(String(n))) return;
+      const b = document.createElement("button"); b.type = "button"; b.className = "eld-go"; b.textContent = "📍 Matnda ko'rsatish";
+      b.onclick = () => locate(+n);
+      const anchor = row.querySelector(".quote") || row.querySelector(".meta");
+      if (anchor) anchor.insertAdjacentElement("afterend", b); else row.appendChild(b);
+    });
+  }).observe(list, { childList: true });
 })();
 </script>
 
