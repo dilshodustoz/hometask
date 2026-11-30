@@ -105,6 +105,10 @@
   .og-hint b{color:#A16207}html[data-theme="dark"] .og-hint b{color:#FDE047}
   .og-miss{display:flex;gap:5px;justify-content:center;margin:2px 0 10px}.og-miss i{width:9px;height:9px;border-radius:50%;background:var(--line)}.og-miss i.on{background:var(--bad)}
   .og-tops{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 14px;font-size:.92rem}
+  .og-ctx{background:var(--card);border:2px solid var(--line);border-left:5px solid var(--vio);border-radius:14px;padding:12px 14px;font-size:1rem;line-height:1.6;margin:0 0 12px;font-family:Georgia,'Times New Roman',serif}
+  .og-ctx mark{background:rgba(250,204,21,.38);color:inherit;border-radius:4px;padding:0 2px;font-weight:700}
+  .og-ctx small{display:block;font:700 .72rem system-ui;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+  .og-o span{line-height:1.4}
   .og-tops div{display:flex;justify-content:space-between;gap:8px;padding:3px 0}.og-tops span{color:var(--muted)}
   `;
 
@@ -130,6 +134,10 @@
     const spOk = (i, n, txt) => { const s = M.A[i].sp[n]; return okText("A" + i + "." + n, txt, s.ah, s.cs); };
     const spAns = (i, n) => { const s = M.A[i].sp[n]; return s.o.find(o => spOk(i, n, o)) || ""; };
     const cWord = i => M.C[i].o[keyOf("C", i)] || "";
+    const RD = M.kind === "reading";   // 30.11: Reading drill (matn gapi + izoh)
+    const mk = s => esc(s).replace(/\[\[(.+?)\]\]/g, "<mark>$1</mark>").replace(/\n/g, "<br>");
+    const ctxBox = (x, lab) => x.ctx ? `<div class="og-ctx">${lab ? `<small>${esc(lab)}</small>` : ""}${mk(x.ctx)}</div>` : "";
+    const izOf = x => x.iz ? `<div class="og-fn">💡 ${esc(x.iz)}</div>` : "";
     const ruleOf = t => (M.rules || []).filter(r => r.type === t)[0];
     const praise = () => ["Barakalla!", "Zo'r!", "To'g'ri!", "Ajoyib!", "Mana bu boshqa gap!"][Math.floor(Math.random() * 5)];
     const dots = m => `<div class="og-miss">${[0, 1, 2].map(n => `<i class="${m > n ? "on" : ""}"></i>`).join("")}</div>`;
@@ -144,6 +152,11 @@
     const G = ans.og3; G.xp = G.xp || 0; G.combo = G.combo || 0; G.best = G.best || 0; G.first = G.first || {}; G.miss = G.miss || {}; G.done = G.done || {}; G.extra = G.extra || [];
     // navbat: B (qoida kartasi bilan) -> A (topish+tanlash, 3 kartadan keyin yozish) -> C (tanlash, keyin yozish) -> D
     let Q = [];
+    if (Array.isArray(M.order) && M.order.length) {   // reading: tartib serverdan (bo'limlar ketma-ketligi); Ct = Cm dan 1 karta keyin
+      const lag = [];
+      M.order.forEach(q => { Q.push(q); if (/^Cm\d+$/.test(q)) lag.push("Ct" + q.slice(2)); else if (lag.length) Q.push(lag.shift()); });
+      Q.push(...lag);
+    } else {
     (M.B || []).forEach((_, i) => Q.push("B" + i));
     const nA = (M.A || []).length, lagA = [];
     for (let i = 0; i < nA; i++) { Q.push("Af" + i); lagA.push("At" + i); if (i >= 1) Q.push(lagA.shift()); }
@@ -152,6 +165,7 @@
     for (let i = 0; i < nC; i++) { Q.push("Cm" + i); lagC.push("Ct" + i); if (i >= 1) Q.push(lagC.shift()); }
     Q.push(...lagC);
     (M.D || []).forEach((_, i) => Q.push("D" + i));
+    }
     const BASE = Q.length;
     // 28.11: to'g'ri javob o'rni muvozanatli — ketma-ket har 4 ta savolda 1-2-3-4 o'rinlar bir martadan (aralash),
     // shuning uchun bir o'quvchida javob bir joyga to'planib qolmaydi (o'quvchi fikri: "ko'pincha 4-variant").
@@ -200,12 +214,12 @@
     function hero() {
       const started = doneN() > 0, cnt = k => (M[k] || []).length;
       B.innerHTML = `<div class="og-card og-hero"><div class="og-big">🎯</div><h2>${esc(R.name)}</h2>
-        <p>Bu mashq sizning o'z xatolaringizdan tuzilgan. Fokus: <b>${esc((M.focus || []).join(", ") || "grammatika")}</b></p>
-        <div class="og-secs">
+        ${RD ? `<p>${esc(M.intro || "")}</p>` : `<p>Bu mashq sizning o'z xatolaringizdan tuzilgan. Fokus: <b>${esc((M.focus || []).join(", ") || "grammatika")}</b></p>`}
+        <div class="og-secs">${RD ? (M.secs || []).map(s => `<div class="og-sec"><i>${esc(s.i)}</i><div><b>${esc(s.b)}</b><span>${esc(s.s)}</span></div><em>${s.n}</em></div>`).join("") : `
           ${cnt("B") ? `<div class="og-sec"><i>🧠</i><div><b>Qoida bo'yicha</b><span>Qoida, keyin variant</span></div><em>${cnt("B")}</em></div>` : ""}
           ${nA ? `<div class="og-sec"><i>✍️</i><div><b>Xatoni toping, tanlang, yozing</b><span>O'z essaylaringizdagi xatolar</span></div><em>${nA}</em></div>` : ""}
           ${nC ? `<div class="og-sec"><i>🔤</i><div><b>O'z so'zlaringiz</b><span>Tanlang, keyin o'zingiz yozing</span></div><em>${nC}</em></div>` : ""}
-          ${cnt("D") ? `<div class="og-sec"><i>📖</i><div><b>Reading: sinonim</b><span>Ma'nodoshini toping</span></div><em>${cnt("D")}</em></div>` : ""}
+          ${cnt("D") ? `<div class="og-sec"><i>📖</i><div><b>Reading: sinonim</b><span>Ma'nodoshini toping</span></div><em>${cnt("D")}</em></div>` : ""}`}
         </div>
         <div class="og-hint" style="text-align:left">🕹 <b>Qoida:</b> xato javob bersangiz, savol bir necha kartadan keyin qaytadi va to'g'ri topmaguncha qaytaveradi. Yozish kartalarida to'g'ri yozmaguncha o'tolmaysiz, 3 xatodan keyin yordam chiqadi.</div>
         ${R.deadline ? `<p style="font-size:.85rem">⏰ Muddat: <b>${esc(R.deadline)}</b>${R.closed ? " · <span style='color:var(--bad)'>o'tib ketgan</span>" : ""}</p>` : ""}</div>`;
@@ -241,12 +255,16 @@
     // ---------- B / C / D: variant tanlash (to'g'ri topmaguncha) ----------
     function mc(id, k, i, rep) {
       const x = M[k][i], ord = place(x.o.length, keyOf(k, i), slotFor(id, ""), ctx.KEY + k + i + (rep ? id : ""));
-      const lab = { B: ["🧠 Qoida", "To'g'ri variantni tanlang"], C: ["🔤 O'z so'zingiz", "Qaysi biri to'g'ri yozilgan?"], D: ["📖 Reading sinonim", "Matnda shu ma'no boshqa so'z bilan berilgan. Qaysi biri?"] }[k];
-      const q = k === "D" ? `<div class="og-q" style="font-size:1.5rem;text-align:center;margin:10px 0 18px">${esc(x.q)} = ?</div>` : `<div class="og-ex">${esc(x.q).replace(/_{2,}/, '<span class="og-gap">?</span>')}</div>`;
+      const lab = RD ? { B: [x.sec || "📖 Reading", ""], C: ["✍️ So'z", "Gapdagi bo'sh joyga qaysi so'z mos? (keyin o'zingiz yozasiz)"], D: ["📖 So'zlar", "Matndagi belgilangan so'z qaysi ma'noni beradi?"] }[k]
+        : { B: ["🧠 Qoida", "To'g'ri variantni tanlang"], C: ["🔤 O'z so'zingiz", "Qaysi biri to'g'ri yozilgan?"], D: ["📖 Reading sinonim", "Matnda shu ma'no boshqa so'z bilan berilgan. Qaysi biri?"] }[k];
+      const q = RD ? (k === "D" ? ctxBox(x, "Matndan") + `<div class="og-q" style="text-align:center">«${esc(x.q)}» = ?</div>`
+          : k === "C" ? ctxBox(x, "") + `<div class="og-ex">${esc(x.q).replace(/_{2,}/, '<span class="og-gap">?</span>')}</div>`
+          : ctxBox(x, x.cl || "Matndan") + `<div class="og-q">${mk(x.q)}</div>`)
+        : k === "D" ? `<div class="og-q" style="font-size:1.5rem;text-align:center;margin:10px 0 18px">${esc(x.q)} = ?</div>` : `<div class="og-ex">${esc(x.q).replace(/_{2,}/, '<span class="og-gap">?</span>')}</div>`;
       let miss = 0;
       const draw = () => {
         B.innerHTML = `<div class="og-card"><span class="og-tag">${lab[0]}</span>${x.type && k === "B" ? `<span class="og-tag or">${esc(x.type)}</span>` : ""}${rep ? `<span class="og-tag or">🔁 Takror</span>` : ""}
-          <div class="og-sub" style="margin:0 0 10px">${lab[1]}</div>${q}<div id="ogH"></div>
+          ${lab[1] ? `<div class="og-sub" style="margin:0 0 10px">${lab[1]}</div>` : ""}${q}<div id="ogH"></div>
           <div class="og-opts">${ord.map((j, n) => `<button class="og-o" data-j="${j}"><kbd>${n + 1}</kbd><span>${esc(x.o[j])}</span></button>`).join("")}</div></div>`;
         F.className = "og-ft"; F.innerHTML = `<div class="og-fn" style="text-align:center">Variantni bosing</div>`;
         B.querySelectorAll(".og-o").forEach(b => b.onclick = () => pick(b));
@@ -257,7 +275,7 @@
           B.querySelectorAll(".og-o").forEach(o => o.disabled = true); b.classList.add("ok");
           if (!rep) ans[k][i] = j;
           resolve(id, miss);
-          return okFoot(id, miss, miss && k === "B" && ruleOf(x.type) ? `<div class="og-fn">💡 ${esc(ruleOf(x.type).rule)}</div>` : "");
+          return okFoot(id, miss, RD ? izOf(x) : miss && k === "B" && ruleOf(x.type) ? `<div class="og-fn">💡 ${esc(ruleOf(x.type).rule)}</div>` : "");
         }
         // xato: to'g'ri javob ko'rsatiladi, savol keyinroq aralashtirilgan variantlar bilan qaytadi (to'g'ri topmaguncha)
         // 1- va 2-xato: faqat "Xato" (javob ham, izoh ham yo'q); 3-xatoda to'g'ri javob + izoh. Har safar savol keyinroq qaytadi.
@@ -265,7 +283,7 @@
         const wn = wrongCount(id), show = wn >= 3;
         B.querySelectorAll(".og-o").forEach(o => { o.disabled = true; if (show && okIdx(k, i, +o.dataset.j)) o.classList.add("ok"); });
         resolve(id, miss);
-        const r = k === "B" ? ruleOf(x.type) : null;
+        const r = k === "B" && !RD ? ruleOf(x.type) : RD && x.iz ? { rule: x.iz } : null;
         fx("bad"); F.className = "og-ft bad";
         F.innerHTML = `<div class="og-fb"><div class="og-fh">❌ Xato${show ? "" : wn === 2 ? " (2-marta)" : ""}</div>${show ? `<div class="og-fa">To'g'ri javob: ${esc(x.o[keyOf(k, i)])}</div>${r ? `<div class="og-fn">💡 ${esc(r.rule)}</div>` : ""}` : ""}<div class="og-fn">🔁 Bu savol bir necha kartadan keyin yana chiqadi.</div></div><button class="og-btn" id="ogN">Davom etish</button>`;
         $("ogN").onclick = () => { fx("tap"); pos++; next(); };
@@ -378,8 +396,8 @@
     // ---------- C2: so'zni o'zi yozadi ----------
     function typeC(id, i, rep) {
       const x = M.C[i], w = cWord(i); let miss = 0;
-      B.innerHTML = `<div class="og-card"><span class="og-tag">🔤 O'z so'zingiz · yozing</span>${rep ? `<span class="og-tag or">🔁 Takror</span>` : ""}
-        <div class="og-q">Bo'sh joyga so'zni to'g'ri yozing</div>
+      B.innerHTML = `<div class="og-card"><span class="og-tag">${RD ? "✍️ So'z · yozing" : "🔤 O'z so'zingiz · yozing"}</span>${rep ? `<span class="og-tag or">🔁 Takror</span>` : ""}
+        <div class="og-q">Bo'sh joyga so'zni to'g'ri yozing</div>${RD ? ctxBox(x, "") : ""}
         <div class="og-ex">${esc(x.q).replace(/_{2,}/, '<span class="og-gap">?</span>')}</div>
         <input class="og-ta" id="ogIn" style="min-height:0" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="So'zni yozing…"><div id="ogH" style="margin-top:12px"></div></div>`;
       F.className = "og-ft"; F.innerHTML = `<button class="og-btn" id="ogK" disabled>Tekshirish</button>`;
@@ -387,7 +405,7 @@
       inp.oninput = () => { $("ogK").disabled = !inp.value.trim(); };
       inp.onkeydown = e => { if (e.key === "Enter" && inp.value.trim()) check(); };
       const check = () => {
-        if (okText("C" + i, inp.value, x.ah || [], !!x.cs)) { inp.readOnly = true; resolve(id, miss); return okFoot(id, miss, `<div class="og-fa">${esc(w)}</div>`); }
+        if (okText("C" + i, inp.value, x.ah || [], !!x.cs)) { inp.readOnly = true; resolve(id, miss); return okFoot(id, miss, `<div class="og-fa">${esc(w)}</div>${RD ? izOf(x) : ""}`); }
         miss++; badFoot(miss >= 3 ? "Hali xato. Yordamga qarang." : "Harflarni tekshiring.");
         F.insertAdjacentHTML("beforeend", `<button class="og-btn" id="ogK">Tekshirish</button>`); $("ogK").onclick = check;
         if (miss >= 3) $("ogH").innerHTML = `<div class="og-hint">💡 <b>Yordam:</b> ${esc(w.slice(0, Math.ceil(w.length / 2)))}${"_".repeat(Math.floor(w.length / 2))} (${w.length} harf)${miss >= 5 ? `<br>To'g'ri yozilishi: <b>${esc(w)}</b>` : ""}</div>`;
@@ -400,7 +418,7 @@
       prog(); $("ogPb").style.width = "100%"; fx("end");
       const ids = Object.keys(G.first), ok = ids.filter(k => G.first[k]).length, pct = Math.round(100 * ok / Math.max(1, ids.length));
       const hard = Object.keys(G.miss).filter(k => G.miss[k] > 0).sort((a, b) => G.miss[b] - G.miss[a]).slice(0, 4);
-      const nameOf = k => { const m = k.match(/^(B|D|Af|At|Cm|Ct)(\d+)$/); const i = +m[2]; return m[1] === "B" ? "Qoida: " + M.B[i].type : m[1][0] === "A" ? M.A[i].type + " (" + (i + 1) + "-gap)" : m[1][0] === "C" ? "So'z: " + cWord(i) : "Sinonim: " + M.D[i].q; };
+      const nameOf = k => { const m = k.match(/^(B|D|Af|At|Cm|Ct)(\d+)$/); const i = +m[2]; return RD && m[1] === "B" ? (M.B[i].nm || M.B[i].type) : RD && m[1] === "D" ? "So'z: " + M.D[i].q : m[1] === "B" ? "Qoida: " + M.B[i].type : m[1][0] === "A" ? M.A[i].type + " (" + (i + 1) + "-gap)" : m[1][0] === "C" ? "So'z: " + cWord(i) : "Sinonim: " + M.D[i].q; };
       ans.st = { v: 3, n: ids.length, first: ok, pct: pct, miss: G.miss };
       ctx.save();
       B.innerHTML = `<div class="og-card og-hero"><div class="og-big">🏆</div><h2>Mashq tugadi!</h2><p>Hammasini to'g'ri qilib chiqdingiz. Endi topshiring.</p>
