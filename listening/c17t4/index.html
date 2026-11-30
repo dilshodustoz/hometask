@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Uy vazifasi · Cambridge 17 Test 4 Listening</title>
+  <title>Uy vazifasi · Listening</title>
   <style>
     :root {
       --bg-color: #f4f6f8;
@@ -1151,7 +1151,7 @@
   <header>
     <div class="header-left">
       <span class="brand-title">Dilshod ustoz • IELTS Listening</span>
-      <span class="test-badge">Cambridge 17 Test 4</span>
+      <span class="test-badge">Practice Test</span>
       <a href="https://t.me/dilshod_english" target="_blank" class="tg-channel-badge">✈ @dilshod_english</a>
     </div>
 
@@ -1531,7 +1531,7 @@
   <div id="resultModal" class="result-modal-backdrop">
     <div class="result-modal-card">
       <div class="modal-header">
-        <h3>IELTS Listening Test Results — Cambridge 17 Test 4</h3>
+        <h3>IELTS Listening Test Results</h3>
         <button class="modal-close-btn" onclick="closeResultModal()">&times;</button>
       </div>
       <div class="modal-body-scroll">
@@ -2896,6 +2896,7 @@
   get(Object.assign({ action: "hello", skill: "listening", t: T, k: KEY }, CLS_ID ? { cls: CLS_ID } : {})).then(r => {
     if (!r.ok) { bar.innerHTML = "⛔ " + esc(r.error || "Xato"); show("Kirish mumkin emas", esc(r.error || "Xato")); return; }
     me = r;
+    if (r.title) { document.title = "Uy vazifasi · " + r.title + " · Listening"; const tb = document.querySelector(".test-badge"); if (tb) tb.textContent = r.title; }   // NOM_YASHIR_ (30.11)
     preloadAll();
     if (r.submitted) {
       showReview(r, r.answers);
