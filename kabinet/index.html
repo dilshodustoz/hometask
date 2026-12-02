@@ -278,6 +278,7 @@
   <div id="lErr"></div>
   <button class="btn" id="lGo" type="submit">Kirish</button>
   <div class="lhint">🔑 Kodni unutdingizmi? Telefoningizdagi kabinetni oching va yuqoridagi <b>🔑</b> tugmasini bosing: kodingiz o'sha yerda turadi.</div>
+  <div class="mt" style="margin-top:10px"><a href="../qollanma/" style="color:var(--primary);font-weight:700">📘 Kabinet qo'llanmasi</a>: yangi o'quvchilar uchun</div>
   <div class="mt" style="margin-top:12px">Kodni hech kimga bermang. Telefoningizda ham kabinet yo'q bo'lsa, ustozdan so'rang.</div>
 </form></div>
 <div id="sheet" class="hide"><div class="sbg" id="shBg"></div><div class="sp2"><h3 id="shH">📲 Ilova qilib o'rnatish</h3><div class="mt" id="shS"></div><ol id="shL"></ol><div id="shX2"></div><button class="btn" id="shOk">Tushunarli</button></div></div>
@@ -475,7 +476,11 @@
   function renderMat() {
     const M = D.mats || [];
     const sz = b => b > 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round((b || 0) / 1024)) + " KB";
-    $("mat").innerHTML = (M.length ? `<h3>Dars materiallari</h3>` + M.map(m => `<div class="card"><div class="row"><div class="ic">📄</div><div style="flex:1;min-width:0">
+    // 📘 Qo'llanma (2.12): yangi o'quvchilar uchun kabinet, vazifalar va kartochkalar haqida (../qollanma/)
+    const guide = `<div class="card"><div class="row"><div class="ic">📘</div><div style="flex:1;min-width:0">
+      <div class="tt">Kabinet qo'llanmasi</div><div class="mt">Kabinet qanday ishlaydi, vazifa turlari, error log, natijalar va kartochkalar qoidasi.</div></div></div>
+      <div class="act"><a class="btn sec" href="../qollanma/">📘 Ochish</a></div></div>`;
+    $("mat").innerHTML = guide + (M.length ? `<h3>Dars materiallari</h3>` + M.map(m => `<div class="card"><div class="row"><div class="ic">📄</div><div style="flex:1;min-width:0">
       <div class="tt">${esc(m.title)}</div><div class="mt">📨 ${dt(m.at)} · ${sz(m.size)}</div></div></div>
       <div class="act"><button class="btn" data-pdf="${esc(m.url)}" data-title="${esc(m.title)}">📄 Ochish</button></div></div>`).join("")
       : `<div class="empty">Hozircha material yo'q. Ustoz dars prezentatsiyasini yuborganda shu yerda chiqadi.</div>`);
