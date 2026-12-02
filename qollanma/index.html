@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kabinet qo'llanmasi · Dilshod ustoz</title>
+<link rel="icon" href="../kabinet/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../kabinet/apple-touch-icon.png">
+<script>
+  // Kabinetdagi tungi rejim tanlovi (kab_theme) shu yerda ham amal qiladi
+  (function(){var t="";try{t=localStorage.getItem("kab_theme")||"";}catch(e){}if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);})();
+</script>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+.back{display:inline-flex;align-items:center;gap:6px;margin-top:14px;text-decoration:none;font-weight:700;font-size:.9rem;color:var(--primary)}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  /* Layout: bitta ustun (telefon birinchi), kabinetning o'z ko'rinishi (oq kartalar, to'q sariq urg'u) — o'quvchi qo'llanmadagi tugmalarni kabinetda darhol taniydi */
+  :root{
+    --bg:#F6F6F4;--card:#FFFFFF;--ink:#16181D;--muted:#62666D;--line:#E4E4E0;--soft:#F1F1EE;
+    --primary:#E8590C;--primarybg:#FFF1E8;
+    --ok:#15803D;--okbg:#ECFDF3;--bad:#DC2626;--badbg:#FEF2F2;--warn:#A16207;--warnbg:#FEF9E7;
+    --blue:#1D4ED8;--bluebg:#EEF3FF;
+    --f:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    --m:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+    --bg:#121418;--card:#1B1E24;--ink:#ECEDEF;--muted:#A0A4AB;--line:#2C3038;--soft:#23272E;
+    --primary:#FF8A3D;--primarybg:#33221A;
+    --ok:#4ADE80;--okbg:#14291C;--bad:#F87171;--badbg:#33191A;--warn:#FACC15;--warnbg:#2E2812;
+    --blue:#93B4FF;--bluebg:#1A2236;color-scheme:dark}}
+  :root[data-theme="dark"]{
+    --bg:#121418;--card:#1B1E24;--ink:#ECEDEF;--muted:#A0A4AB;--line:#2C3038;--soft:#23272E;
+    --primary:#FF8A3D;--primarybg:#33221A;
+    --ok:#4ADE80;--okbg:#14291C;--bad:#F87171;--badbg:#33191A;--warn:#FACC15;--warnbg:#2E2812;
+    --blue:#93B4FF;--bluebg:#1A2236;color-scheme:dark}
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--ink);font:400 15.5px/1.6 var(--f);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
+  h1,h2,h3{text-wrap:balance;line-height:1.25;margin:0}
+  h2{font-size:1.32rem;font-weight:800;letter-spacing:-.01em}
+  h3{font-size:1.02rem;font-weight:700}
+  p{margin:0}
+  b{font-weight:700}
+  a{color:var(--primary)}
+  :focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:6px}
+
+  /* Hero */
+  .hero{padding-block:28px 18px;display:grid;gap:14px}
+  .eyebrow{font:600 .74rem/1 var(--m);letter-spacing:.08em;text-transform:uppercase;color:var(--primary)}
+  .hero h1{font-size:clamp(1.7rem,6.4vw,2.35rem);font-weight:800;letter-spacing:-.02em}
+  .hero .lead{color:var(--muted);font-size:1.02rem;max-width:58ch}
+  .promise{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
+  .promise div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 10px;font-size:.84rem;line-height:1.35;color:var(--muted)}
+  .promise b{display:block;color:var(--ink);font-size:.95rem;margin-bottom:2px}
+
+  /* Mundarija */
+  .toc{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));padding:8px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+  .toc nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+  .toc nav::-webkit-scrollbar{display:none}
+  .toc a{flex:none;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.84rem;font-weight:600;white-space:nowrap}
+  .toc a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+  section{padding-top:34px;display:grid;gap:14px;scroll-margin-top:64px}
+  .sec-h{display:grid;gap:4px}
+  .sec-h .n{font:600 .74rem/1 var(--m);color:var(--muted);letter-spacing:.06em}
+  .sec-h p{color:var(--muted)}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .stack{display:grid;gap:10px}
+  .muted{color:var(--muted)}
+  .small{font-size:.88rem}
+
+  /* Qadamlar (haqiqiy ketma-ketlik) */
+  .steps{counter-reset:s;display:grid;gap:10px}
+  .step{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+  .step::before{counter-increment:s;content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--primary);color:#fff;display:grid;place-items:center;font-weight:800}
+  .step div{display:grid;gap:6px;min-width:0}
+  .os{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
+  .os div{background:var(--soft);border-radius:12px;padding:10px;font-size:.86rem;line-height:1.45}
+  .os b{display:block;margin-bottom:2px}
+
+  .note{border-radius:14px;padding:12px 14px;font-size:.92rem;line-height:1.5;display:grid;gap:4px}
+  .note.tip{background:var(--bluebg);color:var(--ink)}
+  .note.tip b:first-child{color:var(--blue)}
+  .note.warn{background:var(--warnbg)}
+  .note.bad{background:var(--badbg)}
+  .note.ok{background:var(--okbg)}
+
+  /* Kabinet maketi */
+  .mock{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .mock .top{display:flex;align-items:center;gap:8px;padding:12px;border-bottom:1px solid var(--line)}
+  .mock .av{width:34px;height:34px;border-radius:10px;background:var(--primarybg);color:var(--primary);display:grid;place-items:center;font-weight:800;flex:none}
+  .mock .nm{flex:1;min-width:0;line-height:1.2}
+  .mock .nm b{display:block;font-size:.92rem}
+  .mock .nm span{font-size:.74rem;color:var(--muted)}
+  .ib{flex:none;min-width:30px;height:30px;border-radius:9px;background:var(--soft);display:grid;place-items:center;font-size:.86rem;padding:0 6px;position:relative}
+  .ib.cls{background:var(--primary);color:#fff;font-weight:700;font-size:.74rem}
+  .ib .dot{position:absolute;top:-4px;right:-4px;background:var(--bad);color:#fff;font-size:.62rem;border-radius:9px;padding:0 4px;font-weight:700}
+  .mock .tabs{display:flex;gap:4px;padding:8px 10px;overflow-x:auto}
+  .mock .tabs span{flex:none;padding:7px 11px;border-radius:10px;font-size:.8rem;font-weight:600;color:var(--muted)}
+  .mock .tabs span.on{background:var(--primarybg);color:var(--primary)}
+  .legend{display:grid;gap:0}
+  .legend div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
+  .legend div:first-child{border-top:0}
+  .legend .k{font-size:1.05rem;text-align:center;background:var(--soft);border-radius:10px;padding:4px 0}
+  .legend p{font-size:.92rem}
+
+  /* Vazifa kartasi namunasi */
+  .task{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:8px}
+  .task .row{display:flex;gap:10px;align-items:flex-start}
+  .task .ic{width:38px;height:38px;border-radius:11px;background:var(--bluebg);display:grid;place-items:center;flex:none}
+  .task .tt{font-weight:700}
+  .task .mt{font-size:.8rem;color:var(--muted)}
+  .chip{display:inline-block;font-size:.76rem;font-weight:700;border-radius:8px;padding:3px 8px}
+  .chip.urg{background:var(--badbg);color:var(--bad)}
+  .chip.ok{background:var(--okbg);color:var(--ok)}
+  .chip.todo{background:var(--warnbg);color:var(--warn)}
+  .bar{height:7px;border-radius:5px;background:var(--soft);overflow:hidden}
+  .bar i{display:block;height:100%;width:18%;background:var(--bad)}
+  .tlab{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted)}
+  .btn{display:inline-block;background:var(--primary);color:#fff;font-weight:700;font-size:.86rem;border-radius:10px;padding:8px 14px;justify-self:start}
+  .anno{display:grid;gap:8px;counter-reset:a}
+  .anno p{font-size:.92rem;display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px}
+  .anno p::before{counter-increment:a;content:counter(a);width:22px;height:22px;border-radius:50%;border:1.5px solid var(--primary);color:var(--primary);font:600 .72rem/19px var(--m);text-align:center}
+
+  /* Vazifa turlari */
+  .types{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+  .type{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:8px;align-content:start}
+  .type .hd{display:flex;align-items:center;gap:10px}
+  .type .em{width:36px;height:36px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-size:1.1rem;flex:none}
+  .type .hd div{min-width:0}
+  .type .tag{font:500 .7rem/1.2 var(--m);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+  .type ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:.9rem}
+  .type .opt{font:600 .7rem/1 var(--m);background:var(--okbg);color:var(--ok);border-radius:6px;padding:4px 6px;margin-left:auto;flex:none}
+
+  /* Error log namunasi */
+  .elog{display:grid;gap:8px;font-size:.88rem}
+  .elog .q{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;background:var(--soft);border-radius:12px;padding:10px 12px}
+  .elog .q span{font:600 .76rem var(--m);color:var(--muted)}
+  .elog .bad{color:var(--bad);text-decoration:line-through}
+  .elog .good{color:var(--ok);font-weight:700}
+
+  /* Kartochkalar */
+  .slots{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+  .slot{width:38px;height:54px;border-radius:7px;border:2px dashed var(--line);display:grid;place-items:center;font:600 .72rem var(--m);color:var(--muted)}
+  .slot.r{background:linear-gradient(160deg,#e5484d,#b4232a);border:0}
+  .slot.y{background:linear-gradient(160deg,#f7c948,#e0a800);border:0}
+  .slot.l{border-color:var(--bad);color:var(--bad)}
+  .rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .rule{border-radius:14px;padding:12px;display:grid;gap:6px;align-content:start}
+  .rule.y{background:var(--warnbg)}
+  .rule.r{background:var(--badbg)}
+  .rule h3{display:flex;gap:8px;align-items:center}
+  .rule h3 i{width:14px;height:20px;border-radius:3px;flex:none}
+  .rule.y h3 i{background:#e9b000}.rule.r h3 i{background:#d1343a}
+  .rule ul{margin:0;padding-left:18px;font-size:.88rem;display:grid;gap:3px}
+  .ladder{display:grid;gap:0}
+  .ladder div{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:.92rem}
+  .ladder div:first-child{border-top:0}
+  .ladder b{font-family:var(--m);font-size:.82rem}
+  .att{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .att div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;display:grid;gap:4px}
+  .att .c{font:600 1.05rem var(--m)}
+  .att .w{font-size:.82rem;font-weight:700}
+  .att .r{font-size:.74rem;color:var(--muted);line-height:1.3}
+  .att .y{color:var(--warn)}
+  .streak{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:.88rem}
+  .streak span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--okbg);color:var(--ok)}
+  .streak .arrow{background:none;width:auto;color:var(--muted);font-weight:500}
+  .streak .minus{background:var(--ok);color:#fff;width:auto;padding:0 10px;border-radius:999px}
+  .ex{display:grid;gap:8px;font-size:.9rem}
+  .ex div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start}
+  .ex .d{font:600 .76rem var(--m);background:var(--soft);border-radius:6px;padding:2px 6px;white-space:nowrap}
+
+  /* Kunlik ro'yxat */
+  .check{display:grid;gap:0}
+  .check label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;padding:11px 0;border-top:1px solid var(--line);cursor:pointer;font-size:.94rem}
+  .check label:first-child{border-top:0}
+  .check input{width:20px;height:20px;accent-color:var(--primary);margin:2px 0 0}
+
+  /* FAQ */
+  details.faq{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 14px}
+  details.faq summary{cursor:pointer;font-weight:700;padding:13px 0;list-style:none;display:flex;justify-content:space-between;gap:10px}
+  details.faq summary::-webkit-details-marker{display:none}
+  details.faq summary::after{content:"+";color:var(--primary);font-weight:800}
+  details.faq[open] summary::after{content:"–"}
+  details.faq p{padding-bottom:14px;font-size:.92rem;color:var(--muted)}
+  .foot{margin-top:34px;text-align:center;font-size:.84rem;color:var(--muted)}
+
+  @media (max-width:420px){
+    .promise{grid-template-columns:1fr}
+    .promise div{display:flex;gap:8px;align-items:baseline}
+    .promise b{display:inline;margin:0}
+    .os,.rules{grid-template-columns:1fr}
+    .att{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .ladder div{grid-template-columns:72px minmax(0,1fr)}
+  }
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../kabinet/">← Kabinetga qaytish</a>
+  <header class="hero">
+    <span class="eyebrow">Dilshod ustoz · IELTS kursi</span>
+    <h1>Shaxsiy kabinet qo'llanmasi</h1>
+    <p class="lead">Kursga xush kelibsiz! Bu sahifada kabinetga qanday kirish, vazifalar qayerda chiqishi, natijani qayerdan ko'rish va kartochkalar qanday ishlashi yozilgan. 10 daqiqada o'qib chiqing, keyin kerak bo'lganda qaytib oching.</p>
+    <div class="promise">
+      <div><b>Hammasi bir joyda</b>vazifa, natija, feedback va ustoz xabarlari</div>
+      <div><b>Telegram kerak emas</b>vazifalar faqat kabinetga keladi</div>
+      <div><b>Telefon yoki kompyuter</b>bitta kod bilan istalgan qurilmadan</div>
+    </div>
+  </header>
+
+  <div class="toc"><nav id="toc">
+    <a href="#boshlash">Boshlash</a>
+    <a href="#tuzilishi">Kabinet</a>
+    <a href="#vazifa">Vazifa</a>
+    <a href="#turlar">Turlari</a>
+    <a href="#errorlog">Error log</a>
+    <a href="#natija">Natijalar</a>
+    <a href="#kartochka">Kartochkalar</a>
+    <a href="#kunlik">Har kuni</a>
+    <a href="#savollar">Savollar</a>
+  </nav></div>
+
+  <!-- 1 -->
+  <section id="boshlash">
+    <div class="sec-h"><span class="n">1-QISM</span><h2>Birinchi kun: 3 qadam</h2><p>Buni bir marta qilasiz, keyin kabinet telefoningizda ilova bo'lib turadi.</p></div>
+    <div class="steps">
+      <div class="step"><div>
+        <h3>Kabinetga kiring</h3>
+        <p>Ustoz bergan <b>kartochkadagi QR kodni</b> telefon kamerasi bilan skanerlang: kabinet kod so'ramasdan ochiladi. Yoki sahifani ochib, kartochkadagi <b>kirish kodini</b> yozing.</p>
+        <div class="note tip"><b>Muhim:</b> havolani Telegram ichida emas, <b>Safari</b> (iPhone) yoki <b>Chrome</b> (Android) brauzerida oching. Telegram ichidagi brauzerda ilova o'rnatilmaydi va bildirishnoma ishlamaydi.</div>
+      </div></div>
+      <div class="step"><div>
+        <h3>Ilova qilib o'rnating</h3>
+        <p>Kabinetda <b>📲 Ilova sifatida o'rnatish</b> tugmasi chiqadi. Bosing, kabinet telefon ekraniga ilova bo'lib qo'shiladi.</p>
+        <div class="os">
+          <div><b>Android (Chrome)</b>⋮ menyu → <b>Bosh ekranga qo'shish</b> yoki <b>Ilovani o'rnatish</b></div>
+          <div><b>iPhone (Safari)</b><b style="display:inline">Ulashish</b> tugmasi → <b style="display:inline">Add to Home Screen</b></div>
+        </div>
+      </div></div>
+      <div class="step"><div>
+        <h3>Bildirishnomani yoqing</h3>
+        <p>Pastdagi <b>🔔 Telefonga bildirishnoma</b> blokida <b>Yoqish</b> ni bosing va ruxsat bering. Yangi vazifa, natija, feedback va muddat eslatmasi kelganda telefon ovoz bilan xabar beradi, kabinet yopiq bo'lsa ham.</p>
+        <p class="muted small">iPhone'da bildirishnoma faqat kabinet ekranga ilova qilib qo'shilgandan keyin ishlaydi. Shuning uchun avval 2-qadamni bajaring.</p>
+      </div></div>
+    </div>
+    <div class="note warn"><b>🔑 Kodingizni saqlab qo'ying.</b> Kabinetning yuqorisidagi 🔑 tugmasini bossangiz, kodingiz ko'rinadi va nusxa olsa bo'ladi. Shu kod bilan kompyuterxonada yoki boshqa qurilmada kirasiz. Kodni hech kimga bermang.</div>
+  </section>
+
+  <!-- 2 -->
+  <section id="tuzilishi">
+    <div class="sec-h"><span class="n">2-QISM</span><h2>Kabinet qanday tuzilgan</h2><p>Yuqorida tugmalar, ostida uchta bo'lim.</p></div>
+    <div class="mock" aria-hidden="true">
+      <div class="top">
+        <div class="av">A</div>
+        <div class="nm"><b>Aziza Karimova</b><span>Shaxsiy kabinet · Dilshod ustoz</span></div>
+        <span class="ib cls">🎓 Dars</span><span class="ib">↻</span><span class="ib">✈️<span class="dot">2</span></span><span class="ib">🔑</span><span class="ib">🚪</span>
+      </div>
+      <div class="tabs"><span class="on">📋 Vazifalar</span><span>📊 Natijalar</span><span>📚 Materiallar</span><span>🌙</span></div>
+    </div>
+    <p class="muted small" style="margin-top:-6px">Namuna: ism o'ylab topilgan.</p>
+    <div class="card legend">
+      <div><span class="k">📋</span><p><b>Vazifalar.</b> Ustoz yuborgan hamma vazifa, muddati va holati. Shu yerda kartochkalaringiz va 🧩 Self Study mashqlari ham turadi.</p></div>
+      <div><span class="k">📊</span><p><b>Natijalar.</b> Topshirgan ishlaringiz: ball, band, javoblaringiz va kalit, ustoz feedbacki.</p></div>
+      <div><span class="k">📚</span><p><b>Materiallar.</b> Dars prezentatsiyalari (PDF) va shu qo'llanma. Darsni qaytarish uchun.</p></div>
+      <div><span class="k">✈️</span><p><b>Xabarlar.</b> Ustozdan kelgan xabar, e'lon va feedbacklar. Qizil raqam o'qilmagan xabarlar soni.</p></div>
+      <div><span class="k">🎓</span><p><b>Darsga kirish.</b> Darsda test yoki speaking mashqi bo'lganda shu tugma orqali kirasiz.</p></div>
+      <div><span class="k">↻</span><p><b>Yangilash.</b> Kabinet o'zi yangilanib turadi. Yangi vazifa ko'rinmasa, shu tugmani bosing.</p></div>
+      <div><span class="k">🌙</span><p><b>Tungi rejim.</b> Kechasi ko'zni charchatmaydigan qorong'i ko'rinish. ☀️ bilan qaytadi.</p></div>
+      <div><span class="k">🚪</span><p><b>Chiqish.</b> Begona qurilmada (masalan, kompyuterxonada) ishlagandan keyin albatta chiqing.</p></div>
+    </div>
+    <div class="note"><span class="muted small">Kabinetdan ustozga xabar yozib bo'lmaydi. Savolingiz bo'lsa, darsda yoki ustoz bilan odatiy aloqa orqali so'rang.</span></div>
+  </section>
+
+  <!-- 3 -->
+  <section id="vazifa">
+    <div class="sec-h"><span class="n">3-QISM</span><h2>Vazifa kartasini o'qish</h2><p>Har bir vazifa 📋 Vazifalar bo'limida shunday karta bo'lib chiqadi.</p></div>
+    <div class="task" aria-hidden="true">
+      <div class="row"><div class="ic">📖</div><div style="min-width:0;flex:1">
+        <div class="tt">Reading · Practice Test 14</div>
+        <div class="mt">Reading · 📨 yuborildi: 2-dekabr, 16:10</div>
+        <div class="mt">⏰ Muddat: 3-dekabr, 20:00</div>
+        <span class="chip urg">⏳ 5 soat 12 daqiqa qoldi</span>
+      </div></div>
+      <div class="bar"><i></i></div>
+      <div class="tlab"><span>2-dekabr, 16:10</span><span>18% vaqt qoldi</span><span>3-dekabr, 20:00</span></div>
+      <span class="btn">▶ Boshlash</span>
+    </div>
+    <div class="card anno">
+      <p><span><b>Nomi va turi:</b> qaysi ko'nikma (Reading, Listening, Writing, Speaking, Personal Drill).</span></p>
+      <p><span><b>⏰ Muddat:</b> shu vaqtgacha topshirish kerak. Vaqtlar Toshkent vaqti bilan.</span></p>
+      <p><span><b>Holat:</b> <span class="chip todo">⏳ qoldi</span> bajarish kerak, <span class="chip urg">qizil</span> 24 soatdan kam qoldi, <span class="chip ok">✅ Topshirilgan</span> tayyor.</span></p>
+      <p><span><b>Vaqt chizig'i:</b> yashil → sariq → qizil. Qancha vaqt qolganini bir qarashda ko'rasiz.</span></p>
+      <p><span><b>Tugma:</b> ▶ Boshlash, ▶ Davom ettirish yoki topshirgandan keyin 👁 Natija.</span></p>
+    </div>
+    <div class="note bad"><b>Muddat o'tsa, vazifa yopiladi.</b> Topshirmagan vazifa "⛔ Muddat o'tgan" bo'lib qoladi va kartochka beriladi. Muddatdan 24 soat va 3 soat oldin eslatma keladi, lekin eslatmani kutmang: vazifani kelgan kuni bajaring.</div>
+  </section>
+
+  <!-- 4 -->
+  <section id="turlar">
+    <div class="sec-h"><span class="n">4-QISM</span><h2>Vazifa va mashq turlari</h2><p>Kursda shu turdagi ishlar bo'ladi. Har birining qoidasi biroz farq qiladi.</p></div>
+    <div class="types">
+      <div class="type">
+        <div class="hd"><span class="em">📖</span><div><h3>Reading va Listening test</h3><span class="tag">uy vazifasi</span></div></div>
+        <ul>
+          <li>Haqiqiy imtihon ko'rinishidagi test, 40 savol.</li>
+          <li>Listening'ni quloqchin bilan, tinch joyda, to'xtatmasdan ishlang.</li>
+          <li>Topshirgandan keyin darhol ball va band chiqadi.</li>
+          <li>Keyin <b>error log</b> yoziladi (5-qism). Bu vazifaning bir qismi.</li>
+        </ul>
+      </div>
+      <div class="type">
+        <div class="hd"><span class="em">🏫</span><div><h3>Darsdagi test</h3><span class="tag">sinfda</span></div></div>
+        <ul>
+          <li>Darsda <b>🎓 Darsga kirish</b> orqali ishlanadi.</li>
+          <li>Natija kabinetga keladi, kartada <b>✍️ Error log yozish</b> tugmasi chiqadi.</li>
+          <li>Darsdagi test error logini ham ustoz aytgan muddatgacha yozasiz.</li>
+        </ul>
+      </div>
+      <div class="type">
+        <div class="hd"><span class="em">✍️</span><div><h3>Writing</h3><span class="tag">insho</span></div></div>
+        <ul>
+          <li>Inshoni sahifaning o'zida yozasiz, so'z soni ko'rinib turadi.</li>
+          <li>Feedbackda: belgilangan xatolar va izohi, 4 mezon bo'yicha band, 3 ta maslahat va har paragrafning Band 7.5–8 varianti.</li>
+          <li><b>O'zingiz yozing.</b> AI yoki ko'chirilgan ishga ball qo'yilmaydi va bu holat qayd etiladi.</li>
+        </ul>
+      </div>
+      <div class="type">
+        <div class="hd"><span class="em">📝</span><div><h3>Speaking preparation</h3><span class="tag">yozma tayyorgarlik</span></div></div>
+        <ul>
+          <li>Speaking darsiga tayyorgarlik daftari: Part 1, 2, 3 savollariga <b>kalit so'zlar</b> yozasiz.</li>
+          <li>To'liq gap emas, qisqa kalit so'z yozing. Matn qo'yish (paste) ishlamaydi.</li>
+          <li>Yozganingiz saqlanib boradi, ▶ Davom ettirish bilan qaytasiz.</li>
+        </ul>
+      </div>
+      <div class="type">
+        <div class="hd"><span class="em">🎙</span><div><h3>Speaking mock</h3><span class="tag">ovozli</span></div></div>
+        <ul>
+          <li>Savollarga ovoz yozib javob berasiz. Brauzerga mikrofon ruxsatini bering.</li>
+          <li>Ustoz FC, LR, GRA, P mezonlari bo'yicha baholaydi va feedback yozadi.</li>
+          <li>Tinch joyda yozing, telefonni og'zingizga yaqin tuting.</li>
+        </ul>
+      </div>
+      <div class="type">
+        <div class="hd"><span class="em">🎯</span><div><h3>Personal Drill</h3><span class="tag">shaxsiy mashq</span></div></div>
+        <ul>
+          <li>Sizning o'z xatolaringizdan tuzilgan mashq. Har kimniki har xil.</li>
+          <li>O'yin ko'rinishida: xato so'zni topasiz, to'g'risini tanlaysiz yoki yozasiz.</li>
+          <li>Xato javob bergan savol keyinroq yana chiqadi, to'g'ri topguncha davom etadi.</li>
+          <li>Natija birinchi urinishdagi to'g'ri javoblar foizi.</li>
+        </ul>
+      </div>
+      <div class="type">
+        <div class="hd"><span class="em">🧩</span><div><h3>Self Study: Auto Dictation</h3><span class="tag">📋 Vazifalar tepasida</span></div><span class="opt">ixtiyoriy</span></div>
+        <ul>
+          <li>Audio subtitr bilan ketadi, bo'sh joyga eshitgan so'zingizni yozasiz. 5 xil usul bor.</li>
+          <li>Ball va kartochka yo'q, lekin ustoz kim mashq qilayotganini ko'radi.</li>
+          <li>Listening'ni kuchaytirish uchun bo'sh vaqtda ishlang.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section id="errorlog">
+    <div class="sec-h"><span class="n">5-QISM</span><h2>Error log nima va qanday yoziladi</h2><p>Error log xatolaringiz ustida ishlash. Ball emas, aynan shu narsa sizni o'stiradi.</p></div>
+    <div class="card stack">
+      <p>Reading yoki Listening testdan keyin <b>har bir xato javob</b> uchun ikki narsa yozasiz: <b>xato turi</b> (ro'yxatdan tanlaysiz) va <b>nega xato qildingiz</b> (qisqa, o'z so'zingiz bilan).</p>
+      <div class="elog" aria-label="Namuna">
+        <div class="q"><span>Q14</span><div>Javobim: <span class="bad">expensive</span> · To'g'ri: <span class="good">affordable</span></div>
+          <span>Turi</span><div>Paraphrase (sinonimni tanimadim)</div>
+          <span>Sabab</span><div>Matnda "not costly" deyilgan edi, men "costly" so'zini ko'rib, teskari javob yozdim.</div></div>
+      </div>
+      <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:4px">
+        <li>Hamma xatoga yozing. Yarmidan kam yozilsa, sariq kartochka beriladi.</li>
+        <li>"Bilmadim", "e'tibor bermadim" kabi umumiy javob yozmang. Aniq sababni toping.</li>
+        <li>Xato bo'lmasa, error log kerak emas 🎉</li>
+        <li>Qoralama qurilmangizda saqlanadi, bo'lib-bo'lib yozsa ham bo'ladi.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section id="natija">
+    <div class="sec-h"><span class="n">6-QISM</span><h2>Natija va feedback qayerda</h2><p>Hammasi 📊 Natijalar bo'limida, yangi feedback kelsa ✈️ Xabarlar va bildirishnoma orqali ham xabar beriladi.</p></div>
+    <div class="card legend">
+      <div><span class="k">📖</span><p><b>Reading, Listening:</b> ball (masalan <span style="font-family:var(--m)">31/40</span>) va band. <b>👁 Javoblarim, kalit va error log</b> tugmasi bilan har bir savolni ko'rasiz.</p></div>
+      <div><span class="k">✍️</span><p><b>Writing:</b> 👁 Insho va ustoz tekshirgach <b>📄 Feedback</b> tugmasi chiqadi.</p></div>
+      <div><span class="k">🎙</span><p><b>Speaking mock:</b> ovozli javoblaringizni qayta eshitasiz, band va <b>📄 Feedback</b>.</p></div>
+      <div><span class="k">📝</span><p><b>Speaking preparation:</b> to'liqlik foizi va daftaringiz.</p></div>
+      <div><span class="k">🎯</span><p><b>Personal Drill:</b> natija foizi.</p></div>
+    </div>
+    <div class="note tip"><b>Feedbackni o'qing.</b> Writing va Speaking feedbackida keyingi safar nimani tuzatish kerakligi yozilgan. O'qimasdan keyingi vazifaga o'tsangiz, o'sha xatolar qaytadi.</div>
+  </section>
+
+  <!-- 7 -->
+  <section id="kartochka">
+    <div class="sec-h"><span class="n">7-QISM</span><h2>Kartochkalar tizimi</h2><p>Kartochka jazo emas, ogohlantirish. U vazifa va darsni o'tkazib yubormaslikka yordam beradi. Kartochkalaringiz 📋 Vazifalar bo'limining tepasida doim ko'rinib turadi.</p></div>
+
+    <div class="card stack">
+      <div class="slots" aria-label="Namuna: 1 qizil, 1 sariq">
+        <span class="slot r"></span><span class="slot y"></span><span class="slot"></span><span class="slot l">4</span>
+      </div>
+      <p class="small muted">Kabinetda shunday ko'rinadi: qizil kartochkalar, yonida sariq, oxirgi katak chegara.</p>
+    </div>
+
+    <div class="rules">
+      <div class="rule y"><h3><i></i>Sariq kartochka</h3><ul>
+        <li>Darsga sababsiz kelmaslik</li>
+        <li>Vazifani kechikib topshirish</li>
+        <li>Vazifani chala topshirish</li>
+        <li>Error logni yarmidan kam yozish (uy vazifasi ham, darsdagi test ham)</li>
+      </ul></div>
+      <div class="rule r"><h3><i></i>Qizil kartochka</h3><ul>
+        <li>Vazifani umuman topshirmaslik</li>
+        <li><b>2 ta sariq = 1 ta qizil</b></li>
+      </ul></div>
+    </div>
+
+    <div class="card stack">
+      <h3>Bir kunlik vazifalar bitta hisoblanadi</h3>
+      <p class="small">Muddati bir kunga to'g'ri kelgan vazifalar (masalan, Reading + Writing) bitta kunlik vazifa sanaladi:</p>
+      <div class="ladder">
+        <div><b>hammasi ✗</b><span>hech birini topshirmasangiz: <b>1 ta qizil</b></span></div>
+        <div><b>bir qismi ✗</b><span>bittasini topshirib, boshqasini topshirmasangiz: <b>1 ta sariq</b></span></div>
+        <div><b>kechikish</b><span>kechikish, chala ish yoki error log kamligi: o'sha kun uchun <b>ko'pi bilan 1 ta sariq</b></span></div>
+      </div>
+    </div>
+
+    <div class="stack">
+      <h3>Davomat: 4 holat</h3>
+      <div class="att">
+        <div><span class="c">+</span><span class="w">Keldi</span><span class="r">kartochka yo'q</span></div>
+        <div><span class="c">k</span><span class="w">Kechikdi</span><span class="r">kartochka yo'q</span></div>
+        <div><span class="c">s</span><span class="w">Sababli</span><span class="r">kartochka yo'q</span></div>
+        <div><span class="c y">−</span><span class="w y">Kelmadi</span><span class="r">1 ta sariq</span></div>
+      </div>
+      <p class="small muted">Sababli kelmasangiz (kasallik va h.k.), <b>ustozga oldindan ayting</b>: "Sababli" deb belgilanadi va kartochka berilmaydi. Darsga kelmagan bo'lsangiz ham, uy vazifasini topshirishingiz kerak.</p>
+    </div>
+
+    <div class="card stack">
+      <h3>Kartochkani o'chirish: 3 ta toza dars</h3>
+      <p class="small">Ketma-ket <b>3 ta dars</b> bitta ham kartochkasiz o'tsa, 1 ta kartochka o'chadi: qizil bo'lsa qizil, bo'lmasa sariq.</p>
+      <div class="streak" aria-label="3 toza dars, keyin bitta kartochka o'chadi"><span>1</span><span>2</span><span>3</span><span class="arrow">→</span><span class="minus">−1 kartochka</span></div>
+      <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:4px">
+        <li><b>Toza dars</b> = darsga keldingiz (kechiksangiz ham) va shu darsning vazifalarini o'z vaqtida, to'liq topshirdingiz.</li>
+        <li>Yangi kartochka olsangiz, hisob 0 dan qaytadan boshlanadi.</li>
+        <li>Sababli kelmagan dars hisobni buzmaydi, shunchaki sanalmaydi.</li>
+        <li>Kabinetda "toza darslar <b>1 / 3</b>" ko'rinishida hisobni kuzatib borasiz.</li>
+      </ul>
+    </div>
+
+    <div class="card stack">
+      <h3>Qizil kartochka soni nimani bildiradi</h3>
+      <div class="ladder">
+        <div><b>2 qizil</b><span>⚠️ Ogohlantirish</span></div>
+        <div><b>3 qizil</b><span>⛔ Oxirgi ogohlantirish</span></div>
+        <div><b>4 qizil</b><span>Kursda qolishingiz masalasi ustoz bilan ko'riladi</span></div>
+      </div>
+    </div>
+
+    <div class="card stack">
+      <h3>Misol</h3>
+      <div class="ex">
+        <div><span class="d">Dush</span><span>Darsga kelmadi → 🟨 1 sariq</span></div>
+        <div><span class="d">Chor</span><span>Reading topshirdi, Writing'ni topshirmadi → 🟨 yana 1 sariq. 2 sariq = 🟥 <b>1 qizil</b></span></div>
+        <div><span class="d">Juma</span><span>Keldi, vazifalar o'z vaqtida → toza dars 1/3</span></div>
+        <div><span class="d">Dush</span><span>Toza dars 2/3</span></div>
+        <div><span class="d">Chor</span><span>Toza dars 3/3 → 🟥 qizil o'chadi. Yana 0 kartochka ✅</span></div>
+      </div>
+      <p class="small muted">Dars kuni toza hisoblanishi uchun shu darsning vazifa muddatlari tugashi kerak, shuning uchun kartochka bir-ikki kundan keyin o'chadi.</p>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section id="kunlik">
+    <div class="sec-h"><span class="n">8-QISM</span><h2>Har kuni nima qilish kerak</h2><p>Shu tartibga o'rgansangiz, kartochka olmaysiz.</p></div>
+    <div class="card check">
+      <label for="c1"><input type="checkbox" id="c1"><span>Kabinetni oching yoki bildirishnomaga qarang: yangi vazifa bormi?</span></label>
+      <label for="c2"><input type="checkbox" id="c2"><span>Vazifani <b>kelgan kuni</b> bajaring, oxirgi soatga qoldirmang.</span></label>
+      <label for="c3"><input type="checkbox" id="c3"><span>Reading/Listening'dan keyin <b>error log</b>ni hamma xatoga yozing.</span></label>
+      <label for="c4"><input type="checkbox" id="c4"><span>📊 Natijalar va ✈️ Xabarlar'dagi feedbackni o'qing.</span></label>
+      <label for="c5"><input type="checkbox" id="c5"><span>Darsga kela olmasangiz, ustozga <b>oldindan</b> ayting.</span></label>
+      <label for="c6"><input type="checkbox" id="c6"><span>Vaqtingiz bo'lsa, 🧩 Self Study'da Auto Dictation ishlang.</span></label>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section id="savollar">
+    <div class="sec-h"><span class="n">9-QISM</span><h2>Ko'p beriladigan savollar</h2></div>
+    <div class="stack">
+      <details class="faq"><summary>Kodimni unutdim</summary><p>Telefoningizdagi kabinetni oching va yuqoridagi 🔑 tugmasini bosing, kod o'sha yerda. Telefonda ham kabinet ochilmasa, ustozdan so'rang.</p></details>
+      <details class="faq"><summary>Bildirishnoma kelmayapti</summary><p>Kabinetni Safari yoki Chrome'da ochib, ilova qilib o'rnatganingizni tekshiring, keyin 🔔 Yoqish ni bosing. Xiaomi/Redmi telefonlarda telefon sozlamasidan Chrome'ga bildirishnoma ruxsatini bering. Bildirishnoma kelmasa ham, kabinetni har kuni o'zingiz oching.</p></details>
+      <details class="faq"><summary>Chrome "Ehtimoliy spam" deb yozdi</summary><p><b>Bildirishnoma chiqarish</b> (ruxsat berish) ni bosing. "Obunani bekor qilish" ni bosmang, aks holda xabarlar kelmay qoladi. Bosib qo'ygan bo'lsangiz, kabinetda 🔔 ni qayta yoqing.</p></details>
+      <details class="faq"><summary>Yangi vazifa ko'rinmayapti</summary><p>Yuqoridagi ↻ tugmasini bosing yoki kabinetni yopib qayta oching. Ustoz yuborgandan keyin bir necha daqiqa ichida chiqadi.</p></details>
+      <details class="faq"><summary>Vazifa ochilmayapti, "Muddat o'tgan" deyapti</summary><p>Muddat tugagani uchun vazifa yopilgan. Jiddiy sabab bo'lsa, ustozga ayting.</p></details>
+      <details class="faq"><summary>Kompyuterxonada yoki boshqa telefondan kirsam bo'ladimi?</summary><p>Ha, o'sha kod bilan kirasiz. Ishingiz tugagach, 🚪 Chiqish ni bosishni unutmang.</p></details>
+      <details class="faq"><summary>Speaking'da ovoz yozilmayapti</summary><p>Brauzer mikrofon so'raganda "Ruxsat berish" ni bosing. Telefonda ishlamasa, kompyuterdan Chrome orqali urinib ko'ring va ustozga ayting.</p></details>
+      <details class="faq"><summary>Sababli kelmagan edim, lekin sariq kartochka tushdi</summary><p>Ustozga ayting. Sababli deb belgilangach, kartochka bekor qilinadi.</p></details>
+    </div>
+  </section>
+
+  <p class="foot">Omad! Har kuni ozgina, lekin muntazam ishlash eng katta natija beradi.<br>Dilshod ustoz</p>
+</div>
+
+<script>
+(function(){
+  // Mundarijada joriy bo'limni belgilash
+  var links=[].slice.call(document.querySelectorAll('#toc a'));
+  var secs=links.map(function(a){return document.querySelector(a.getAttribute('href'));});
+  function mark(){
+    var y=window.scrollY+90,cur=0;
+    secs.forEach(function(s,i){if(s&&s.offsetTop<=y)cur=i;});
+    links.forEach(function(a,i){a.classList.toggle('on',i===cur&&window.scrollY>200);});
+    var on=links[cur];
+    if(on&&window.scrollY>200){var nav=document.getElementById('toc');var l=on.offsetLeft-nav.offsetLeft;if(l<nav.scrollLeft||l+on.offsetWidth>nav.scrollLeft+nav.clientWidth)nav.scrollTo({left:l-16,behavior:'smooth'});}
+  }
+  window.addEventListener('scroll',mark,{passive:true});mark();
+  // Kunlik ro'yxat belgilari faqat shu qurilmada (bugun uchun)
+  var day=new Date().toDateString();
+  document.querySelectorAll('.check input').forEach(function(c){
+    try{var s=JSON.parse(localStorage.getItem('qol_chk')||'{}');if(s.d===day&&s[c.id])c.checked=true;}catch(e){}
+    c.addEventListener('change',function(){try{var s=JSON.parse(localStorage.getItem('qol_chk')||'{}');if(s.d!==day)s={d:day};s[c.id]=c.checked;localStorage.setItem('qol_chk',JSON.stringify(s));}catch(e){}});
+  });
+})();
+</script>
+
+</body>
+</html>
