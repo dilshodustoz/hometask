@@ -171,30 +171,44 @@
       if (/[?&]dbg=1/.test(location.search)) window.__tgt = target;   // faqat sinov uchun
       el.insertAdjacentHTML("beforeend", `<div class="og-mic"><button type="button" aria-label="Gapirish">🎤</button><div class="hd"><b>${esc(label)}</b><small>Tugmani bosing va butun gapni ingliz tilida ayting</small></div></div>`);
       const box = el.lastElementChild, btn = box.querySelector("button"), hd = box.querySelector(".hd");
-      let rec = null, done = false;
+      // 4.12: iPhone Safari'da isFinal/onend ba'zan kelmaydi -> oraliq natija ham tekshiriladi, 8 s da majburiy to'xtash,
+      // 2 marta ishlamasa 🎤 shu qurilmada o'chadi (faqat yozish qoladi)
+      let rec = null, done = false, best = null, live = "", tmr = 0, fin = null;
+      const fails = () => { try { return +localStorage.getItem("og_mic_fail") || 0; } catch (e) { return 0; } };
+      const failUp = () => { try { localStorage.setItem("og_mic_fail", fails() + 1); } catch (e) {} };
+      if (fails() >= 2) { box.remove(); return; }
+      const consider = h => { h = String(h || "").trim(); if (!h) return; const sc = vScore(target, h, keys); if (!best || sc.keys && !best.sc.keys || sc.keys === best.sc.keys && sc.r >= best.sc.r) best = { h, sc }; };
+      const passed = () => best && best.sc.r >= 0.8 && best.sc.keys;
+      const finish = why => {   // bir marta ishlaydi
+        if (!fin) return; const f = fin; fin = null; clearTimeout(tmr);
+        try { f.onresult = f.onerror = f.onend = null; f.abort(); } catch (e) {}
+        btn.classList.remove("on"); rec = null;
+        if (passed()) { done = true; btn.disabled = true; btn.textContent = "✅"; hd.innerHTML = `<b>Zo'r, to'g'ri aytdingiz!</b><small>«${esc(best.h)}»</small>`; fx("ok"); G.voice = (G.voice || 0) + 1; ctx.save(); onOk && onOk(best.h); try { localStorage.setItem("og_mic_fail", 0); } catch (e) {} return; }
+        if (best) { fx("bad"); hd.innerHTML = `<b>Yana bir bor ayting</b><small>Eshitildi: «${esc(best.h)}»${best.sc.keys ? "" : " · kerakli so'z eshitilmadi"}</small>`; return; }
+        failUp();
+        if (fails() >= 2) { hd.innerHTML = `<b>🎤 bu qurilmada ishlamadi</b><small>Javobni yozib kiriting. Ovoz tugmasi o'chirildi.</small>`; btn.disabled = true; btn.textContent = "✍️"; return; }
+        hd.innerHTML = why === "perm" ? `<b>🎤 ishlamadi</b><small>Mikrofonga ruxsat bering yoki javobni yozing.</small>` : `<b>Ovoz eshitilmadi</b><small>Yana bosing yoki javobni yozing.</small>`;
+      };
       btn.onclick = () => {
         if (done) return;
-        if (rec) { try { rec.stop(); } catch (e) {} return; }
-        rec = new SR(); rec.lang = "en-US"; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
-        let best = null, live = "";
-        btn.classList.add("on"); hd.innerHTML = `<b>Eshitilmoqda…</b><small>Gapirib bo'lgach biroz kuting</small>`;
+        if (rec) { finish("stop"); return; }   // 2-bosish = to'xtatish (har doim ishlaydi)
+        best = null; live = "";
+        try { rec = new SR(); } catch (e) { failUp(); box.remove(); return; }
+        fin = rec; rec.lang = "en-US"; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
+        btn.classList.add("on"); hd.innerHTML = `<b>Eshitilmoqda…</b><small>Gapiring. To'xtatish uchun 🎤 ni yana bosing</small>`;
         rec.onresult = e => {
-          live = [...e.results].map(r => r[0].transcript).join(" ");
+          const R = [...e.results];
+          live = R.map(r => r[0].transcript).join(" ");
           hd.innerHTML = `<b>Eshitilmoqda…</b><small>${esc(live)}</small>`;
-          const last = e.results[e.results.length - 1];
-          if (last.isFinal) {
-            const pre = [...e.results].slice(0, -1).map(r => r[0].transcript).join(" ");
-            for (let n = 0; n < last.length; n++) { const h = (pre + " " + last[n].transcript).trim(), sc = vScore(target, h, keys); if (!best || sc.keys && !best.sc.keys || sc.keys === best.sc.keys && sc.r > best.sc.r) best = { h, sc }; }
-          }
+          consider(live);
+          const last = R[R.length - 1], pre = R.slice(0, -1).map(r => r[0].transcript).join(" ");
+          for (let n = 1; n < last.length; n++) consider(pre + " " + last[n].transcript);
+          if (passed()) setTimeout(() => finish("ok"), 400);
         };
-        rec.onerror = e => { hd.innerHTML = `<b>🎤 ishlamadi</b><small>${e.error === "not-allowed" || e.error === "service-not-allowed" ? "Mikrofonga ruxsat bering yoki yozib javob bering." : e.error === "no-speech" ? "Ovoz eshitilmadi. Yana bosing." : "Yana urinib ko'ring yoki yozib javob bering."}</small>`; };
-        rec.onend = () => {
-          btn.classList.remove("on"); rec = null;
-          if (!best) { if (!/ishlamadi/.test(hd.textContent)) hd.innerHTML = `<b>Ovoz eshitilmadi</b><small>Yana bosing yoki yozib javob bering.</small>`; return; }
-          if (best.sc.r >= 0.8 && best.sc.keys) { done = true; btn.disabled = true; btn.textContent = "✅"; hd.innerHTML = `<b>Zo'r, to'g'ri aytdingiz!</b><small>«${esc(best.h)}»</small>`; fx("ok"); G.voice = (G.voice || 0) + 1; ctx.save(); onOk && onOk(best.h); }
-          else { fx("bad"); hd.innerHTML = `<b>Yana bir bor ayting</b><small>Eshitildi: «${esc(best.h)}»${best.sc.keys ? "" : " · kerakli so'z eshitilmadi"}</small>`; }
-        };
-        try { rec.start(); } catch (e) { btn.classList.remove("on"); rec = null; }
+        rec.onerror = e => finish(e.error === "not-allowed" || e.error === "service-not-allowed" ? "perm" : "err");
+        rec.onend = () => finish("end");
+        tmr = setTimeout(() => finish("time"), 8000);
+        try { rec.start(); } catch (e) { finish("err"); }
       };
     }
 
