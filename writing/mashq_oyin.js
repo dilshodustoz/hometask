@@ -102,6 +102,11 @@
   .og-ed input.no{border-bottom-color:var(--bad);color:var(--bad);background:var(--badbg);animation:ogSh .3s}
   .og-ed input.ok{border-bottom-color:var(--ok);color:var(--ok);background:var(--okbg)}
   .og-hint{background:rgba(250,204,21,.16);border:2px dashed #EAB308;border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:.95rem}
+  .og-mic{display:flex;align-items:center;gap:10px;margin:12px 0 4px;padding:10px 12px;border:2px solid var(--line,#E4E4E0);border-radius:14px}
+  .og-mic button{flex:none;width:52px;height:52px;border-radius:50%;border:0;background:#E8590C;color:#fff;font-size:1.5rem;box-shadow:0 3px 0 #B3440A;cursor:pointer}
+  .og-mic button.on{background:#DC2626;animation:ogPulse 1s infinite}.og-mic small{display:block;color:var(--muted);font-size:.85rem}
+  .og-mic .hd{font-size:.92rem}.og-mic .hd i{font-style:normal;color:var(--muted)}
+  @keyframes ogPulse{50%{box-shadow:0 0 0 8px rgba(220,38,38,.25)}}@media(prefers-reduced-motion:reduce){.og-mic button.on{animation:none}}
   .og-hint b{color:#A16207}html[data-theme="dark"] .og-hint b{color:#FDE047}
   .og-miss{display:flex;gap:5px;justify-content:center;margin:2px 0 10px}.og-miss i{width:9px;height:9px;border-radius:50%;background:var(--line)}.og-miss i.on{background:var(--bad)}
   .og-tops{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 14px;font-size:.92rem}
@@ -145,6 +150,52 @@
       const x = M.A[i]; let out = "", pos = 0;
       x.sp.forEach((s, n) => { out += x.s.slice(pos, s.st); const v = (vals[n] || "").trim(); out += s.t === "ins" ? (v ? v + " " : "") : v; pos = s.st + s.ln; });
       return (out + x.s.slice(pos)).replace(/\s+/g, " ").replace(/\s+([,.;:!?])/g, "$1").trim();
+    }
+
+    // ---------- 🎤 ovozli javob (4.12): brauzerning o'z nutqni tanishi (Web Speech API), AI/server yo'q ----------
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const VOICE = !!SR && (M.focus || []).indexOf("voice") >= 0;
+    const CTR = { "i'm": "i am", "don't": "do not", "doesn't": "does not", "didn't": "did not", "can't": "can not", "cannot": "can not", "won't": "will not", "isn't": "is not", "aren't": "are not", "wasn't": "was not", "haven't": "have not", "hasn't": "has not", "it's": "it is", "he's": "he is", "she's": "she is", "that's": "that is", "there's": "there is", "they're": "they are", "we're": "we are", "you're": "you are", "i've": "i have", "i'd": "i would", "i'll": "i will", "let's": "let us" };
+    const vW = t => String(t || "").toLowerCase().replace(/[’‘`]/g, "'").replace(/(\w)\.(\w)\./g, "$1$2").replace(/[^a-z0-9' ]+/g, " ").split(/\s+/).filter(Boolean)
+      .flatMap(w => (CTR[w] || w).split(" ")).map(w => w.replace(/^'+|'+$/g, "").replace(/ise$/, "ize").replace(/(.{3,})our$/, "$1or").replace(/^practise$/, "practice")).filter(Boolean);
+    function vScore(target, heard, keys) {   // so'z ketma-ketligi (LCS) / gap uzunligi + kalit so'zlar albatta bo'lishi kerak
+      const a = vW(target), b = vW(heard);
+      const L = Array(b.length + 1).fill(0);
+      for (let x = 0; x < a.length; x++) { let prev = 0; for (let y = 1; y <= b.length; y++) { const t = L[y]; L[y] = a[x] === b[y - 1] ? prev + 1 : Math.max(L[y], L[y - 1]); prev = t; } }
+      const ok = (keys || []).every(k => vW(k).filter(w => w.length >= 3).every(w => b.indexOf(w) >= 0));
+      return { r: a.length ? L[b.length] / a.length : 0, keys: ok };
+    }
+    // el ichiga 🎤 tugma: target gapni aytsa onOk(heard). keys = albatta eshitilishi kerak bo'lgan so'zlar
+    function micBox(el, target, keys, label, onOk) {
+      if (!VOICE || !el) return;
+      if (/[?&]dbg=1/.test(location.search)) window.__tgt = target;   // faqat sinov uchun
+      el.insertAdjacentHTML("beforeend", `<div class="og-mic"><button type="button" aria-label="Gapirish">🎤</button><div class="hd"><b>${esc(label)}</b><small>Tugmani bosing va butun gapni ingliz tilida ayting</small></div></div>`);
+      const box = el.lastElementChild, btn = box.querySelector("button"), hd = box.querySelector(".hd");
+      let rec = null, done = false;
+      btn.onclick = () => {
+        if (done) return;
+        if (rec) { try { rec.stop(); } catch (e) {} return; }
+        rec = new SR(); rec.lang = "en-US"; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
+        let best = null, live = "";
+        btn.classList.add("on"); hd.innerHTML = `<b>Eshitilmoqda…</b><small>Gapirib bo'lgach biroz kuting</small>`;
+        rec.onresult = e => {
+          live = [...e.results].map(r => r[0].transcript).join(" ");
+          hd.innerHTML = `<b>Eshitilmoqda…</b><small>${esc(live)}</small>`;
+          const last = e.results[e.results.length - 1];
+          if (last.isFinal) {
+            const pre = [...e.results].slice(0, -1).map(r => r[0].transcript).join(" ");
+            for (let n = 0; n < last.length; n++) { const h = (pre + " " + last[n].transcript).trim(), sc = vScore(target, h, keys); if (!best || sc.keys && !best.sc.keys || sc.keys === best.sc.keys && sc.r > best.sc.r) best = { h, sc }; }
+          }
+        };
+        rec.onerror = e => { hd.innerHTML = `<b>🎤 ishlamadi</b><small>${e.error === "not-allowed" || e.error === "service-not-allowed" ? "Mikrofonga ruxsat bering yoki yozib javob bering." : e.error === "no-speech" ? "Ovoz eshitilmadi. Yana bosing." : "Yana urinib ko'ring yoki yozib javob bering."}</small>`; };
+        rec.onend = () => {
+          btn.classList.remove("on"); rec = null;
+          if (!best) { if (!/ishlamadi/.test(hd.textContent)) hd.innerHTML = `<b>Ovoz eshitilmadi</b><small>Yana bosing yoki yozib javob bering.</small>`; return; }
+          if (best.sc.r >= 0.8 && best.sc.keys) { done = true; btn.disabled = true; btn.textContent = "✅"; hd.innerHTML = `<b>Zo'r, to'g'ri aytdingiz!</b><small>«${esc(best.h)}»</small>`; fx("ok"); G.voice = (G.voice || 0) + 1; ctx.save(); onOk && onOk(best.h); }
+          else { fx("bad"); hd.innerHTML = `<b>Yana bir bor ayting</b><small>Eshitildi: «${esc(best.h)}»${best.sc.keys ? "" : " · kerakli so'z eshitilmadi"}</small>`; }
+        };
+        try { rec.start(); } catch (e) { btn.classList.remove("on"); rec = null; }
+      };
     }
 
     // ---------- holat ----------
@@ -275,7 +326,10 @@
           B.querySelectorAll(".og-o").forEach(o => o.disabled = true); b.classList.add("ok");
           if (!rep) ans[k][i] = j;
           resolve(id, miss);
-          return okFoot(id, miss, RD ? izOf(x) : miss && k === "B" && ruleOf(x.type) ? `<div class="og-fn">💡 ${esc(ruleOf(x.type).rule)}</div>` : "");
+          okFoot(id, miss, RD ? izOf(x) : miss && k === "B" && ruleOf(x.type) ? `<div class="og-fn">💡 ${esc(ruleOf(x.type).rule)}</div>` : "");
+          const st = k === "B" && (String(x.q).match(/Javob boshlanishi: «(.+?)»/) || [])[1];
+          if (st) micBox(B.querySelector(".og-card"), st + " " + x.o[j], [], "Endi shu javobni ovoz chiqarib o'qing (ixtiyoriy)", null);
+          return;
         }
         // xato: to'g'ri javob ko'rsatiladi, savol keyinroq aralashtirilgan variantlar bilan qaytadi (to'g'ri topmaguncha)
         // 1- va 2-xato: faqat "Xato" (javob ham, izoh ham yo'q); 3-xatoda to'g'ri javob + izoh. Har safar savol keyinroq qaytadi.
@@ -391,6 +445,11 @@
         if (miss >= 3) $("ogH").innerHTML = `<div class="og-hint">💡 <b>Yordam:</b> ${x.sp.map((s, n) => bad[n] ? (s.hint || "") : "").filter(Boolean).map(esc).join(" · ")}${miss >= 5 ? `<br>To'g'ri javob: <b>${x.sp.map((_, n) => esc(spAns(i, n))).join(" / ")}</b>. Uni yozing.` : ""}</div>`;
         else if (miss === 2 && x.izoh) $("ogH").innerHTML = `<div class="og-hint">💡 ${esc(x.izoh)}</div>`;
       };
+      const full = compose(i, x.sp.map((_, n) => spAns(i, n)));
+      micBox(B.querySelector(".og-card"), full, x.sp.map((_, n) => spAns(i, n)), "Yoki butun gapni ovoz chiqarib ayting", () => {
+        x.sp.forEach((_, n) => { vals[n] = spAns(i, n); if (inputs[n]) { inputs[n].value = vals[n]; inputs[n].style.width = Math.max(5, vals[n].length + 1) + "ch"; } });
+        $("ogK").disabled = false; check();
+      });
       $("ogK").onclick = check;
     }
     // ---------- C2: so'zni o'zi yozadi ----------
@@ -410,6 +469,7 @@
         F.insertAdjacentHTML("beforeend", `<button class="og-btn" id="ogK">Tekshirish</button>`); $("ogK").onclick = check;
         if (miss >= 3) $("ogH").innerHTML = `<div class="og-hint">💡 <b>Yordam:</b> ${esc(w.slice(0, Math.ceil(w.length / 2)))}${"_".repeat(Math.floor(w.length / 2))} (${w.length} harf)${miss >= 5 ? `<br>To'g'ri yozilishi: <b>${esc(w)}</b>` : ""}</div>`;
       };
+      micBox(B.querySelector(".og-card"), x.q.replace(/_{2,}/, w), [w], "Yoki butun gapni ovoz chiqarib ayting", () => { inp.value = w; check(); });
       $("ogK").onclick = check;
     }
 
