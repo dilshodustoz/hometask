@@ -168,7 +168,8 @@
     // el ichiga 🎤 tugma: target gapni aytsa onOk(heard). keys = albatta eshitilishi kerak bo'lgan so'zlar
     const MIC = { r: null, fail: 0, endAt: 0 };   // sahifa bo'yicha umumiy holat
     function micBox(el, target, keys, label, onOk) {
-      if (!VOICE || !el) return;
+      if (!el || (M.focus || []).indexOf("voice") < 0) return;
+      if (!SR) { if (!MIC.hint) { MIC.hint = 1; el.insertAdjacentHTML("beforeend", `<div class="og-mic"><div class="hd"><b>🎤 Ovozli javob bu brauzerda yo'q</b><small>Ovoz bilan ishlash uchun Chrome, Safari yoki Edge'da oching (Telegram ichida emas). Hozir yozib javob bering.</small></div></div>`); } return; }
       if (/[?&]dbg=1/.test(location.search)) window.__tgt = target;   // faqat sinov uchun
       el.insertAdjacentHTML("beforeend", `<div class="og-mic"><button type="button" aria-label="Gapirish">🎤</button><div class="hd"><b>${esc(label)}</b><small>Tugmani bosing va butun gapni ingliz tilida ayting</small></div></div>`);
       const box = el.lastElementChild, btn = box.querySelector("button"), hd = box.querySelector(".hd");
@@ -191,6 +192,7 @@
         if (passed()) { done = true; btn.disabled = true; btn.textContent = "✅"; hd.innerHTML = `<b>Zo'r, to'g'ri aytdingiz!</b><small>«${esc(best.h)}»</small>`; fx("ok"); G.voice = (G.voice || 0) + 1; ctx.save(); MIC.fail = 0; onOk && onOk(best.h); return; }
         if (best) { fx("bad"); hd.innerHTML = `<b>Yana bir bor ayting</b><small>Eshitildi: «${esc(best.h)}»${best.sc.keys ? "" : " · kerakli so'z eshitilmadi"}</small>`; return; }
         failUp();
+        if (why === "nosvc") { MIC.fail = 3; hd.innerHTML = `<b>🎤 bu brauzerda ishlamaydi</b><small>Ovoz uchun sahifani Chrome, Safari yoki Edge'da oching. Hozir javobni yozib kiriting.</small>`; btn.disabled = true; btn.textContent = "✍️"; return; }
         if (fails() >= 3) { hd.innerHTML = `<b>🎤 hozir ishlamayapti</b><small>Javobni yozib kiriting. Sahifani yangilasangiz, 🎤 qaytadi.</small>`; btn.disabled = true; btn.textContent = "✍️"; return; }
         hd.innerHTML = why === "perm" ? `<b>🎤 ishlamadi</b><small>Mikrofonga ruxsat bering yoki javobni yozing.</small>` : `<b>Ovoz eshitilmadi</b><small>Yana bosing yoki javobni yozing.</small>`;
       };
@@ -211,7 +213,7 @@
           for (let n = 1; n < last.length; n++) consider(pre + " " + last[n].transcript);
           if (passed()) setTimeout(() => finish("ok"), 400);
         };
-        rec.onerror = e => finish(e.error === "not-allowed" || e.error === "service-not-allowed" ? "perm" : "err");
+        rec.onerror = e => finish(e.error === "not-allowed" ? "perm" : e.error === "network" || e.error === "service-not-allowed" || e.error === "language-not-supported" ? "nosvc" : "err");
         rec.onend = () => finish("end");
         tmr = setTimeout(() => finish("time"), 8000);
         try { rec.start(); } catch (e) { finish("err"); }
