@@ -166,6 +166,7 @@
       return { r: a.length ? L[b.length] / a.length : 0, keys: ok };
     }
     // el ichiga 🎤 tugma: target gapni aytsa onOk(heard). keys = albatta eshitilishi kerak bo'lgan so'zlar
+    const MIC = { r: null, fail: 0, endAt: 0 };   // sahifa bo'yicha umumiy holat
     function micBox(el, target, keys, label, onOk) {
       if (!VOICE || !el) return;
       if (/[?&]dbg=1/.test(location.search)) window.__tgt = target;   // faqat sinov uchun
@@ -173,27 +174,32 @@
       const box = el.lastElementChild, btn = box.querySelector("button"), hd = box.querySelector(".hd");
       // 4.12: iPhone Safari'da isFinal/onend ba'zan kelmaydi -> oraliq natija ham tekshiriladi, 8 s da majburiy to'xtash,
       // 2 marta ishlamasa 🎤 shu qurilmada o'chadi (faqat yozish qoladi)
+      // 5.12: doimiy blok olib tashlandi -> faqat shu sahifa ochiq turganda ketma-ket 3 marta ovoz eshitilmasa 🎤 yashiriladi (yangilansa qaytadi).
+      // iPhone'da har safar yangi SpeechRecognition ochish 2-marta ishlamay qolishiga olib kelardi -> bitta umumiy obyekt qayta ishlatiladi.
       let rec = null, done = false, best = null, live = "", tmr = 0, fin = null;
-      const fails = () => { try { return +localStorage.getItem("og_mic_fail") || 0; } catch (e) { return 0; } };
-      const failUp = () => { try { localStorage.setItem("og_mic_fail", fails() + 1); } catch (e) {} };
-      if (fails() >= 2) { box.remove(); return; }
+      try { localStorage.removeItem("og_mic_fail"); } catch (e) {}
+      const fails = () => MIC.fail;
+      const failUp = () => { MIC.fail++; };
+      if (fails() >= 3) { box.remove(); return; }
       const consider = h => { h = String(h || "").trim(); if (!h) return; const sc = vScore(target, h, keys); if (!best || sc.keys && !best.sc.keys || sc.keys === best.sc.keys && sc.r >= best.sc.r) best = { h, sc }; };
       const passed = () => best && best.sc.r >= 0.8 && best.sc.keys;
       const finish = why => {   // bir marta ishlaydi
         if (!fin) return; const f = fin; fin = null; clearTimeout(tmr);
         try { f.onresult = f.onerror = f.onend = null; f.abort(); } catch (e) {}
+        MIC.endAt = Date.now();
         btn.classList.remove("on"); rec = null;
-        if (passed()) { done = true; btn.disabled = true; btn.textContent = "✅"; hd.innerHTML = `<b>Zo'r, to'g'ri aytdingiz!</b><small>«${esc(best.h)}»</small>`; fx("ok"); G.voice = (G.voice || 0) + 1; ctx.save(); onOk && onOk(best.h); try { localStorage.setItem("og_mic_fail", 0); } catch (e) {} return; }
+        if (passed()) { done = true; btn.disabled = true; btn.textContent = "✅"; hd.innerHTML = `<b>Zo'r, to'g'ri aytdingiz!</b><small>«${esc(best.h)}»</small>`; fx("ok"); G.voice = (G.voice || 0) + 1; ctx.save(); MIC.fail = 0; onOk && onOk(best.h); return; }
         if (best) { fx("bad"); hd.innerHTML = `<b>Yana bir bor ayting</b><small>Eshitildi: «${esc(best.h)}»${best.sc.keys ? "" : " · kerakli so'z eshitilmadi"}</small>`; return; }
         failUp();
-        if (fails() >= 2) { hd.innerHTML = `<b>🎤 bu qurilmada ishlamadi</b><small>Javobni yozib kiriting. Ovoz tugmasi o'chirildi.</small>`; btn.disabled = true; btn.textContent = "✍️"; return; }
+        if (fails() >= 3) { hd.innerHTML = `<b>🎤 hozir ishlamayapti</b><small>Javobni yozib kiriting. Sahifani yangilasangiz, 🎤 qaytadi.</small>`; btn.disabled = true; btn.textContent = "✍️"; return; }
         hd.innerHTML = why === "perm" ? `<b>🎤 ishlamadi</b><small>Mikrofonga ruxsat bering yoki javobni yozing.</small>` : `<b>Ovoz eshitilmadi</b><small>Yana bosing yoki javobni yozing.</small>`;
       };
       btn.onclick = () => {
         if (done) return;
         if (rec) { finish("stop"); return; }   // 2-bosish = to'xtatish (har doim ishlaydi)
         best = null; live = "";
-        try { rec = new SR(); } catch (e) { failUp(); box.remove(); return; }
+        if (Date.now() - MIC.endAt < 600) { hd.innerHTML = `<b>Bir soniya…</b><small>Keyin 🎤 ni yana bosing</small>`; return; }
+        try { MIC.r = MIC.r || new SR(); rec = MIC.r; } catch (e) { failUp(); box.remove(); return; }
         fin = rec; rec.lang = "en-US"; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
         btn.classList.add("on"); hd.innerHTML = `<b>Eshitilmoqda…</b><small>Gapiring. To'xtatish uchun 🎤 ni yana bosing</small>`;
         rec.onresult = e => {
