@@ -507,17 +507,42 @@
     }
     // ishtirokchilar
     const gk = Object.keys(roster || {}).filter(k => roster[k].group === sess.group).sort((a, b) => String(roster[a].name).localeCompare(roster[b].name));
-    h += `<div class="card"><div class="card-header"><h3 class="card-title">🙋 Ishtirokchilar</h3><span class="muted" style="font-size:.8rem">Kulrang = kirmagan. Qurilmasi yo'q o'quvchini "🙋 Qurilmasiz" qiling: u doim qurilmasi bor o'quvchi bilan juftlanadi.</span></div><div style="display:flex;flex-wrap:wrap;gap:8px">`;
+    // 7.12: holat bo'yicha guruhlangan ro'yxat (juftlikda / kutmoqda / qurilmasiz / uzilgan / kirmagan) + "qayta kirdi" belgisi
+    const hm = t => { const d = new Date(t); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
+    const sec = { inG: [], wait: [], none: [], off: [], gone: [], no: [] };
     gk.forEach(k => {
-      const p = k2p[k], pp = p && ppl[p], on = pp && (pp.dev === "none" || isOn(live[k])), g = p && gone[p], wait = on && !g && step && !inG.has(p);
-      h += `<div style="border:1px solid var(--border);border-radius:10px;padding:6px 10px;display:flex;gap:6px;align-items:center;${on && !g ? "" : "opacity:.55"}"><span>${esc(roster[k].name)}</span>${pp ? `<span>${icon(p)}</span>` : ""}
-        ${g ? `<span class="badge b-mut">chiqib ketgan</span><button class="btn btn-secondary btn-sm" data-add="${p}">Qaytarish</button>` : ""}
-        ${wait ? `<span class="badge b-warn">kutmoqda</span><button class="btn btn-secondary btn-sm" data-add="${p}">Hozir qo'shish</button>` : ""}
-        ${!on && !g ? `<button class="btn btn-secondary btn-sm" data-none="${k}">🙋 Qurilmasiz</button>` : ""}
-        ${pp && pp.dev === "none" && !g ? `<button class="btn btn-secondary btn-sm" data-none="${k}" title="Qurilmasiz belgisini olib tashlash">✕</button>` : ""}
-        ${on && !g && step && inG.has(p) ? `<button class="btn btn-secondary btn-sm" data-gone="${p}" title="Darsdan chiqib ketdi">🚪</button>` : ""}</div>`;
+      const p = k2p[k], pp = p && ppl[p], lv = live[k], g = p && gone[p];
+      const on = pp && (pp.dev === "none" || isOn(lv));
+      let s0;
+      if (g) s0 = "gone";
+      else if (pp && pp.dev === "none") s0 = "none";
+      else if (on) s0 = step && !inG.has(p) ? "wait" : "inG";
+      else if (lv && lv.joined) s0 = "off";
+      else s0 = "no";
+      sec[s0].push(k);
     });
-    h += `</div></div>`;
+    const chip = (k, s0) => {
+      const p = k2p[k], pp = p && ppl[p], lv = live[k] || {};
+      const back = (s0 === "inG" || s0 === "wait") && lv.leftAt ? `<span class="badge b-blue" title="Uzilib, qayta kirgan">↻ qayta kirdi${typeof lv.leftAt === "number" ? " · " + hm(lv.leftAt) + " da uzilgan" : ""}</span>` : "";
+      const offT = s0 === "off" ? `<span class="muted" style="font-size:.78rem">${typeof lv.seen === "number" ? "oxirgi signal " + hm(lv.seen) : "uzildi"}</span>` : "";
+      return `<div style="border:1px solid var(--border);border-radius:10px;padding:6px 10px;display:flex;gap:6px;align-items:center;background:var(--card,#fff)"><span>${esc(roster[k].name)}</span>${pp ? `<span>${icon(p)}</span>` : ""}${back}${offT}
+        ${s0 === "gone" ? `<button class="btn btn-secondary btn-sm" data-add="${p}">Qaytarish</button>` : ""}
+        ${s0 === "wait" ? `<button class="btn btn-secondary btn-sm" data-add="${p}">Hozir qo'shish</button>` : ""}
+        ${s0 === "off" || s0 === "no" ? `<button class="btn btn-secondary btn-sm" data-none="${k}">🙋 Qurilmasiz</button>` : ""}
+        ${s0 === "none" ? `<button class="btn btn-secondary btn-sm" data-none="${k}" title="Qurilmasiz belgisini olib tashlash">✕</button>` : ""}
+        ${(s0 === "inG" || s0 === "none") && step && inG.has(p) ? `<button class="btn btn-secondary btn-sm" data-gone="${p}" title="Darsdan chiqib ketdi">🚪</button>` : ""}</div>`;
+    };
+    const SECS = [
+      ["inG", "🟢 Juftlikda", "#16a34a"], ["wait", "🟡 Kutmoqda (juftlikka qo'shilmagan)", "#d97706"], ["none", "🙋 Qurilmasiz", "#6b7280"],
+      ["off", "🔴 Uzilgan (kirgan, hozir signal yo'q)", "#dc2626"], ["gone", "🚪 Chiqib ketgan", "#dc2626"], ["no", "⚪ Kirmagan", "#9ca3af"]
+    ];
+    const nOn = sec.inG.length + sec.wait.length + sec.none.length;
+    h += `<div class="card"><div class="card-header"><h3 class="card-title">🙋 Ishtirokchilar · ${nOn}/${gk.length} darsda</h3><span class="muted" style="font-size:.8rem">↻ = uzilib qayta kirgan. Qurilmasi yo'q o'quvchini "🙋 Qurilmasiz" qiling.</span></div>`;
+    SECS.forEach(([id, t, c]) => {
+      if (!sec[id].length) return;
+      h += `<div style="margin:10px 0 4px;font-weight:700;font-size:.9rem;color:${c}">${t} · ${sec[id].length}</div><div style="display:flex;flex-wrap:wrap;gap:8px;${id === "no" || id === "gone" ? "opacity:.6" : ""}">${sec[id].map(k => chip(k, id)).join("")}</div>`;
+    });
+    h += `</div>`;
     h += hotSeat();
     statsCtx = { S: sess, LV: live, sid: sid }; const st = stats(sess, live, les);
     h += statsHtml(st, live);
