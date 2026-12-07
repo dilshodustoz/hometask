@@ -564,7 +564,12 @@
     h += hotSeat();
     statsCtx = { S: sess, LV: live, sid: sid }; const st = stats(sess, live, les);
     h += statsHtml(st, live);
+    // 7.12: qayta chizishda sahifa joyi saqlansin (oyna + ichki jadvallarning gorizontal scrolli)
+    const y0 = window.scrollY, xs = Array.from($("spLive").querySelectorAll(".tbl-wrap")).map(e => e.scrollLeft);
     $("spLive").innerHTML = h;
+    if (window.scrollY !== y0) window.scrollTo(0, y0);
+    $("spLive").querySelectorAll(".tbl-wrap").forEach((e, i) => { if (xs[i]) e.scrollLeft = xs[i]; });
+    requestAnimationFrame(() => { if (Math.abs(window.scrollY - y0) > 40 && Date.now() - (window.__sgInput || 0) > 800) window.scrollTo(0, y0); });
     bindLive();
     tickTimer(step, ck);
   }

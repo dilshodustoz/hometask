@@ -6,9 +6,9 @@
   let lastInput = 0, lastMut = 0;
   const now = () => Date.now();
   const pos = new Map();   // kalit -> oxirgi scrollTop
-  ["wheel", "touchmove"].forEach(e => addEventListener(e, () => { lastInput = now(); }, { capture: true, passive: true }));
+  ["wheel", "touchmove"].forEach(e => addEventListener(e, () => { lastInput = window.__sgInput = now(); }, { capture: true, passive: true }));
   // bosish (tab almashtirish, tugma) = yangi holat: eski joylar unutiladi
-  ["touchstart", "keydown", "pointerdown"].forEach(e => addEventListener(e, () => { lastInput = now(); pos.clear(); }, { capture: true, passive: true }));
+  ["touchstart", "keydown", "pointerdown"].forEach(e => addEventListener(e, () => { lastInput = window.__sgInput = now(); pos.clear(); }, { capture: true, passive: true }));
   const keyOf = el => {
     if (el === document || el === document.documentElement || el === document.body || el === window) return "#win";
     if (el.id) return "#" + el.id;
@@ -29,7 +29,7 @@
   addEventListener("scroll", ev => {
     const t = ev.target, k = keyOf(t); if (!k) return;
     const cur = k === "#win" ? topOf(k) : t.scrollTop, old = pos.get(k) || 0;
-    if (guarded() && old > 150 && cur < old * 0.4) {
+    if (guarded() && old > 150 && cur < old - 120) {
       if (k === "#win") window.scrollTo(0, old); else t.scrollTop = old;
       return;
     }
@@ -39,8 +39,8 @@
   const fix = () => {
     pos.forEach((old, k) => {
       if (old < 30) return;
-      if (k === "#win") { const c = topOf(k); if (c < old * 0.4 && now() - lastInput > 800) window.scrollTo(0, old); return; }
-      const el = elOf(k); if (el && el.scrollTop < old * 0.4 && el.scrollHeight > el.clientHeight && now() - lastInput > 800) el.scrollTop = old;
+      if (k === "#win") { const c = topOf(k); if (c < old - 120 && now() - lastInput > 800) window.scrollTo(0, old); return; }
+      const el = elOf(k); if (el && el.scrollTop < old - 120 && el.scrollHeight > el.clientHeight && now() - lastInput > 800) el.scrollTop = old;
     });
   };
   new MutationObserver(() => { lastMut = now(); fix(); }).observe(document.documentElement, { childList: true, subtree: true });
