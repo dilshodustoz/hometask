@@ -214,7 +214,7 @@
 /* telefonda jonli jadval kartochka ko'rinishida */
 @media (max-width:760px){
  #liveSec table thead{display:none}
- #liveSec .tbl-wrap{margin:0;padding:0;overflow:visible} #liveSec table,#liveSec tbody{display:block;width:100%}
+ #spBox{overflow-anchor:none} #liveSec .tbl-wrap{margin:0;padding:0;overflow:visible} #liveSec table,#liveSec tbody{display:block;width:100%}
  #liveSec table td:nth-child(2){overflow:hidden;text-overflow:ellipsis}
  #liveSec table tr{display:grid;grid-template-columns:26px auto auto minmax(0,1fr) auto;width:100%;gap:6px 12px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--border)}
  #liveSec table td{border:0;padding:0;min-width:0!important;white-space:nowrap;background:none!important}
@@ -1236,8 +1236,8 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
 <script src="journal.js"></script>
 <script src="history.js"></script>
 <script src="../speaking/sp.js"></script>
-<script src="speaking.js?v=3"></script>
-<script src="scroll-guard.js"></script>
+<script src="speaking.js?v=4"></script>
+<script src="scroll-guard.js?v=2"></script>
 <script>
 (function () {
   const $ = id => document.getElementById(id);
