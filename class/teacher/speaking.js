@@ -479,8 +479,26 @@
     const round = step && (sess.rounds || {})[step.r], ppl = sess.ppl || {}, gone = sess.gone || {};
     const inG = new Set(round ? [].concat(...round.g.filter(Boolean)) : []);
     const nx = plan[cur.i + 1], newRound = !step || !nx || nx.r !== step.r;
-    let h = `<div class="card"><div class="card-header"><div><h3 class="card-title">🗣️ ${esc(sess.title)} · ${esc(CLS.GROUPS[sess.group].name)}</h3><div class="muted" style="font-size:.85rem">${step ? `${cur.i + 1}/${plan.length}-qadam · ${SP.stepLabel(step)} · ${step.h ? "2-yarim (rollar almashdi)" : "1-yarim"}` : "Hali boshlanmadi"}</div></div>
-      <div style="display:flex;align-items:center;gap:12px"><span id="spPh" class="muted"></span><b id="spTm" style="font:700 2rem 'JetBrains Mono',monospace">—</b></div></div>
+    // 7.12: hozirgi qism ko'zga tashlanadigan banner + qismlar bo'yicha progress chizig'i
+    const PC = { p1: ["#2563eb", "#dbeafe"], p2: ["#ea580c", "#ffedd5"], p3: ["#7c3aed", "#ede9fe"] };
+    const pc = step ? PC[step.b] || PC.p1 : ["#6b7280", "#f3f4f6"];
+    const nR = step ? Math.max(...plan.filter(x => x.b === step.b).map(x => x.br || 1)) : 0;
+    const segs = [];
+    plan.forEach((x, i) => { const L = segs[segs.length - 1]; if (L && L.b === x.b) L.n++; else segs.push({ b: x.b, n: 1, s: i }); });
+    const bar = `<div style="display:flex;gap:6px;margin-top:12px">${segs.map(sg => {
+      const c = PC[sg.b] || PC.p1, done = cur.i >= sg.s + sg.n, now = cur.i >= sg.s && cur.i < sg.s + sg.n;
+      const pct = done ? 100 : now ? Math.round((cur.i - sg.s + 1) / sg.n * 100) : 0;
+      return `<div style="flex:${sg.n}"><div style="font-size:.72rem;font-weight:700;color:${now ? c[0] : "#9ca3af"};margin-bottom:3px">${SP.BN[sg.b]}${now ? " ◀ hozir" : done ? " ✓" : ""}</div><div style="height:8px;border-radius:6px;background:${c[1]};overflow:hidden"><div style="height:100%;width:${pct}%;background:${c[0]}"></div></div></div>`;
+    }).join("")}</div>`;
+    let h = `<div class="card"><div class="card-header"><div><h3 class="card-title">🗣️ ${esc(sess.title)} · ${esc(CLS.GROUPS[sess.group].name)}</h3><div class="muted" style="font-size:.8rem">${step ? `${cur.i + 1}/${plan.length}-qadam` : "Hali boshlanmadi"}</div></div></div>
+      <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:${pc[1]};border:2px solid ${pc[0]};border-radius:16px;padding:14px 20px;margin-bottom:12px">
+        <div style="background:${pc[0]};color:#fff;border-radius:12px;padding:8px 18px;font:800 2rem/1 system-ui,sans-serif;letter-spacing:.02em">${step ? SP.BN[step.b].toUpperCase() : "—"}</div>
+        <div style="flex:1;min-width:200px">
+          <div style="font-size:1.35rem;font-weight:800;color:${pc[0]}">${step ? (step.b === "p2" && step.att ? SP.stepLabel(step).replace(/^Part 2 · /, "") : `${step.br}-raund / ${nR}`) : "Boshlash tugmasini bosing"}</div>
+          <div style="font-size:1rem;font-weight:600;margin-top:2px">${step ? (step.h ? "🔄 2-yarim: rollar almashdi" : "1-yarim") : ""}${cur.pz ? ' · <span style="color:#dc2626">⏸ PAUZA</span>' : ""}</div>
+        </div>
+        <div style="text-align:right"><div id="spPh" style="font-weight:700;color:${pc[0]};font-size:.95rem"></div><b id="spTm" style="font:800 3rem/1 'JetBrains Mono',monospace;color:${pc[0]}">—</b></div>
+      </div>${step ? bar : ""}<div style="height:12px"></div>
       <div class="row" style="align-items:center">
         <button class="btn btn-primary" id="spNext">${!step ? "▶ Boshlash (juftlash)" : !nx ? "✓ Oxirgi qadam" : newRound ? "⏭ Keyingi raund (yangi juftlik)" : "🔄 Rollarni almashtirish"}</button>
         ${step ? `<button class="btn btn-secondary" id="spPause">${cur.pz ? "▶ Davom" : "⏸ Pauza"}</button><button class="btn btn-secondary" id="spRe">↺ Qadamni qayta</button><button class="btn btn-secondary" id="spRep">🔀 Qayta juftlash</button>` : ""}
