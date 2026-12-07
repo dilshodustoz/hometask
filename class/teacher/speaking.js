@@ -136,6 +136,14 @@
     const met = sess.met || {}, trio = sess.trio || {};
     const ord = x => ({ none: 0, pc: 1, phone: 2 })[devOf(x)] ?? 2;
     let rest = shuffle(people).sort((a, b) => ord(a) - ord(b));
+    // 7.12: toq sonda uchlikka tushadigan o'quvchi oldindan tanlanadi - eng kam uchlikda bo'lgan (har doim bitta odam tushmasin)
+    let odd = null;
+    if (rest.length > 2 && rest.length % 2) {
+      const mn = Math.min(...rest.map(x => trio[x] || 0));
+      const cand = shuffle(rest.filter(x => (trio[x] || 0) === mn));
+      odd = cand.find(x => devOf(x) !== "none") || cand[0];
+      rest = rest.filter(x => x !== odd);
+    }
     const cost = (a, b) => ((met[a] || {})[b] || 0) * 10 + (devOf(a) === "pc" && devOf(b) === "pc" ? 30 : 0) + (devOf(a) === "none" && devOf(b) === "none" ? 1000 : 0) + Math.random();
     const g = [];
     while (rest.length > 1) {
@@ -143,6 +151,7 @@
       rest.forEach((b, i) => { const c = cost(a, b); if (c < bc) { bc = c; bi = i; } });
       g.push([a, rest.splice(bi, 1)[0]]);
     }
+    if (odd) rest.push(odd);
     if (rest.length) {
       const x = rest[0];
       if (!g.length) g.push([x]);
