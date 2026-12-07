@@ -77,7 +77,9 @@
   const $ = id => document.getElementById(id), esc = SP.esc;
   const K = CLS.P.get("k") || "", SID = CLS.P.get("s") || "";
   const S = CLS.db.ref("sessions/" + SID), L = CLS.db.ref("live/" + SID + "/" + K);
-  const DEV = (matchMedia("(pointer:coarse)").matches && Math.min(screen.width, screen.height) < 820) ? "phone" : "pc";
+  // 7.12: telefon aniqlash kuchaytirildi (ba'zi telefonlar "Desktop sayt" rejimi / ilova ichki brauzerida noutbuk deb chiqardi)
+  const DEV = (/iPhone|iPod|Android.*Mobile|Mobile.*Safari|Telegram|FBAN|Instagram/i.test(navigator.userAgent) && !/iPad|Tablet/i.test(navigator.userAgent))
+    || ((navigator.maxTouchPoints > 0 || matchMedia("(pointer:coarse)").matches) && Math.min(screen.width, screen.height) < 820) ? "phone" : "pc";
   let me = null, my = null, sess = null, les = null, REC = {}, lastKey = "", tick = null;
 
   function page(h) { $("main").innerHTML = h; }
