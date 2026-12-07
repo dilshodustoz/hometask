@@ -186,8 +186,9 @@
       if (ph === "prep") h += `<div class="help">⏳ ${esc(nm(R.c))} tayyorlanmoqda.${dev(R.c) === "none" ? " Kartani unga ko'rsating." : ""} Jim turing.</div>`;
       if (ph === "talk") {
         const miss = card.cue.filter((b, j) => !r.cv["b" + j]);
-        h += `<div class="row" style="margin-top:12px;align-items:center"><button class="btn ok" id="stopBtn"${r.t != null ? " disabled" : ""}>⏹ Gapirib bo'ldi</button><span class="hint" id="sw"></span></div>`;
-        if (miss.length) h += `<div class="help">Erta to'xtasa, yordamchi savol bering:<br>${miss.slice(0, 2).map(b => "• <i>Can you tell me more about " + esc(b.replace(/^(and |explain )/i, "")) + "?</i>").join("<br>")}<br>• <i>Why was that important to you?</i></div>`;
+        // 7.12: yordamchi savollar faqat "To'xtab qoldi" bosilgandan keyin chiqadi (shunda nutq vaqti albatta yoziladi)
+        if (r.t == null) h += `<div style="margin-top:12px"><button class="btn ok" id="stopBtn" style="width:100%;font-size:1.05rem;padding:14px">🤐 To'xtab qoldi → yordamchi savolni ko'rsat</button><div class="hint" id="sw" style="margin-top:6px"></div><div class="hint" style="margin-top:4px">${esc(nm(R.c))} 2 daqiqadan oldin jim qolsa, shu tugmani bosing.</div></div>`;
+        else h += `<div class="hint" id="sw" style="margin-top:12px"></div><div class="help">✅ ${SP.fmt(r.t)} da to'xtadi. Shu savollardan birini bering, vaqt tugaguncha gapirsin:<br>${miss.slice(0, 2).map(b => "• <i>Can you tell me more about " + esc(b.replace(/^(and |explain )/i, "")) + "?</i>").join("<br>")}${miss.length ? "<br>" : ""}• <i>Why was that important to you?</i><br>• <i>How did you feel about it?</i></div>`;
       }
       if (ph === "fu") h += `<div class="help">❓ Bitta qisqa savol bering, masalan: <i>"Would you like to … again?"</i> yoki <i>"Do many people in your country …?"</i></div><div class="hint" id="sw" style="margin-top:6px"></div>`;
       h += chipsHtml(card.ch, r, card.id);
@@ -218,7 +219,7 @@
   }
   function bindP2(i, r, step) {
     document.querySelectorAll("[data-cv]").forEach(li => li.onclick = () => { const j = li.dataset.cv; if (r.cv[j]) delete r.cv[j]; else r.cv[j] = 1; li.classList.toggle("on", !!r.cv[j]); save(i); });
-    const sb = $("stopBtn"); if (sb) sb.onclick = () => { const el = SP.clock(sess.cur, step, CLS.now()).el; r.t = Math.max(0, Math.min(step.talk, Math.round(el - step.prep))); save(i); sb.disabled = true; timerOnly(step, SP.clock(sess.cur, step, CLS.now())); };
+    const sb = $("stopBtn"); if (sb) sb.onclick = () => { const el = SP.clock(sess.cur, step, CLS.now()).el; r.t = Math.max(0, Math.min(step.talk, Math.round(el - step.prep))); save(i); lastKey = ""; render(); };
   }
   function bindFlag() {
     document.querySelectorAll("[data-gone]").forEach(b => b.onclick = () => {
