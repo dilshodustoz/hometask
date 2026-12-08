@@ -112,6 +112,11 @@
   .og-tops{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 14px;font-size:.92rem}
   .og-ctx{background:var(--card);border:2px solid var(--line);border-left:5px solid var(--vio);border-radius:14px;padding:12px 14px;font-size:1rem;line-height:1.6;margin:0 0 12px;font-family:Georgia,'Times New Roman',serif}
   .og-ctx mark{background:rgba(250,204,21,.38);color:inherit;border-radius:4px;padding:0 2px;font-weight:700}
+  .og-au{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+  .og-aub{font:800 1rem system-ui;padding:12px 18px;border-radius:14px;border:2px solid var(--vio);background:var(--card);color:var(--vio);cursor:pointer}
+  .og-aub.on{background:var(--vio);color:#fff}.og-aub:disabled{opacity:.5;cursor:default}
+  #ogAuN{font-size:.85rem;color:var(--muted)}
+  .og-img{display:block;max-width:100%;border-radius:12px;border:2px solid var(--line);margin:0 0 12px}
   .og-ctx small{display:block;font:700 .72rem system-ui;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
   .og-o span{line-height:1.4}
   .og-tops div{display:flex;justify-content:space-between;gap:8px;padding:3px 0}.og-tops span{color:var(--muted)}
@@ -128,7 +133,7 @@
     root.innerHTML = `<div class="og-hd"><button class="og-x" id="ogX" title="Chiqish">✕</button><div class="og-pb"><i id="ogPb"></i></div><div class="og-cb" id="ogCb"></div></div><div class="og-body" id="ogB"></div><div class="og-ft" id="ogF"></div>`;
     const $ = id => document.getElementById(id), B = $("ogB"), F = $("ogF");
     $("ogX").onclick = close;
-    function close() { root.className = "hide"; root.innerHTML = ""; document.documentElement.classList.remove("og-lock"); ctx.exit(); }
+    function close() { if (AU) { try { AU.pause(); } catch (e) {} } root.className = "hide"; root.innerHTML = ""; document.documentElement.classList.remove("og-lock"); ctx.exit(); }
 
     // ---------- yordamchilar ----------
     const norm = (s, cs) => { s = String(s || "").replace(/[’‘`]/g, "'").replace(/\s+/g, " ").trim().replace(/[.!?]+$/, ""); return cs ? s : s.toLowerCase(); };
@@ -142,7 +147,21 @@
     const RD = M.kind === "reading";   // 30.11: Reading drill (matn gapi + izoh)
     const mk = s => esc(s).replace(/\[\[(.+?)\]\]/g, "<mark>$1</mark>").replace(/\n/g, "<br>");
     const ctxBox = (x, lab) => x.ctx ? `<div class="og-ctx">${lab ? `<small>${esc(lab)}</small>` : ""}${mk(x.ctx)}</div>` : "";
-    const izOf = x => x.iz ? `<div class="og-fn">💡 ${esc(x.iz)}</div>` : "";
+    const izOf = x => (x.iz ? `<div class="og-fn">💡 ${esc(x.iz)}</div>` : "") + rvOf(x);
+    // 8.12 🎧 Listening drill: karta audio bo'lagi (au), rasm (img, masalan xarita), javobdan keyin audio matni (rv, [[javob]] belgilangan)
+    const rvOf = x => x.rv ? `<div class="og-ctx" style="margin-top:8px"><small>🎧 Audioda shunday edi</small>${mk(x.rv)}</div>` : "";
+    const auSrc = s => /^(https?:|data:|\/)/.test(s) ? s : "../" + s;
+    const auHtml = x => x.au ? `<div class="og-au"><button class="og-aub" id="ogAu" type="button">▶ Tinglash</button><span id="ogAuN">${(x.pl | 0) > 0 ? (x.pl | 0) + " marta tinglash mumkin" : ""}</span></div>${x.img ? `<img class="og-img" src="${esc(auSrc(x.img))}" alt="">` : ""}` : "";
+    let AU = null;
+    function auWire(x) {
+      if (AU) { try { AU.pause(); } catch (e) {} AU = null; }
+      const b = $("ogAu"); if (!b || !x.au) return;
+      const lim = x.pl | 0; let left = lim, a = new Audio(auSrc(x.au)); AU = a; a.preload = "auto";
+      const lab = () => { const n = $("ogAuN"); if (n && lim > 0) n.textContent = left > 0 ? left + " marta qoldi" : "Tinglash tugadi"; };
+      a.onended = a.onpause = () => { b.classList.remove("on"); b.textContent = left > 0 || lim <= 0 ? "▶ Yana tinglash" : "🔇"; b.disabled = lim > 0 && left <= 0; };
+      a.onerror = () => { b.textContent = "⚠️ Audio ochilmadi"; b.disabled = true; };
+      b.onclick = () => { if (!a.paused) { a.pause(); return; } if (lim > 0 && left <= 0) return; if (lim > 0) left--; lab(); a.currentTime = 0; b.classList.add("on"); b.textContent = "⏸ Eshitilmoqda…"; a.play().catch(() => { b.classList.remove("on"); b.textContent = "▶ Tinglash"; }); };
+    }
     const ruleOf = t => (M.rules || []).filter(r => r.type === t)[0];
     const praise = () => ["Barakalla!", "Zo'r!", "To'g'ri!", "Ajoyib!", "Mana bu boshqa gap!"][Math.floor(Math.random() * 5)];
     const dots = m => `<div class="og-miss">${[0, 1, 2].map(n => `<i class="${m > n ? "on" : ""}"></i>`).join("")}</div>`;
@@ -301,6 +320,7 @@
       prog();
     }
     function next() {
+      if (AU) { try { AU.pause(); } catch (e) {} AU = null; }
       while (pos < Q.length && G.done[Q[pos]]) pos++;
       if (pos >= Q.length) return finish();
       const id = Q[pos], base = id.split("~")[0], rep = id.indexOf("~") > 0;
@@ -332,6 +352,7 @@
         : { B: ["🧠 Qoida", "To'g'ri variantni tanlang"], C: ["🔤 O'z so'zingiz", "Qaysi biri to'g'ri yozilgan?"], D: ["📖 Reading sinonim", "Matnda shu ma'no boshqa so'z bilan berilgan. Qaysi biri?"] }[k];
       const q = RD ? (k === "D" ? ctxBox(x, "Matndan") + `<div class="og-q" style="text-align:center">«${esc(x.q)}» = ?</div>`
           : k === "C" ? ctxBox(x, "") + `<div class="og-ex">${esc(x.q).replace(/_{2,}/, '<span class="og-gap">?</span>')}</div>`
+          : x.au ? auHtml(x) + `<div class="og-q">${mk(x.q)}</div>`
           : ctxBox(x, x.cl || "Matndan") + `<div class="og-q">${mk(x.q)}</div>`)
         : k === "D" ? `<div class="og-q" style="font-size:1.5rem;text-align:center;margin:10px 0 18px">${esc(x.q)} = ?</div>` : `<div class="og-ex">${esc(x.q).replace(/_{2,}/, '<span class="og-gap">?</span>')}</div>`;
       let miss = 0;
@@ -341,6 +362,7 @@
           <div class="og-opts">${ord.map((j, n) => `<button class="og-o" data-j="${j}"><kbd>${n + 1}</kbd><span>${esc(x.o[j])}</span></button>`).join("")}</div></div>`;
         F.className = "og-ft"; F.innerHTML = `<div class="og-fn" style="text-align:center">Variantni bosing</div>`;
         B.querySelectorAll(".og-o").forEach(b => b.onclick = () => pick(b));
+        auWire(x);
       };
       const pick = b => {
         const j = +b.dataset.j;
@@ -361,7 +383,7 @@
         resolve(id, miss);
         const r = k === "B" && !RD ? ruleOf(x.type) : RD && x.iz ? { rule: x.iz } : null;
         fx("bad"); F.className = "og-ft bad";
-        F.innerHTML = `<div class="og-fb"><div class="og-fh">❌ Xato${show ? "" : wn === 2 ? " (2-marta)" : ""}</div>${show ? `<div class="og-fa">To'g'ri javob: ${esc(x.o[keyOf(k, i)])}</div>${r ? `<div class="og-fn">💡 ${esc(r.rule)}</div>` : ""}` : ""}<div class="og-fn">🔁 Bu savol bir necha kartadan keyin yana chiqadi.</div></div><button class="og-btn" id="ogN">Davom etish</button>`;
+        F.innerHTML = `<div class="og-fb"><div class="og-fh">❌ Xato${show ? "" : wn === 2 ? " (2-marta)" : ""}</div>${show ? `<div class="og-fa">To'g'ri javob: ${esc(x.o[keyOf(k, i)])}</div>${r ? `<div class="og-fn">💡 ${esc(r.rule)}</div>` : ""}${RD ? rvOf(x) : ""}` : ""}<div class="og-fn">🔁 Bu savol bir necha kartadan keyin yana chiqadi.</div></div><button class="og-btn" id="ogN">Davom etish</button>`;
         $("ogN").onclick = () => { fx("tap"); pos++; next(); };
       };
       draw();
@@ -477,19 +499,19 @@
     // ---------- C2: so'zni o'zi yozadi ----------
     function typeC(id, i, rep) {
       const x = M.C[i], w = cWord(i); let miss = 0;
-      B.innerHTML = `<div class="og-card"><span class="og-tag">${RD ? "✍️ So'z · yozing" : "🔤 O'z so'zingiz · yozing"}</span>${rep ? `<span class="og-tag or">🔁 Takror</span>` : ""}
-        <div class="og-q">Bo'sh joyga so'zni to'g'ri yozing</div>${RD ? ctxBox(x, "") : ""}
+      B.innerHTML = `<div class="og-card"><span class="og-tag">${RD ? (x.au && x.sec ? esc(x.sec) : "✍️ So'z · yozing") : "🔤 O'z so'zingiz · yozing"}</span>${rep ? `<span class="og-tag or">🔁 Takror</span>` : ""}
+        <div class="og-q">${x.au ? "Tinglang va bo'sh joyga eshitgan javobingizni yozing" : "Bo'sh joyga so'zni to'g'ri yozing"}</div>${RD ? (x.au ? auHtml(x) : ctxBox(x, "")) : ""}
         <div class="og-ex">${esc(x.q).replace(/_{2,}/, '<span class="og-gap">?</span>')}</div>
         <input class="og-ta" id="ogIn" style="min-height:0" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="So'zni yozing…"><div id="ogH" style="margin-top:12px"></div></div>`;
       F.className = "og-ft"; F.innerHTML = `<button class="og-btn" id="ogK" disabled>Tekshirish</button>`;
-      const inp = $("ogIn"); setTimeout(() => inp.focus(), 60);
+      const inp = $("ogIn"); auWire(x); if (!x.au) setTimeout(() => inp.focus(), 60);
       inp.oninput = () => { $("ogK").disabled = !inp.value.trim(); };
       inp.onkeydown = e => { if (e.key === "Enter" && inp.value.trim()) check(); };
       const check = () => {
         if (okText("C" + i, inp.value, x.ah || [], !!x.cs)) { inp.readOnly = true; resolve(id, miss); return okFoot(id, miss, `<div class="og-fa">${esc(w)}</div>${RD ? izOf(x) : ""}`); }
         miss++; badFoot(miss >= 3 ? "Hali xato. Yordamga qarang." : "Harflarni tekshiring.");
         F.insertAdjacentHTML("beforeend", `<button class="og-btn" id="ogK">Tekshirish</button>`); $("ogK").onclick = check;
-        if (miss >= 3) $("ogH").innerHTML = `<div class="og-hint">💡 <b>Yordam:</b> ${esc(w.slice(0, Math.ceil(w.length / 2)))}${"_".repeat(Math.floor(w.length / 2))} (${w.length} harf)${miss >= 5 ? `<br>To'g'ri yozilishi: <b>${esc(w)}</b>` : ""}</div>`;
+        if (miss >= 3) $("ogH").innerHTML = `<div class="og-hint">💡 <b>Yordam:</b> ${esc(w.slice(0, Math.ceil(w.length / 2)))}${"_".repeat(Math.floor(w.length / 2))} (${w.length} harf)${miss >= 5 ? `<br>To'g'ri yozilishi: <b>${esc(w)}</b>` : ""}</div>${miss >= 5 ? rvOf(x) : ""}`;
       };
       micBox(B.querySelector(".og-card"), x.q.replace(/_{2,}/, w), [w], "Yoki butun gapni ovoz chiqarib ayting", () => { inp.value = w; check(); });
       $("ogK").onclick = check;
