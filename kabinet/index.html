@@ -120,6 +120,9 @@
   .ans .q{flex:1;font-size:.85rem}.ans .q small{color:var(--muted);display:block}
   .play{flex:none;border:0;width:36px;height:36px;border-radius:50%;background:var(--soft);cursor:pointer;font-size:.95rem}
   .play.on{background:var(--primary);color:#fff}
+  .upd{margin:8px 0 4px;padding:9px 12px;border-radius:10px;font-size:.88rem;background:var(--card,#f3f5f9);color:var(--muted);display:flex;align-items:center;gap:8px}
+  .upd.err{background:#fdecec;color:#b4232a;cursor:pointer}
+  .upd.hide{display:none}
   .empty{text-align:center;color:var(--muted);padding:30px 10px;font-size:.92rem}
   .bands{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.bands span{background:var(--soft);border-radius:8px;padding:2px 8px;font-size:.78rem;font-weight:600}
   #modal{position:fixed;inset:0;background:rgba(22,24,29,.6);z-index:40;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 0}
@@ -254,6 +257,7 @@
   <div class="tvbar hide" id="tvBar">👁 <b>Ustoz ko'rinishi.</b> <span id="tvN"></span> kabinetini o'quvchi ko'rganidek ko'ryapsiz. Faqat ko'rish: xabarlar «o'qildi» bo'lmaydi, «Oxirgi kirish» o'zgarmaydi.</div>
   <div class="onb hide" id="onb"><div class="oh"><img class="oi" src="icon-192.png" alt=""><div><b id="onbH">📲 Kabinetni ilova qilib o'rnating</b><div class="ot" id="onbT">Bitta tugma: kabinet telefoningiz ekraniga ilova bo'lib qo'shiladi va yangi vazifa, natija kelganda bildirishnoma keladi.</div></div></div>
     <button class="ob" id="onbGo">📲 Ilova sifatida o'rnatish</button><button class="ol" id="onbNo">Allaqachon o'rnatganman</button></div>
+  <div id="upd" class="upd hide"></div>
   <section id="tasks"></section>
   <section id="res" class="hide"></section>
   <section id="mat" class="hide"></section>
@@ -610,16 +614,26 @@
   }
   // Chiqish bosilganda SES oshadi: chiqishdan oldin yuborilgan so'rov javobi kelsa ham, oldingi o'quvchini qayta ochmaydi (20.11)
   let SES = 0;
+  // 8.12: to'liq yangilash ko'rinib turadi (eski ro'yxat ko'rsatilayotganini o'quvchi bilsin); xato bo'lsa qayta urinish tugmasi
+  function upd(t, err) { const e = $("upd"); if (!t) { e.classList.add("hide"); return; } e.textContent = t; e.classList.toggle("err", !!err); e.classList.remove("hide"); }
+  $("upd").onclick = () => { if ($("upd").classList.contains("err") && D) load(false).catch(() => {}); };
   function load(first, lite) {
     $("sync").classList.add("busy");
-    const ses = SES;
-    return api(Object.assign({ action: "cab" }, auth(), lite && D ? { lite: 1 } : {})).finally(() => $("sync").classList.remove("busy")).then(r => {
+    const ses = SES, full = !(lite && D);
+    if (full && D && !TV) upd("⏳ Vazifalar yangilanmoqda…");
+    return api(Object.assign({ action: "cab" }, auth(), lite && D ? { lite: 1 } : {})).finally(() => $("sync").classList.remove("busy")).catch(e => {
+      if (full && ses === SES && D && !TV) upd("⚠️ Vazifalar yangilanmadi (internet yoki server band). Qayta urinish uchun shu yerni bosing.", true);
+      throw e;
+    }).then(r => {
+      if (full && ses === SES && !TV) { if (r.ok) upd(""); else if (!r.auth && D) upd("⚠️ Vazifalar yangilanmadi: " + (r.error || "xato") + ". Qayta urinish uchun bosing.", true); }
       if (ses !== SES) { const e = new Error("chiqildi"); e.stale = true; throw e; }
       if (!r.ok) { const e = new Error(r.error || "xato"); e.auth = !!r.auth; e.lock = !!r.lock; e.out = r.out || null; if (e.out) showOut(e.out); throw e; }
       if (r.lite) {   // yengil yangilash: faqat xabarlar va materiallar; yangi xabar kelsa vazifalarni ham to'liq yangilaymiz
         if (!D) return load(first);
         const seen = new Set(D.notes.map(x => x.id)), fresh = r.notes.some(x => !seen.has(x.id));
+        const have = new Set((D.tasks || []).filter(x => !x.klass).map(x => x.skill + "_" + x.t)), newT = (r.ids || []).some(id => !have.has(id));
         r = Object.assign({}, D, { notes: r.notes, mats: r.mats, now: r.now });
+        if (newT) { toast("📚 Yangi vazifa keldi"); return load(false); }   // 8.12: yangi vazifa ro'yxatda yo'q bo'lsa darhol to'liq yangilaymiz
         if (fresh) return load(false);
       }
       if (!TV) try { localStorage.setItem(cacheKey(), JSON.stringify(r)); } catch (e) {}
