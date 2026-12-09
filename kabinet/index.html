@@ -413,9 +413,16 @@
   }
   function renderTasks() {
     // darsdagi test (🏫): natija bor, vazifa = error log (muddat ustoz belgilagan)
-    const elOpen = x => x.klass && !(x.log >= 100) && left(x.deadline);
+    const elOpen = x => x.klass && !x.nolog && !(x.log >= 100) && left(x.deadline);   // nolog (9.12): listening darsidan keyin error log so'ralmaydi
     const T = D.tasks, todo = T.filter(x => (!x.done && left(x.deadline)) || elOpen(x)), done = T.filter(x => x.done && !elOpen(x));
     const card = x => {
+      if (x.klass && x.nolog) {
+        const [ic, nm] = SK[x.skill] || ["📄", x.skill];
+        return `<div class="card"><div class="row"><div class="ic ${x.skill}">${ic}</div><div style="flex:1;min-width:0">
+          <div class="tt">${esc(x.title)}</div><div class="mt">🏫 Dars: ${dt(x.at)} · ${nm}</div><span class="chip ok">✅ Topshirildi</span>
+          </div>${scoreHtml(x)}</div>
+          <div class="act"><a class="btn sec" href="${esc(x.url)}">👁 Natija va audioscript</a></div></div>`;
+      }
       if (x.klass) {
         const [ic, nm] = SK[x.skill] || ["📄", x.skill], l = left(x.deadline), ok = x.log >= 100;
         const cc = l ? (urgent(x.deadline) ? "urg" : "todo") : "late";
@@ -431,7 +438,7 @@
       const can = x.done || left(x.deadline) || D.test;
       return `<div class="card"><div class="row"><div class="ic ${x.skill}">${ic}</div><div style="flex:1;min-width:0">
         <div class="tt">${esc(x.title)}</div><div class="mt">${nm}${x.at ? " · 📨 yuborildi: " + dt(x.at) : ""}</div><div class="mt">⏰ Muddat: ${esc(x.deadline_text || "—")}</div>
-        <span class="chip ${cls}">${lab}</span>${x.log != null && x.done ? ` <span class="chip ${x.log >= 100 ? "ok" : "todo"}">✍️ Error log ${x.log}%</span>` : (x.done && (x.skill === "reading" || x.skill === "listening") ? ' <span class="chip todo">✍️ Error log yozilmagan</span>' : "")}
+        <span class="chip ${cls}">${lab}</span>${x.nolog ? "" : x.log != null && x.done ? ` <span class="chip ${x.log >= 100 ? "ok" : "todo"}">✍️ Error log ${x.log}%</span>` : (x.done && (x.skill === "reading" || x.skill === "listening") ? ' <span class="chip todo">✍️ Error log yozilmagan</span>' : "")}
         </div>${scoreHtml(x)}</div>${x.done ? "" : tbar(x.at, x.deadline)}
         ${can && !(TV && !x.done) ? `<div class="act"><a class="btn${x.done ? " sec" : ""}" href="${esc(x.url)}">${btn}</a></div>` : ""}</div>`;
     };
