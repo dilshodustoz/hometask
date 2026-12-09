@@ -1226,6 +1226,84 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
 <script src="../fb/firebase-auth-compat.js"></script>
 <script src="../fb/firebase-database-compat.js"></script>
 <script src="../fb/config.js"></script>
+<script>
+// 9.12: Kirish mustahkamligi va sababini yozib borish (Firebase ishga tushishidan OLDIN ishlaydi).
+// 1) Kirish yozuvining nusxasi Firebase hech qachon o'chirmaydigan "cls_auth_keep" kalitida ham saqlanadi;
+//    Firebase'ning o'z localStorage nusxasi yo'qolgan bo'lsa, shu yerdan qaytariladi.
+// 2) Google kirish serverlari xato javob bersa, sababi "cls_auth_log" ga yoziladi va kirish oynasida ko'rsatiladi.
+(function () {
+  var K = "firebase:authUser:" + window.FB_CONFIG.apiKey + ":[DEFAULT]", KEEP = "cls_auth_keep", LOG = "cls_auth_log";
+  var A = window.CLS_AUTH = { K: K, KEEP: KEEP, ls: true, idb: "?", net: [], restored: false, hadK: false, hadKeep: false, blob: "" };
+  A.log = function (m) {
+    try { var l = JSON.parse(localStorage.getItem(LOG) || "[]"); l.push({ t: Date.now(), m: String(m).slice(0, 240) });
+      localStorage.setItem(LOG, JSON.stringify(l.slice(-20))); } catch (e) {}
+  };
+  A.read = function () { try { return JSON.parse(localStorage.getItem(LOG) || "[]"); } catch (e) { return []; } };
+  A.sum = function (j) {   // kirish yozuvi haqida qisqa ma'lumot (tokenlarning o'zisiz)
+    try { var o = typeof j === "string" ? JSON.parse(j) : j, s = (o && o.stsTokenManager) || {};
+      return (o.email || "?") + ", refresh:" + (s.refreshToken ? "bor" : "YO'Q") + ", token " + Math.round(((s.expirationTime || 0) - Date.now()) / 60000) + " daq";
+    } catch (e) { return "o'qib bo'lmadi"; }
+  };
+  try { localStorage.setItem("cls_ls_t", "1"); A.ls = localStorage.getItem("cls_ls_t") === "1"; localStorage.removeItem("cls_ls_t"); } catch (e) { A.ls = false; }
+  try {
+    var k = localStorage.getItem(K), keep = localStorage.getItem(KEEP);
+    A.hadK = !!k; A.hadKeep = !!keep; A.blob = k ? A.sum(k) : (keep ? "nusxa: " + A.sum(keep) : "");
+    if (!k && keep) { localStorage.setItem(K, keep); A.restored = true; A.log("Firebase nusxasi yo'q edi, zaxiradan qaytarildi (" + A.sum(keep) + ")"); }
+  } catch (e) {}
+  // Firebase'ning IndexedDB'dagi yozuvi bormi (faqat o'qiymiz; baza bo'lmasa yaratmaymiz)
+  try {
+    var dbs = indexedDB.databases ? indexedDB.databases() : Promise.resolve(null);
+    dbs.then(function (l) {
+      if (l && !l.some(function (d) { return d.name === "firebaseLocalStorageDb"; })) { A.idb = "baza yo'q"; return; }
+      var r = indexedDB.open("firebaseLocalStorageDb");
+      r.onerror = function () { A.idb = "ochilmadi: " + (r.error && r.error.name); };
+      r.onsuccess = function () {
+        var db = r.result;
+        try {
+          if (!db.objectStoreNames.contains("firebaseLocalStorage")) { A.idb = "bo'sh"; db.close(); return; }
+          var g = db.transaction("firebaseLocalStorage", "readonly").objectStore("firebaseLocalStorage").get(K);
+          g.onsuccess = function () { A.idb = g.result ? A.sum(g.result.value) : "yozuv yo'q"; db.close(); };
+          g.onerror = function () { A.idb = "o'qilmadi: " + (g.error && g.error.name); db.close(); };
+        } catch (e) { A.idb = "xato: " + e.name; try { db.close(); } catch (x) {} }
+      };
+    }).catch(function (e) { A.idb = "xato: " + (e && e.name); });
+  } catch (e) { A.idb = "ishlamaydi"; }
+  // Firebase'ning qayta tiklash uchun IndexedDB'ga yozuvni o'zimiz qo'yishimiz (bir martalik tuzatish urinishi)
+  A.putIdb = function (obj) {
+    return new Promise(function (res) {
+      try {
+        var r = indexedDB.open("firebaseLocalStorageDb");
+        r.onerror = function () { res(false); };
+        r.onsuccess = function () {
+          var db = r.result;
+          try {
+            if (!db.objectStoreNames.contains("firebaseLocalStorage")) { db.close(); return res(false); }
+            var tx = db.transaction("firebaseLocalStorage", "readwrite");
+            tx.objectStore("firebaseLocalStorage").put({ fbase_key: K, value: obj });
+            tx.oncomplete = function () { db.close(); res(true); };
+            tx.onerror = tx.onabort = function () { db.close(); res(false); };
+          } catch (e) { try { db.close(); } catch (x) {} res(false); }
+        };
+      } catch (e) { res(false); }
+    });
+  };
+  // Google kirish serverlarining xato javoblarini ushlab qolamiz
+  var f0 = window.fetch;
+  if (f0) window.fetch = function (u) {
+    var s = String((u && u.url) || u || ""), p = f0.apply(window, arguments);
+    if (/securetoken\.googleapis\.com|identitytoolkit\.googleapis\.com/.test(s)) {
+      var ep = (s.match(/v1\/(token|accounts:[A-Za-z]+)/) || ["", "?"])[1];
+      p.then(function (r) {
+        if (!r.ok) r.clone().text().then(function (t) {
+          var m = ""; try { var j = JSON.parse(t); m = (j.error && (j.error.message || j.error.status)) || ""; } catch (e) { m = t.slice(0, 80); }
+          m = ep + " " + r.status + " " + m; A.net.push(m); A.log("Google serveri: " + m);
+        }).catch(function () {});
+      }, function (e) { var m = ep + " internet xatosi (" + (e && e.message) + ")"; A.net.push(m); A.log(m); });
+    }
+    return p;
+  };
+})();
+</script>
 <script src="../fb/cls.js"></script>
 <script src="tests.js"></script>
 <script src="../writing/templates.js"></script>
@@ -1247,8 +1325,13 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
   // Safari (Mac/iPhone) ba'zan Firebase'ning IndexedDB'dagi kirish yozuvini yo'qotadi, localStorage esa saqlanadi.
   // Shuning uchun kirish yozuvining nusxasini localStorage'ga ham yozamiz: Firebase IndexedDB'da topmasa, shu yerdan o'qiydi.
   const AUTH_BK = "firebase:authUser:" + window.FB_CONFIG.apiKey + ":[DEFAULT]";
+  const CA = window.CLS_AUTH || { log() {}, read: () => [], net: [] };
+  let authByBtn = false;
   auth.onIdTokenChanged(u => {
-    try { if (u) localStorage.setItem(AUTH_BK, JSON.stringify(u.toJSON())); else localStorage.removeItem(AUTH_BK); } catch (e) {}
+    try {
+      if (u) { const j = JSON.stringify(u.toJSON()); localStorage.setItem(AUTH_BK, j); localStorage.setItem(CA.KEEP || "cls_auth_keep", j); localStorage.setItem("cls_last_email", u.email || ""); }
+      else localStorage.removeItem(AUTH_BK);   // zaxira (cls_auth_keep) qoladi: keyingi ochilishda undan tiklashga urinamiz
+    } catch (e) {}
   });
   const DEFAULT_API = "https://script.google.com/macros/s/AKfycbyG1ztRvvg2zdwdel1FhDjUytbhkZ0BGjITPkUAo_DNSddF23lbtlVMvbvex6CsG1ZGDw/exec";
   const STUDENT_URL = "https://dilshodustoz.github.io/hometask/class/";
@@ -1258,6 +1341,9 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
   // ---------- kirish ----------
   $("btnLogin").onclick = () => {
     const p = new firebase.auth.GoogleAuthProvider();
+    // 9.12: oxirgi akkaunt taklif qilinadi (akkaunt tanlash oynasi kamroq chiqadi)
+    try { const em = localStorage.getItem("cls_last_email"); if (em) p.setCustomParameters({ login_hint: em }); } catch (e) {}
+    authByBtn = true;
     auth.signInWithPopup(p).catch(e => { $("loginMsg").textContent = "Kirib bo'lmadi: " + e.message; });
   };
   // 27.11: Firebase sahifa ochilganda kirish yozuvini tekshirib, tokenni yangilaydi (internet sekin bo'lsa bir necha soniya).
@@ -1279,18 +1365,66 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
       setTimeout(() => { try { start(); } catch (e) { console.warn("tez ochilish:", e); } }, 0);   // skriptning qolgan qismi o'qilgach
     }
   } catch (e) { console.warn("tez ochilish:", e); }
+  // 9.12: kirish oynasi nega chiqqanini aniqlash (Firebase sababini aytmaydi; o'zimiz yig'amiz)
+  let authOutByUs = false;
+  function authWhy() {
+    const n = CA.net || [];
+    if (CA.ls === false) return "brauzer bu saytga ma'lumot saqlashni taqiqlagan (Safari → Sozlamalar → Maxfiylik: \"Barcha cookie'larni bloklash\" o'chiq bo'lsin; Private oyna emas)";
+    if (n.length) return "Google serveri: " + n[n.length - 1];
+    if (!CA.hadK && !CA.hadKeep) return "brauzerda kirish yozuvi umuman yo'q (sayt ma'lumotlari o'chirilgan)";
+    return "yozuv bor edi, Firebase qabul qilmadi; localStorage: " + (CA.blob || "-") + "; IndexedDB: " + (CA.idb || "-");
+  }
+  function authLogShow() {
+    const l = (CA.read() || []).slice(-6).reverse();
+    if (!l.length) return;
+    const box = document.createElement("details");
+    box.style.cssText = "margin-top:10px;text-align:left;font-size:.78rem;color:var(--muted,#888)";
+    box.innerHTML = "<summary style='cursor:pointer'>🔍 Nega kirish so'raldi? (skrinshot olib Claude'ga yuboring)</summary>" +
+      l.map(x => "<div style='margin-top:4px'>" + ((d, z) => z(d.getDate()) + "." + z(d.getMonth() + 1) + " " + z(d.getHours()) + ":" + z(d.getMinutes()))(new Date(x.t), n => String(n).padStart(2, "0")) + " — " + CLS.esc(x.m) + "</div>").join("") +
+      "<div style='margin-top:4px;opacity:.7'>" + CLS.esc(navigator.userAgent.replace(/^Mozilla\/5.0 /, "")) + "</div>";
+    box.open = true;
+    $("loginMsg").after(box);
+  }
   auth.onAuthStateChanged(u => {
     authKnown = true;
     if (!u) {
+      let was = false; try { was = localStorage.getItem("cls_in") === "1"; } catch (e) {}
+      // 9.12: Firebase kirishni tiklamadi. Sababini yozamiz va zaxira nusxadan BIR MARTA o'zimiz tiklab ko'ramiz
+      // (Firebase'ning IndexedDB va localStorage yozuviga qo'yib, sahifani qayta yuklaymiz). Bu tab'da ikkinchi marta urinilmaydi.
+      if (was && !authOutByUs) {
+        const why = authWhy();
+        let keep = null; try { keep = localStorage.getItem(CA.KEEP || "cls_auth_keep"); } catch (e) {}
+        let tried = false; try { tried = sessionStorage.getItem("cls_heal") === "1"; } catch (e) {}
+        if (keep && !tried && CA.putIdb) {
+          CA.log("Kirish tiklanmadi (" + why + "). Zaxiradan tiklashga urinish…");
+          try { sessionStorage.setItem("cls_heal", "1"); localStorage.setItem(AUTH_BK, keep); } catch (e) {}
+          $("authWait").innerHTML = '<i class="at-sp" aria-hidden="true"></i> Kirish tiklanmoqda…';
+          let obj = null; try { obj = JSON.parse(keep); } catch (e) {}
+          (obj ? CA.putIdb(obj) : Promise.resolve()).then(() => location.reload());
+          return;
+        }
+        // sahifa nusxadan ochilgan bo'lsa, quyida yana bir marta qayta yuklanadi: sabab ikki marta yozilmasin
+        let logged = false; try { logged = sessionStorage.getItem("cls_why") === "1"; sessionStorage.removeItem("cls_why"); } catch (e) {}
+        if (!logged) CA.log("Kirish oynasi chiqdi: " + why + (tried ? " (zaxiradan tiklash ham yordam bermadi)" : ""));
+        if (started) { try { sessionStorage.setItem("cls_why", "1"); } catch (e) {} }
+        if (tried) { try { localStorage.removeItem(CA.KEEP || "cls_auth_keep"); } catch (e) {} }   // zaxira yaroqsiz: qayta urinmaymiz
+      }
       try { localStorage.removeItem(ADM_C); } catch (e) {}
       if (started) { location.reload(); return; }
       showLoginBtn();
-      let was = false; try { was = localStorage.getItem("cls_in") === "1"; } catch (e) {}
-      if (was && !$("loginMsg").textContent) $("loginMsg").textContent = "Brauzer kirishni eslab qolmadi. iPhone'da sahifani Safari'da oching (Telegram yoki boshqa ilova ichidagi brauzerda emas) yoki Safari → Ulashish → \"Bosh ekranga qo'shish\".";
+      if (was && !$("loginMsg").textContent) {
+        const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+        $("loginMsg").textContent = "Brauzer kirishni eslab qolmadi." + (ios ? " iPhone'da sahifani Safari'da oching (Telegram yoki boshqa ilova ichidagi brauzerda emas) yoki Safari → Ulashish → \"Bosh ekranga qo'shish\"." : "");
+        authLogShow();
+      }
       $("login").classList.remove("hide"); ["app", "tabs", "tbRight"].forEach(i => $(i).classList.add("hide")); return; }
     $("who").textContent = u.email;
+    try {
+      if (sessionStorage.getItem("cls_heal") === "1") { CA.log("Zaxiradan tiklash ishladi ✓ (" + u.email + ")"); sessionStorage.removeItem("cls_heal"); }
+      if (authByBtn) CA.log("Google orqali qayta kirildi: " + u.email);
+    } catch (e) {}
     try { localStorage.setItem("cls_in", "1"); } catch (e) {}
-    let tries = 0;
+    let tries = 0, permTries = 0;
     const loadAdmin = () => db.ref("admin").get().then(s => {
       admin = s.val() || {};
       try { localStorage.setItem(ADM_C, JSON.stringify({ admin: admin, email: u.email })); } catch (e) {}
@@ -1301,7 +1435,16 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
     }).catch(e => {
       // Faqat haqiqatan ruxsat yo'q bo'lsa chiqaramiz; internet uzilishi yoki sekin ulanishda qayta urinamiz
       if (/permission/i.test(String(e && (e.code || e.message)))) {
+        // 9.12: ruxsat xatosi kirish tokeni bazaga hali yetib bormaganidan ham bo'lishi mumkin: tokenni yangilab 2 marta qayta urinamiz
+        if (permTries < 2) {
+          permTries++; CA.log("admin o'qishda ruxsat xatosi, token yangilanib qayta urinilmoqda (" + permTries + ")");
+          Promise.resolve(auth.currentUser && auth.currentUser.getIdToken(true)).catch(() => {}).then(() => setTimeout(loadAdmin, 1500 * permTries));
+          return;
+        }
         $("loginMsg").textContent = "Bu akkauntga ruxsat yo'q (" + u.email + ").";
+        CA.log("Ruxsat yo'q (" + u.email + "): " + String(e && (e.code || e.message)).slice(0, 80));
+        authOutByUs = true;
+        try { localStorage.removeItem(CA.KEEP || "cls_auth_keep"); } catch (x) {}
         auth.signOut(); return;
       }
       tries++;
