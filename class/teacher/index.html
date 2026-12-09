@@ -1307,7 +1307,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
 <script src="../fb/cls.js"></script>
 <script src="tests.js"></script>
 <script src="../writing/templates.js"></script>
-<script src="course.js"></script>
+<script src="course.js?v=2"></script>
 <script src="kartochka.js"></script>
 <script src="home.js?v=2"></script>
 <script src="dict.js?v=3"></script>
@@ -2909,9 +2909,26 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
       return db.ref("live/" + sid).update(up).then(() => upd({ graded: CLS.TS })).then(() => {
         $("liveMsg").textContent = (auto ? "🤖 Avtomatik: " : "") + `✅ ${tg} ta natija kabinetlarga yuborildi.` + (tg < r.results.length ? `\n⚠️ ${r.results.length - tg} tasi yuborilmadi, "Natijalarni yuborish" ni bosing.` : "");
         if (auto) JR.log(jg() + ": natijalar avtomatik yuborildi", `✅ ${tg} ta natija kabinetlarga yuborildi.` + (tg < r.results.length ? ` ${r.results.length - tg} tasi yuborilmadi.` : ""));
+        gradeToCourse(sess, sid);
       });
     }).catch(e => { $("liveMsg").textContent = "⚠️ " + e.message + "\nJavoblar saqlangan, \"Natijalarni yuborish\" ni bosing."; })
       .finally(() => { $("btnGrade").disabled = false; });
+  }
+
+  // 10.12: yuborilgan sinf natijalari Course ASSESSMENT'ga (Grades) avtomatik yoziladi.
+  // Ustun nomi serverda (srcInfo_): "Listening C17 T1 in-class out of 40" / "Reading ... in-class out of 40"; bor bo'lsa o'shanga,
+  // bo'lmasa yangi ustun. Faqat o'zgargan kataklar yoziladi, topshirmaganlarga 0 yozilmaydi. Test guruhi yozilmaydi.
+  function gradeToCourse(S, sid0) {
+    if (!S || !S.test || (S.skill !== "reading" && S.skill !== "listening") || S.group === "test") return;
+    const tab = (S.skill === "listening" ? "listening_" : "") + S.test + "_sinf", jt = jg();
+    const d = new Date(S.start || S.created || CLS.now()), p = n => String(n).padStart(2, "0");
+    const date = p(d.getDate()) + "." + p(d.getMonth() + 1) + "." + d.getFullYear();
+    api({ admin: "course_scores", src: "cls|" + tab + "|" + sid0, date: date }).then(w => {
+      if (!w || !w.ok) throw new Error(w && w.error || "javob yo'q");
+      if (window.CLS_COURSE && CLS_COURSE.putAssessment) CLS_COURSE.putAssessment(w.values, w.at);
+      if (sid === sid0) $("liveMsg").textContent += `\n📊 Grades: ${w.written} ta ball ${w.col} ustuniga yozildi.` + (w.miss && w.miss.length ? " Course'da topilmadi: " + w.miss.join(", ") : "");
+      JR.log(jt + ": natijalar Grades'ga yozildi", `📊 ${w.written} ta ball, ustun ${w.col}.`);
+    }).catch(e => { if (sid === sid0) $("liveMsg").textContent += "\n⚠️ Grades'ga yozilmadi: " + e.message + ". Grades → 📥 Natijalarni yozish bilan yozing."; });
   }
 
   // ---------- To'xtatilgandan keyin natijalarni avtomatik yuborish ----------

@@ -550,6 +550,8 @@
   // 10.12: bosh sahifa qurilmadagi oxirgi nusxani (yangisi kelguncha) ko'rsatishi uchun: hisob vaqtincha shu ma'lumot bilan bajariladi.
   // Yo'qlama/Baholar (tahrirlanadigan jadvallar) doim faqat serverdan kelgan yangi ma'lumot bilan ishlaydi.
   function withData(d, f) { const o = data; data = d; try { return f(); } finally { data = o; } }
-  window.CLS_COURSE = { load, withData, model: () => data ? model() : null, months: () => data ? months() : [], block, label, isMark, dOf, num, norm, scaleOf,
+  // 10.12: darsdagi test natijalari yuborilganda ASSESSMENT avtomatik yoziladi; shu yangi qiymatlar darhol Baholar'ga
+  function putAssessment(values, at) { if (!data || !values) return; data.sheets.ASSESSMENT = values; if (at) data.at = at; try { drawBh(); } catch (e) {} }
+  window.CLS_COURSE = { load, withData, putAssessment, model: () => data ? model() : null, months: () => data ? months() : [], block, label, isMark, dOf, num, norm, scaleOf,
     open(name) { pick = norm(name); const b = document.querySelector('.tab-btn[data-tab="grades"]'); if (b) b.click(); } };
 })();
