@@ -1,10 +1,10 @@
-// Telefon (<=760px) uchun pastki menyu: 4 asosiy bo'lim + "Ko'proq" (qolganlari pastdan chiqadigan oynada).
+// Telefon (<=760px) uchun pastki menyu: 4 asosiy bo'lim + "More" (qolganlari pastdan chiqadigan oynada).
 // Faqat ko'rinish: asl .tab-btn tugmalarini bosadi, server/auth bilan ishi yo'q. Kompyuter/iPad'da o'zgarish yo'q.
 (function () {
-  const T = { home: ["📈", "Bosh sahifa", "Bosh"], listening: ["🎧", "Listening"], reading: ["📖", "Reading"], writing: ["✍️", "Writing"], speaking: ["🗣️", "Speaking"],
-    hw: ["🏠", "Home task", "Vazifa"], self: ["🧩", "Self Study"], attend: ["📅", "Yo'qlama"], grades: ["📊", "Baholar"], students: ["👥", "O'quvchilar"], setup: ["⚙️", "Sozlash"] };
+  const T = { home: ["📈", "Dashboard"], listening: ["🎧", "Listening"], reading: ["📖", "Reading"], writing: ["✍️", "Writing"], speaking: ["🗣️", "Speaking"],
+    hw: ["🏠", "Home task"], self: ["🧩", "Self Study"], attend: ["📅", "Attendance"], grades: ["📊", "Grades"], students: ["👥", "Students"], setup: ["⚙️", "Settings"] };
   const MAIN = ["home", "hw", "attend", "grades"];
-  const MORE = [["Darslar", ["listening", "reading", "writing", "speaking"]], ["Boshqa", ["self", "students", "setup"]]];
+  const MORE = [["Lessons", ["listening", "reading", "writing", "speaking"]], ["Other", ["self", "students", "setup"]]];
   const tabs = document.getElementById("tabs"); if (!tabs) return;
   const mq = matchMedia("(max-width:760px)");
   const st = document.createElement("style");
@@ -39,7 +39,7 @@
   document.head.appendChild(st);
   const bar = document.createElement("nav"); bar.id = "mnBar";
   bar.innerHTML = MAIN.map(t => `<button type="button" data-t="${t}"><i>${T[t][0]}</i><span>${T[t][1]}</span></button>`).join("") +
-    `<button type="button" data-more="1"><i>☰</i><span>Ko'proq</span></button>`;
+    `<button type="button" data-more="1"><i>☰</i><span>More</span></button>`;
   const shade = document.createElement("div"); shade.id = "mnShade";
   const sheet = document.createElement("div"); sheet.id = "mnSheet";
   sheet.innerHTML = '<div class="mn-grab"></div>' + MORE.map(([h, ts]) => `<h5>${h}</h5><div class="mn-g">${ts.map(t => `<button type="button" data-t="${t}"><i>${T[t][0]}</i>${T[t][1]}</button>`).join("")}</div>`).join("");
@@ -63,7 +63,7 @@
     const m = bar.querySelector("[data-more]"), inMore = !MAIN.includes(cur) && T[cur];
     m.classList.toggle("on", !!inMore);
     m.querySelector("i").textContent = inMore ? T[cur][0] : "☰";
-    m.querySelector("span").textContent = inMore ? T[cur][1] : "Ko'proq";
+    m.querySelector("span").textContent = inMore ? T[cur][1] : "More";
     const anyLive = [...live].some(t => !MAIN.includes(t)), d = m.querySelector(".mn-dot");
     if (anyLive && !d) m.insertAdjacentHTML("beforeend", '<b class="mn-dot"></b>'); else if (!anyLive && d) d.remove();
     // telefonda guruh nomi qisqa: "Test guruhi" -> "Test"
