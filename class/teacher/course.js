@@ -547,6 +547,9 @@
     window.addEventListener("scroll", () => { if (Date.now() - popAt > 600) popClose(); }, true);
   }
   // Bosh sahifa (home.js) uchun: shu yuklangan Course ma'lumoti va Baholar modeli (qayta so'rov yo'q)
-  window.CLS_COURSE = { load, model: () => data ? model() : null, months: () => data ? months() : [], block, label, isMark, dOf, num, norm, scaleOf,
+  // 10.12: bosh sahifa qurilmadagi oxirgi nusxani (yangisi kelguncha) ko'rsatishi uchun: hisob vaqtincha shu ma'lumot bilan bajariladi.
+  // Yo'qlama/Baholar (tahrirlanadigan jadvallar) doim faqat serverdan kelgan yangi ma'lumot bilan ishlaydi.
+  function withData(d, f) { const o = data; data = d; try { return f(); } finally { data = o; } }
+  window.CLS_COURSE = { load, withData, model: () => data ? model() : null, months: () => data ? months() : [], block, label, isMark, dOf, num, norm, scaleOf,
     open(name) { pick = norm(name); const b = document.querySelector('.tab-btn[data-tab="grades"]'); if (b) b.click(); } };
 })();
