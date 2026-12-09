@@ -13,7 +13,23 @@
     { k: "writing", n: "Writing", ic: "✍️", col: "#6250d6", sc: 9 },
     { k: "speaking", n: "Speaking", ic: "🎙", col: "#d55181", sc: 9 }];
   const ACC = "#E8590C";
-  let kk = null, busy = false, err = "", sortK = "band", sortD = -1;
+  let kk = null, busy = false, err = "", sortK = "band", sortD = -1, cached = false, cTried = false;
+
+  // 10.12: tez ochilish. Oxirgi Course + kartochkalar nusxasi qurilmada (IndexedDB "cls_cache") saqlanadi:
+  // sahifa ochilganda darhol shu nusxa chiziladi, serverdan yangisi kelgach jimgina almashtiriladi.
+  const idb = () => new Promise((res, rej) => {
+    const r = indexedDB.open("cls_cache", 1);
+    r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains("kv")) r.result.createObjectStore("kv"); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  const cGet = k => idb().then(db => new Promise(res => {
+    try { const g = db.transaction("kv").objectStore("kv").get(k); g.onsuccess = () => { db.close(); res(g.result || null); }; g.onerror = () => { db.close(); res(null); }; }
+    catch (e) { db.close(); res(null); }
+  })).catch(() => null);
+  const cPut = (k, v) => idb().then(db => new Promise(res => {
+    try { const tx = db.transaction("kv", "readwrite"); tx.objectStore("kv").put(v, k); tx.oncomplete = () => { db.close(); res(true); }; tx.onerror = tx.onabort = () => { db.close(); res(false); }; }
+    catch (e) { db.close(); res(false); }
+  })).catch(() => false);
 
   // IELTS 40 savol -> band (Listening; Reading — Academic)
   const LB = [[39, 9], [37, 8.5], [35, 8], [32, 7.5], [30, 7], [26, 6.5], [23, 6], [18, 5.5], [16, 5], [13, 4.5], [10, 4], [8, 3.5], [6, 3], [4, 2.5], [0, 2]];
@@ -168,13 +184,16 @@
     if (busy && !_data) { box.innerHTML = `<div class="hm-load"><i class="at-sp"></i>Course va kartochkalar o'qilmoqda…</div>`; return; }
     if (err && !_data) { box.innerHTML = `<div class="msg">⚠️ ${esc(err)}</div>`; return; }
     if (!_data) { box.innerHTML = ""; return; }
-    const D = compute();
+    const D = C().withData ? C().withData(_data, compute) : compute();
     if (!D) {
       box.innerHTML = `<div class="hm-none"><b>${esc(gname)}</b> guruhining Course jadvalida bloki yo'q — bosh sahifa asosiy guruhlar uchun.<div class="row" style="gap:8px;margin-top:12px">${Object.keys(T().groups).filter(k => ((_data.groups || {})[k] || {}).course).map(k => `<button class="btn btn-secondary btn-sm" data-hmg="${esc(k)}">${esc(T().groups[k].name)}</button>`).join("")}</div></div>`;
       box.querySelectorAll("[data-hmg]").forEach(b => b.onclick = () => { const s = document.querySelector(`#grpSeg button[data-g="${b.dataset.hmg}"]`); if (s) s.click(); });
       return;
     }
-    $("hmAt").textContent = "Course · " + new Date(_data.at).toLocaleTimeString("uz-UZ", { timeZone: "Asia/Tashkent", hour: "2-digit", minute: "2-digit" });
+    const at = new Date(_data.at), tk = o => at.toLocaleString("en-GB", Object.assign({ timeZone: "Asia/Tashkent" }, o));
+    const today = tk({ day: "2-digit", month: "2-digit" }) === new Date().toLocaleString("en-GB", { timeZone: "Asia/Tashkent", day: "2-digit", month: "2-digit" });
+    $("hmAt").innerHTML = "Course · " + (today ? "" : esc(tk({ day: "2-digit", month: "2-digit" }).replace("/", ".")) + " ") + esc(tk({ hour: "2-digit", minute: "2-digit" })) +
+      (busy ? ' · <i class="at-sp" aria-hidden="true"></i> yangilanmoqda…' : err ? " · ⚠️ yangilab bo'lmadi: " + esc(err) : "");
     const R = D.rows, nM = D.curM ? OYN[MI(D.curM.m)] : "";
     const dl = (v, u, inv) => v == null || Math.abs(v) < .05 ? "" : `<span class="hm-d ${v > 0 ? "up" : "dn"}">${v > 0 ? "▲" : "▼"} ${Math.abs(Math.round(v * 10) / 10)}${u || ""}</span>`;
 
@@ -251,9 +270,14 @@
   // ---------- yuklash ----------
   function load(force) {
     if (busy || !T() || !T().verified() || !C()) return;
-    busy = true; err = ""; draw();
+    busy = true; err = "";
+    if (!_data && !cTried) {   // birinchi ochilish: qurilmadagi oxirgi nusxani darhol ko'rsatamiz
+      cTried = true;
+      cGet("home").then(c => { if (c && c.d && c.d.sheets && !_data) { _data = c.d; if (!kk) kk = c.kk || null; cached = true; draw(); } });
+    }
+    draw();
     const kP = T().api({ admin: "kk_get" }).then(r => { if (r && r.ok) kk = r; }).catch(() => {});
-    C().load(force).then(d => kP.then(() => { _data = d; busy = false; draw(); }))
+    C().load(force).then(d => kP.then(() => { _data = d; cached = false; busy = false; draw(); cPut("home", { d: d, kk: kk, at: Date.now() }); }))
       .catch(e => { busy = false; err = e.message || String(e); draw(); });
   }
   // tooltip
