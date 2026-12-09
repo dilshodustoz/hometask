@@ -162,7 +162,7 @@ td.m{font-family:var(--f-mono);font-size:.85rem}
 
   <section class="res" id="res" hidden></section>
 
-  <p class="foot">Audio: Mock Set 21–24. Bu ixtiyoriy mashq: ball va kartochka yo'q. Mashq tugagach natija ustozga ko'rinadi.</p>
+  <p class="foot">Audio: darsda ishlangan listening testlari. Bu ixtiyoriy mashq: ball va kartochka yo'q. Mashq tugagach natija ustozga ko'rinadi.</p>
 </div>
 
 <script>
@@ -204,6 +204,7 @@ const clean=w=>w.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9'£$.\-
 const NUMW=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen","twenty"];
 function canon(s){s=s.toLowerCase().replace(/[’‘`]/g,"'").replace(/\s+/g," ").trim().replace(/^[^a-z0-9£$]+|[^a-z0-9%]+$/g,"");
   if(/^[a-z](-[a-z])+$/.test(s)) s=s.replace(/-/g,"");
+  if(/^\d{1,3}(,\d{3})+$/.test(s)) s=s.replace(/,/g,"");
   const i=NUMW.indexOf(s); if(i>=0) s=String(i);
   return s;}
 function lev(a,b){const m=a.length,n=b.length,d=[];for(let i=0;i<=m;i++){d[i]=[i];}for(let j=1;j<=n;j++)d[0][j]=j;
@@ -629,8 +630,8 @@ function remediate(list){
   playFrom(ci,P.chunks[ci].s);
 }
 // 27.11: faqat ochiq to'plamlar (boshqasini ochish uchun shu ro'yxatga qo'shing, masalan "ms23")
-const OPEN_SETS = ["ms21"];
-fetch("data.json?v=1").then(r=>r.json()).then(d=>{DATA=d.filter(p=>OPEN_SETS.includes(String(p.id).split("_")[0]));DATA.forEach(prepPart);P=DATA[0];initUI();}).catch(()=>{$("spT").textContent="Yuklanmadi";$("spP").textContent="Internetni tekshirib, sahifani yangilang.";});
+const OPEN_SETS = ["c17t1", "ms21"];
+fetch("data.json?v=2").then(r=>r.json()).then(d=>{DATA=d.filter(p=>OPEN_SETS.includes(String(p.id).split("_")[0]));DATA.forEach(prepPart);P=DATA[0];initUI();}).catch(()=>{$("spT").textContent="Yuklanmadi";$("spP").textContent="Internetni tekshirib, sahifani yangilang.";});
 </script>
 
 </body></html>
