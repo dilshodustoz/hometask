@@ -276,8 +276,11 @@
       cGet("home").then(c => { if (c && c.d && c.d.sheets && !_data) { _data = c.d; if (!kk) kk = c.kk || null; cached = true; draw(); } });
     }
     draw();
-    const kP = T().api({ admin: "kk_get" }).then(r => { if (r && r.ok) kk = r; }).catch(() => {});
-    C().load(force).then(d => kP.then(() => { _data = d; cached = false; busy = false; draw(); cPut("home", { d: d, kk: kk, at: Date.now() }); }))
+    // 10.12: Course kelishi bilan darhol chizamiz (kartochkalarni kutmaymiz: kk_get server navbatida 25 s gacha turishi mumkin)
+    let cDone = false, kDone = false, fresh = null;
+    const save = () => { if (cDone && kDone && fresh) cPut("home", { d: fresh, kk: kk, at: Date.now() }); };
+    T().api({ admin: "kk_get" }).then(r => { if (r && r.ok) kk = r; }).catch(() => {}).then(() => { kDone = true; if (cDone) { busy = false; draw(); } save(); });
+    C().load(force).then(d => { fresh = d; _data = d; cached = false; cDone = true; if (kDone) busy = false; draw(); save(); })
       .catch(e => { busy = false; err = e.message || String(e); draw(); });
   }
   // tooltip
