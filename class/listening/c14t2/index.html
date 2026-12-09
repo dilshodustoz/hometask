@@ -2447,6 +2447,7 @@ font:700 16px system-ui;text-align:center;padding:12px 16px;box-shadow:0 4px 16p
   <button onclick="document.getElementById('lo-done').style.display='none'">Yopish</button>
 </div></div>
 <div id="clBar">⏳ Yuklanmoqda…</div>
+<div id="lo-net" style="display:none;position:fixed;left:0;right:0;top:0;z-index:99997;background:#dc2626;color:#fff;font:700 14px/1.4 system-ui,sans-serif;padding:8px 12px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.3)">⚠️ Internet yo'q! Javoblaringiz hozircha faqat telefoningizda saqlanmoqda. Sahifani yopmang, internetni yoqing.</div>
 <script src="../../fb/firebase-app-compat.js"></script>
 <script src="../../fb/firebase-database-compat.js"></script>
 <script src="../../fb/config.js"></script>
@@ -2531,10 +2532,15 @@ font:700 16px system-ui;text-align:center;padding:12px 16px;box-shadow:0 4px 16p
     try { updatePaletteBubbles(); } catch (e) {}
   }
   let lastSent = "";
+  const LSK = "lo_ans_" + SID + "_" + K;
+  function saveLocal(a) { try { localStorage.setItem(LSK, JSON.stringify(a)); } catch (e) {} }
+  function loadLocal() { try { return JSON.parse(localStorage.getItem(LSK) || "{}") || {}; } catch (e) { return {}; } }
+  LO.online = true; LO.finishing = false;
   function canWrite() { const s = st(); return !LO.done && LO.restored && (s === "run" || s === "paused" || s === "stopped"); }
   function sync() {
     if (!canWrite()) return Promise.resolve();
     const a = collect(), j = JSON.stringify(a);
+    if (!LO.done) saveLocal(a);   // zaxira: internet uzilsa ham javoblar telefonda qoladi, qaytganda yuboriladi
     if (j === lastSent) return Promise.resolve();
     lastSent = j;
     return L.child("ans").set(a).catch(() => { lastSent = ""; });
@@ -2542,16 +2548,35 @@ font:700 16px system-ui;text-align:center;padding:12px 16px;box-shadow:0 4px 16p
 
   // ---------- topshirish ----------
   function finish(why) {
-    if (LO.done) return;
-    sync().then(() => L.child("submitted").set(CLS.TS)).then(() => accepted(why)).catch(() => {
+    if (LO.done || LO.finishing) return;
+    LO.finishing = true;
+    const a = collect(); saveLocal(a);
+    if (!LO.online) netMsg("⏳ Internet yo'q. Javoblaringiz telefonda saqlandi va internet qaytishi bilan yuboriladi. Sahifani YOPMANG!");
+    L.child("ans").set(a).then(() => { lastSent = JSON.stringify(a); return L.child("submitted").set(CLS.TS); }).then(() => accepted(why)).catch(() => {
       L.child("submitted").get().then(s => {
-        if (s.val()) accepted(why); else bar.innerHTML = "⚠️ Javoblar yuborilmadi. Sahifani yopmang, ustozga ayting.";
-      });
+        if (s.val()) { LO.finishing = false; accepted(why); return; }
+        LO.finishing = false; failShow(a);
+      }).catch(() => { LO.finishing = false; failShow(a); });
     });
+  }
+  function netMsg(t) { const n = document.getElementById("lo-net"); if (n) { n.textContent = t; n.style.display = "block"; } }
+  function failShow(a) {   // server qabul qilmadi: javoblar ekranda qoladi, ustozga ko'rsatish uchun
+    let list = "";
+    for (let q = 1; q <= 40; q++) list += '<div class="lo-ans"><b>' + q + '.</b> ' + (CLS.esc(a[q]) || '<i style="color:#94a3b8;">—</i>') + "</div>";
+    document.getElementById("lo-done-msg").innerHTML = "<span style='color:#dc2626'>⚠️ Javoblar serverga yetib bormadi</span>";
+    document.getElementById("lo-done-info").innerHTML = "Sahifani yopmang. Shu ekranni rasmga olib, darhol ustozga ko'rsating.";
+    document.getElementById("lo-done-list").innerHTML = list;
+    document.getElementById("lo-done").style.display = "flex";
+    bar.innerHTML = "⚠️ Javoblar yuborilmadi. Sahifani yopmang, ustozga ayting.";
+  }
+  function lockInputs() {
+    document.querySelectorAll("input, select, textarea").forEach(e => { if (!e.closest("#lo-done")) e.disabled = true; });
   }
   function accepted(why) {
     if (LO.done) return;
     LO.done = true; isTestRunning = false;
+    const nn = document.getElementById("lo-net"); if (nn) nn.style.display = "none";
+    lockInputs();
     try { testAudio.pause(); } catch (e) {}
     keepAwake(); hide();
     document.getElementById("lo-pause").style.display = "none";
@@ -2952,6 +2977,11 @@ font:700 16px system-ui;text-align:center;padding:12px 16px;box-shadow:0 4px 16p
       const v = l.val() || {};
       if (v.ans) restore(v.ans);
       lastSent = JSON.stringify(collect());
+      if (!v.submitted) {   // telefondagi zaxira (internet uzilganda yozilganlar) serverga qayta yuboriladi
+        const loc = loadLocal(), add = {};
+        for (const q in loc) if (loc[q] && !(v.ans && v.ans[q])) add[q] = String(loc[q]);
+        if (Object.keys(add).length) { restore(add); lastSent = ""; }
+      }
       if (v.aStart) { LO.aStart = v.aStart; LO.aPT = v.aPT || 0; }
       LO.stall = v.stall || 0;
       if (v.choice && !LO.choice) LO.choice = v.choice;
@@ -2964,7 +2994,13 @@ font:700 16px system-ui;text-align:center;padding:12px 16px;box-shadow:0 4px 16p
       LO.restored = true;
       if (v.ans && Object.keys(v.ans).length) toast("✅ Oldin kiritgan javoblaringiz tiklandi (" + Object.keys(v.ans).length + " ta).");
       if (!v.joined) L.child("joined").set(CLS.TS);
+      let netT = null;
       CLS.db.ref(".info/connected").on("value", c => {
+        LO.online = !!c.val();
+        clearTimeout(netT);
+        const n = document.getElementById("lo-net");
+        if (!LO.online) { if (!LO.done) netT = setTimeout(() => { if (!LO.online && !LO.done && n) { if (!LO.finishing) n.textContent = "⚠️ Internet yo'q! Javoblaringiz hozircha faqat telefoningizda saqlanmoqda. Sahifani yopmang, internetni yoqing."; n.style.display = "block"; } }, 4000); }
+        else if (n) n.style.display = "none";
         if (!c.val() || LO.done) return;
         L.child("online").onDisconnect().set(false);
         L.child("leftAt").onDisconnect().set(CLS.TS);
@@ -2978,9 +3014,9 @@ font:700 16px system-ui;text-align:center;padding:12px 16px;box-shadow:0 4px 16p
         if (rv) for (const n in rv) if (rv[n]) remote[n] = String(rv[n]);
         const j = JSON.stringify(remote);
         if (j === lastSent || j === JSON.stringify(collect())) { lastSent = j; return; }
-        restore(remote); lastSent = JSON.stringify(collect());
+        restore(remote); lastSent = j;   // farq bo'lsa (masalan, telefondagi zaxira) keyingi sync serverga yuboradi
       });
-      L.child("submitted").on("value", s => { if (s.val()) accepted(""); });
+      L.child("submitted").on("value", s => { if (s.val() && !LO.finishing && LO.online) accepted(""); });   // o'z topshirishimiz faqat server tasdig'idan keyin (finish)
       L.child("aStart").on("value", s => { if (s.val()) LO.aStart = s.val(); });
       L.child("aPT").on("value", s => { if (s.val() != null) LO.aPT = s.val(); });
       L.child("stall").on("value", s => { LO.stall = s.val() || 0; });
