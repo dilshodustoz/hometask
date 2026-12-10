@@ -965,13 +965,37 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
       </table></div>
     </div>
 
-    <div class="card hide" id="qdCard">
+    <style id="qdStyle">/* QD_IZOH_ (10.12): Savollar qiyinligi ixcham + savolga bosganda izoh */
+#qdCard table{font-size:.84rem;table-layout:auto}
+#qdCard th,#qdCard td{padding:7px 7px!important;min-width:0!important;white-space:normal;vertical-align:top}
+#qdCard td.nw{white-space:nowrap}
+#qdCard .qd-row{cursor:pointer}
+#qdCard .qd-row:hover td{background:#f8fafc}
+#qdCard .qd-row.open td{background:#eff6ff;border-bottom-color:transparent}
+#qdCard .qd-row .qn{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:26px;border-radius:7px;background:#e0e7ff;color:#3730a3;font-weight:800}
+#qdCard .qd-row.open .qn{background:#4f46e5;color:#fff}
+#qdCard .qd-det>td{background:#f8fafc;padding:12px 14px 16px!important;border-bottom:2px solid #c7d2fe}
+.qd-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+@media(max-width:900px){.qd-grid{grid-template-columns:minmax(0,1fr)}}
+.qd-box{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:.9rem;line-height:1.55}
+.qd-box h5{margin:0 0 6px;font-size:.72rem;letter-spacing:.03em;text-transform:uppercase;color:#64748b}
+.qd-para{font-family:Georgia,"Times New Roman",serif;font-size:.95rem;line-height:1.65;color:#1e293b}
+.qd-para .qd-proof{background:#fde68a;box-shadow:0 0 0 2px #fde68a;border-radius:3px;font-weight:600}
+.qd-para .para-letter{font-weight:800;margin-right:6px;font-family:inherit}
+.qd-ans{display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:8px;padding:2px 10px;font-weight:800}
+.qd-opt{padding:2px 0}.qd-opt.ok{color:#166534;font-weight:700}
+.qd-kw{display:inline-block;background:#ede9fe;color:#4c1d95;border-radius:8px;padding:2px 8px;margin:2px 4px 2px 0;font-size:.84rem}
+.qd-dis{color:#9a3412}
+@media(max-width:600px){#qdCard table{font-size:.78rem}#qdCard th,#qdCard td{padding:6px 4px!important}#qdCard thead th:nth-child(n+6):nth-child(-n+8),#qdCard .qd-row>td:nth-child(n+6):nth-child(-n+8){display:none}#qdCard .qd-row>td:nth-child(2),#qdCard thead th:nth-child(2){display:none}}
+</style>
+<div class="card hide" id="qdCard">
       <div class="card-header"><h3 class="card-title">Savollar qiyinligi <small>eng ko'p xato qilingandan eng kamiga</small></h3>
         <button class="btn btn-secondary btn-sm" id="qdCopy" title="Jadvalni nusxalash (Excel/Sheets'ga qo'yish uchun)">Nusxa olish</button></div>
       <div class="muted" id="qdInfo" style="margin-bottom:8px"></div>
+      <div class="muted" style="margin-bottom:6px;font-size:.82rem">👆 Savol qatoriga bosing: paragraf, isbot gap, to'g'ri javob, izoh va parafrazlar ochiladi. Yana bossangiz yopiladi.</div>
       <div id="qdWho" style="margin-bottom:10px;font-size:.88rem"></div>
       <div class="tbl-wrap"><table>
-        <thead><tr><th>O'rin</th><th>Savol</th><th>Xato</th><th>Bo'sh</th><th>To'g'ri</th><th></th><th title="To'g'ri isbot gapni highlight qilganlar / highlight qilganlar">Isbot</th><th title="🤔 Taxmin belgilaganlar (qavsda: shundan to'g'ri topganlar)">Taxmin</th><th>Ko'p yozilgan xato javoblar</th><th>Kim izohlaydi</th><th title="Darsda tahlil qilindi">✓</th></tr></thead>
+        <thead><tr><th title="Darsda tahlil qilindi">✓</th><th>O'rin</th><th>Savol</th><th>Kim izohlaydi</th><th>Xato</th><th>Bo'sh</th><th title="To'g'ri isbot gapni highlight qilganlar / highlight qilganlar">Isbot</th><th title="🤔 Taxmin belgilaganlar (qavsda: shundan to'g'ri topganlar)">Taxmin</th><th>Ko'p yozilgan xato javoblar</th></tr></thead>
         <tbody id="qdBody"></tbody>
       </table></div>
     </div>
@@ -3025,6 +3049,51 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
   // Savollar qiyinligi: natijalar yuborilgandan keyin (result.ok = har savol uchun "1"/"0") eng ko'p xatodan eng kamiga.
   // Tartib faqat yozilgan xato bo'yicha; bo'sh qoldirilgan savol tepaga chiqmaydi (o'quvchi uni drillda o'zi ishlaydi). Drillga: belgilanmagan xato + bo'sh.
   let qdText = "";
+  // QD_IZOH_: Teacher Analysis (ta_get) dagi TEST dan savol izohi: paragraf + isbot gap, javob, izoh, parafraz, chalg'ituvchi
+  let qdOpen = 0; const qdTA = {};
+  function qdLoad(t) {
+    if (qdTA[t]) return Promise.resolve(qdTA[t]);
+    const parse = html => { const m = /const TEST = (\{[\s\S]*?\});\n/.exec(html || ""); qdTA[t] = m ? JSON.parse(m[1]) : { err: "Teacher Analysis'da ma'lumot topilmadi" }; return qdTA[t]; };
+    if (taCache["reading" + t]) return Promise.resolve(parse(taCache["reading" + t]));
+    qdTA[t] = { loading: 1 };
+    return api({ admin: "ta_get", skill: "reading", t: t }).then(r => { if (!r.ok) throw new Error(r.error || "xato"); taCache["reading" + t] = r.html; return parse(r.html); })
+      .catch(e => (qdTA[t] = { err: "Izoh yuklanmadi: " + e.message }));
+  }
+  function qdPara(T, q) {
+    const box = document.createElement("div");
+    const pn = String(q.loc || "").match(/Passage (\d)/), parts = pn ? [pn[1]] : Object.keys(T.passages || {});
+    for (const p of parts) {
+      box.innerHTML = (T.passages[p] || {}).text || "";
+      let el = q.quoteSpanId ? box.querySelector("#" + q.quoteSpanId) : null;
+      if (!el && q.quote) {
+        const ps = [...box.querySelectorAll("p")], k = q.quote.slice(0, 40);
+        const hit = ps.find(x => x.textContent.includes(k));
+        if (hit) { hit.innerHTML = hit.innerHTML.replace(k, `<span class="qd-proof">${k}</span>`); el = hit.querySelector(".qd-proof"); }
+      }
+      if (!el) continue;
+      const par = el.closest("p") || el;
+      par.querySelectorAll(".teacher-proof").forEach(sp => { if (sp !== el) sp.replaceWith(...sp.childNodes); });
+      el.classList.add("qd-proof");
+      return `<div class="qd-para">${par.innerHTML}</div>`;
+    }
+    return `<div class="muted">${q.quote ? CLS.esc(q.quote) : "Bu savol uchun matnda aniq isbot gap yo'q (masalan NOT GIVEN): javob matnda aytilmaganidan kelib chiqadi."}</div>`;
+  }
+  function qdDetail(n) {
+    const T = qdTA[sess.test];
+    if (!T || T.loading) return `<div class="muted"><i class="at-sp" aria-hidden="true"></i> Izoh yuklanmoqda…</div>`;
+    if (T.err) return `<div class="muted">${CLS.esc(T.err)}</div>`;
+    const q = (T.questions || {})[n]; if (!q) return `<div class="muted">Bu savol uchun izoh yo'q.</div>`;
+    const qt = String(q.text || "").replace(/\{\{\d+\}\}/g, "______");
+    const opts = q.options ? Object.entries(q.options).map(([k, v]) => `<div class="qd-opt${String(q.ans).split(/[ ,\/]+/).includes(k) ? " ok" : ""}"><b>${k}</b> ${v}</div>`).join("") : "";
+    const kw = String(q.keywords || "").split(";").map(x => x.trim()).filter(Boolean).map(x => `<span class="qd-kw">${CLS.esc(x)}</span>`).join("");
+    return `<div class="qd-grid"><div class="qd-box"><h5>📍 ${CLS.esc(q.loc || "")}</h5>${qdPara(T, q)}</div>
+      <div style="display:grid;gap:10px;align-content:start">
+        <div class="qd-box"><h5>Savol ${n}</h5>${qt}${opts ? `<div style="margin-top:6px">${opts}</div>` : ""}<div style="margin-top:8px">To'g'ri javob: <span class="qd-ans">${CLS.esc(q.key_display || q.ans || "")}</span></div></div>
+        ${kw ? `<div class="qd-box"><h5>Parafrazlar (savol → matn)</h5>${kw}</div>` : ""}
+        ${q.exp ? `<div class="qd-box"><h5>Izoh</h5>${CLS.esc(q.exp)}</div>` : ""}
+        ${q.distractor ? `<div class="qd-box"><h5>Chalg'ituvchi</h5><span class="qd-dis">${CLS.esc(q.distractor)}</span></div>` : ""}
+      </div></div>`;
+  }
   function drawDifficulty(rows) {
     const rk = rows.filter(k => (live[k] || {}).result && typeof live[k].result.ok === "string"), res = rk.map(k => live[k]);
     $("qdCard").classList.toggle("hide", !res.length);
@@ -3066,15 +3135,22 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
       if (x.wrong !== prev) { place = i + 1; prev = x.wrong; }
       const pct = x.n ? Math.round(x.wrong * 100 / x.n) : 0, col = pct >= 60 ? "var(--red,#dc2626)" : pct >= 30 ? "var(--amber,#d97706)" : "var(--green,#16a34a)";
       const ans = x.top.map(t => `<b>${CLS.esc(t.a)}</b>${t.c > 1 ? " ×" + t.c : ""}`).join(", ");
-      return `<tr><td>${place}</td><td><b>${x.q}</b></td><td>${x.wrong}/${x.n}</td><td>${x.miss - x.wrong}</td><td>${n - x.miss}/${n}</td>
-        <td style="min-width:90px"><div style="height:8px;border-radius:4px;background:var(--line,#e2e8f0)"><div style="height:8px;border-radius:4px;width:${pct}%;background:${col}"></div></div><span class="muted">${pct}%</span></td>
-        <td>${x.hlN ? x.pfN + "/" + x.hlN : '<span class="muted">—</span>'}</td><td>${x.txN ? x.txN + (x.txOk ? ` <span class="muted">(${x.txOk} to'g'ri)</span>` : "") : '<span class="muted">—</span>'}</td>
-        <td>${ans || '<span class="muted">—</span>'}</td><td>${x.who ? "<b>" + nm(x.who) + "</b>" : '<span class="muted">hech kim topmagan (ustoz)</span>'}</td>
-        <td><input type="checkbox" class="qdDone" data-q="${x.q}" ${done[x.q] ? "checked" : ""}></td></tr>`;
+      const op = qdOpen === x.q;
+      return `<tr class="qd-row${op ? " open" : ""}" data-q="${x.q}"${done[x.q] && !op ? ' style="opacity:.45"' : ""}><td><input type="checkbox" class="qdDone" data-q="${x.q}" ${done[x.q] ? "checked" : ""}></td><td>${place}</td><td><span class="qn">${x.q}</span></td>
+        <td>${x.who ? "<b>" + nm(x.who) + "</b>" : '<span class="muted">hech kim topmagan (ustoz)</span>'}</td>
+        <td class="nw">${x.wrong}/${x.n} <span class="muted">${pct}%</span><div style="height:6px;border-radius:3px;background:var(--line,#e2e8f0);margin-top:3px"><div style="height:6px;border-radius:3px;width:${pct}%;background:${col}"></div></div></td>
+        <td>${x.miss - x.wrong || '<span class="muted">0</span>'}</td>
+        <td>${x.hlN ? x.pfN + "/" + x.hlN : '<span class="muted">—</span>'}</td><td style="white-space:nowrap">${x.txN ? x.txN + (x.txOk ? ` <span class="muted">(${x.txOk} to'g'ri)</span>` : "") : '<span class="muted">—</span>'}</td>
+        <td>${ans || '<span class="muted">—</span>'}</td></tr>` + (op ? `<tr class="qd-det"><td colspan="9">${qdDetail(x.q)}</td></tr>` : "");
     }).join("");
     const per = rk.filter(k => cnt[k]).sort((a, b) => nm(a).localeCompare(nm(b))).map(k => `${nm(k)}: <b>${list.filter(x => x.who === k).map(x => x.q).join(", ")}</b>`);
     $("qdWho").innerHTML = `<b>🗣 Navbat:</b> ${per.join(" · ")}` + (noTurn.length ? `<br><span style="color:var(--red,#dc2626)">Navbat tushmadi (birorta savolni to'g'ri topmagan): ${noTurn.map(nm).join(", ")}</span>` : "") +
       `<br><span class="muted">✓ = darsda tahlil qilindi. Belgilanmagan savollar (xato yoki bo'sh qoldirgan o'quvchilarga) darsdan keyingi drillga qo'shiladi: ${list.filter(x => !done[x.q] && x.miss).length} ta.</span>`;
+    document.querySelectorAll("#qdBody .qd-row").forEach(tr => tr.onclick = e => {
+      if (e.target.closest("input, a, button")) return;
+      const q = +tr.dataset.q; qdOpen = qdOpen === q ? 0 : q; drawDifficulty(rows);
+      if (qdOpen) { qdLoad(sess.test).then(() => drawDifficulty(rows)); const r2 = document.querySelector(`#qdBody .qd-row[data-q="${q}"]`); if (r2) r2.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+    });
     document.querySelectorAll(".qdDone").forEach(c => c.onchange = () => { done[c.dataset.q] = c.checked; if (!c.checked) delete done[c.dataset.q]; try { localStorage.setItem(doneK, JSON.stringify(done)); } catch (e) {} drawDifficulty(rows); });
     $("qdInfo").textContent = `${sess.title}: ${n} ta o'quvchi natijasi bo'yicha. Tartib faqat yozilgan xato javoblar bo'yicha (x/y = javob yozgan y kishidan x tasi xato). Bo'sh qoldirilganlar tartibga ta'sir qilmaydi: ular drillga o'tadi. Isbot = to'g'ri gapni highlight qilganlar / umuman highlight qilganlar. 🤔 Taxmin bilan topganlar izohlashga qo'yilmaydi.` + (res.length < rows.filter(k => (live[k] || {}).result).length ? " (Ba'zi natijalarda savol bo'yicha ma'lumot yo'q.)" : "");
     qdText = "O'rin\tSavol\tXato\tBo'sh\tXato javoblar\tKim izohlaydi\tTahlil qilindi\n" + list.map((x, i) => [i + 1, x.q, x.wrong, x.miss - x.wrong, x.top.map(t => t.a + (t.c > 1 ? " x" + t.c : "")).join(", "), x.who ? (roster[x.who] || {}).name || x.who : "ustoz", done[x.q] ? "ha" : ""].join("\t")).join("\n");
