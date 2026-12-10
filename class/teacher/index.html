@@ -998,6 +998,10 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
         <thead><tr><th title="Darsda tahlil qilindi">✓</th><th>O'rin</th><th>Savol</th><th>Kim izohlaydi</th><th>Xato</th><th>Bo'sh</th><th title="To'g'ri isbot gapni highlight qilganlar / highlight qilganlar">Isbot</th><th title="🤔 Taxmin belgilaganlar (qavsda: shundan to'g'ri topganlar)">Taxmin</th><th>Ko'p yozilgan xato javoblar</th></tr></thead>
         <tbody id="qdBody"></tbody>
       </table></div>
+      <div style="display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px">
+        <span class="muted" id="qdSaveMsg" style="font-size:.85rem">Tahlil tugagach bosing: ✓ belgilari saqlanadi (drill uchun), keyin dars yopiladi.</span>
+        <button class="btn btn-primary" id="qdClose">✅ Tahlilni saqlash va darsni yopish</button>
+      </div>
     </div>
   </section>
 
@@ -2873,7 +2877,24 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
       .then(() => JR.log(jg() + ": davom ettirish", `✅ Test davom etmoqda. Yangi tugash vaqti: ${JR.hms(sess.end - (sess.grace || 0))}.`)); }
   };
   $("btnStop").onclick = () => { if (confirm("Testni hamma uchun yakunlaysizmi? Kiritilgan javoblar avtomatik topshiriladi.")) upd({ state: "stopped", stoppedAt: CLS.now() }).then(() => JR.log(jg() + ": to'xtatish", `⏹ Test to'xtatildi. ${jDone()}\nNatijalar avtomatik yuboriladi.`)); };
-  $("btnClose").onclick = () => {
+  // QD_SAQLA_ (10.12): ✓ belgilari brauzerda turadi; darsni yopishda avval serverga (Drive tahlil_<sid>.json) saqlanadi -> drill uchun
+  function qdSave() {
+    if (!sess || sess.skill !== "reading" || !sid) return Promise.resolve(true);
+    let done = {}; try { done = JSON.parse(localStorage.getItem("cls_qd_" + sid) || "{}"); } catch (e) {}
+    const qs = Object.keys(done).filter(q => done[q]).map(Number).sort((a, b) => a - b);
+    $("qdSaveMsg").textContent = "⏳ Tahlil saqlanmoqda…";
+    return api({ admin: "qd_save", sid: sid, t: sess.test, group: sess.group, done: qs, who: window.QD_WHO || {} }).then(r => {
+      if (!r.ok) throw new Error(r.error || "xato");
+      $("qdSaveMsg").textContent = `✓ Saqlandi: ${qs.length} ta savol tahlil qilingan.`; return true;
+    }).catch(e => { $("qdSaveMsg").textContent = "⚠️ Saqlanmadi: " + e.message; return confirm("⚠️ Tahlil belgilari serverga saqlanmadi (" + e.message + ").\nBaribir darsni yopaymi? (Belgilar shu brauzerda qoladi.)"); });
+  }
+  $("qdClose").onclick = () => {
+    if (!sess) return;
+    if (!confirm("Tahlil belgilari saqlanib, dars yopilsinmi? O'quvchilar endi kira olmaydi.")) return;
+    qdSave().then(ok => { if (ok) closeLesson(true); });
+  };
+  $("btnClose").onclick = () => { (sess && sess.skill === "reading" && sess.graded ? qdSave() : Promise.resolve(true)).then(ok => { if (ok) closeLesson(false); }); };
+  function closeLesson(asked) {
     const pend = sess && !sess.graded && sess.state === "stopped" && (sess.skill === "reading" || sess.skill === "listening") &&
       Object.keys(live).some(k => live[k] && live[k].joined && roster[k] && !live[k].result);
     if (pend) {   // 2026-11-18: natija yuborilmasdan yopilib qolmasin
@@ -2882,7 +2903,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
       doGrade(true).then(() => { if (sid === s0 && sess && sess.graded) { const jt = jg(); upd({ state: "closed" }).then(() => db.ref("current/" + group).remove()).then(() => { detach(); JR.log(jt + ": darsni yopish", "✅ Natijalar yuborildi va dars yopildi."); }); } });
       return;
     }
-    if (!confirm("Darsni yopasizmi? O'quvchilar endi kira olmaydi." + (sess.graded ? "" : "\n⚠️ Natijalar hali yuborilmagan!"))) return;
+    if (!asked && !confirm("Darsni yopasizmi? O'quvchilar endi kira olmaydi." + (sess.graded ? "" : "\n⚠️ Natijalar hali yuborilmagan!"))) return;
     const jt = jg();
     upd({ state: "closed" }).then(() => db.ref("current/" + group).remove()).then(() => { detach(); JR.log(jt + ": darsni yopish", "✅ Dars yopildi. O'quvchilar endi kira olmaydi."); });
   };
@@ -3002,6 +3023,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
     $("btnPause").textContent = sess.state === "paused" ? "Davom ettirish" : "Pauza";
     $("btnStop").classList.toggle("hide", !(sess.state === "run" || sess.state === "paused"));
     $("btnGrade").classList.toggle("hide", !(sess.state === "stopped" || (sess.state === "closed" && !sess.graded)));
+    $("btnClose").classList.toggle("hide", sess.skill === "reading" && !!sess.graded && !$("qdCard").classList.contains("hide"));   // QD_SAQLA_: yopish tugmasi tahlil ostida
     $("liveTaBtn").classList.toggle("hide", !(sess.skill === "reading" || sess.skill === "listening"));
     elDueDraw();
     drawTable();
@@ -3127,6 +3149,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
       const c = (sure.length ? sure : x.okBy).slice().sort((a, b) => cnt[a] - cnt[b] || (isPf(b) - isPf(a)) || okN[a] - okN[b] || String(a).localeCompare(String(b)));
       x.who = c[0] || ""; if (x.who) cnt[x.who]++;
     });
+    window.QD_WHO = {}; list.forEach(x => { if (x.who) window.QD_WHO[x.q] = x.who; });
     const nm = k => CLS.esc((roster[k] || {}).name || k), doneK = "cls_qd_" + sid;
     let done = {}; try { done = JSON.parse(localStorage.getItem(doneK) || "{}"); } catch (e) {}
     const noTurn = rk.filter(k => !cnt[k]);
