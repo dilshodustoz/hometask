@@ -1280,7 +1280,32 @@ async function afterSubmit() {
     if (f) { filter = f; document.querySelectorAll("#hwReview .tabs button").forEach(x => x.classList.toggle("on", x.dataset.f === f)); }
     document.getElementById("hwReview").style.display = "flex"; drawReview();
   }
+  // R_YOPIQ_ (10.12): kalit/isbot yopiq: faqat ball + o'z javoblari ✅/❌ (yashil/qizil), error log yo'q
+  function lockedHtmlR(r) {
+    let h = "";
+    (r.review || []).forEach(x => { h += `<div style="padding:3px 6px;border-radius:6px;background:${x.ok ? "#dcfce7" : "#fee2e2"}"><b>${x.n}.</b> ${x.you ? esc2(x.you) : '<i style="color:#94a3b8">—</i>'} ${x.ok ? "✅" : "❌"}</div>`; });
+    const nb = (r.review || []).filter(x => !x.ok).length;
+    return `Natijangiz: <b>${r.raw}/${r.total}</b> (Band ${esc2(r.band)}). ❌ savollar: <b>${nb}</b> ta.<br><br>` +
+      `🔒 To'g'ri javoblar va isbotlar hozircha yopiq${r.opens ? ` (<b>${esc2(r.opens)}</b> da ochiladi)` : ""}. ` + (r.cls ? "Nima xato bo'lganini darsdagi tahlilda ko'rasiz." : "Xatolaringiz ustida Personal Drill'da ishlaysiz.") +
+      `<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin-top:10px;max-height:46vh;overflow:auto;font-size:14px;text-align:left">${h}</div>`;
+  }
+  function gotLocked(r) {
+    sent = true; submitted = true; try { clearInterval(timerId); } catch (e) {}
+    window.HW_RV = r; window.HW_LOCK = r;
+    lsDel(ST); lsDel(PEND);
+    (r.review || []).forEach(x => { if (x.you && !answers[x.n]) answers[x.n] = String(x.you); });
+    const ttl = r.cls ? "Darsdagi natijangiz" : "Natijangiz", pop = () => show(ttl, lockedHtmlR(r), "Yopish");
+    bar.innerHTML = `✅ <b>${me ? me.name : ""}</b> · Natija: <b>${r.raw}/${r.total}</b> (Band ${r.band})${r.cls ? " (sinfda)" : " · ustozga yuborilgan"} <button id="hwShow">📋 Natijam</button>`;
+    document.getElementById("hwShow").onclick = pop;
+    const msg = document.getElementById("submit-status-msg");
+    if (msg) msg.innerHTML = `<b style='color:#15803d'>✅ Natija: ${r.raw}/${r.total} (Band ${r.band}).</b>`;
+    try { closeModals(); } catch (e) {}
+    const sb = document.querySelector('.submit-btn[onclick="askSubmit()"]'); if (sb) { sb.textContent = "📋 Natijam"; sb.onclick = pop; }
+    try { switchPart(curPart, true); } catch (e) {}
+    pop();
+  }
   function gotResult(r) {
+    if (r.locked) return gotLocked(r);
     sent = true;
     review = r; window.HW_RV = r; elInit(r);
     lsDel(ST); lsDel(PEND);
@@ -1341,6 +1366,7 @@ async function afterSubmit() {
     me = r;
     if (r.title) { document.title = "Uy vazifasi · " + r.title + " · Reading"; const tb = document.getElementById("student-display-name"); if (tb && !r.name) tb.textContent = r.title; }   // NOM_YASHIR_ (30.11)
     const nm = document.getElementById("student-display-name"); if (nm) nm.textContent = r.name;
+    if (r.submitted && r.locked) { hide(); gotResult(r); return; }
     if (r.submitted) {
       hide();
       submitted = true; clearInterval(timerId);
@@ -1364,7 +1390,7 @@ async function afterSubmit() {
       return;
     }
     show(`Assalomu alaykum, ${esc2(r.name)}!`,
-      `${esc2(r.title)} · Reading<br><br>⏱ Vaqt: ${r.minutes || 60} daqiqa, <b>Boshlash</b> bosilgandan keyin yuradi.<br>Oxirida <b>Submit</b> bosing: javoblaringiz tekshiriladi va avtomatik ustozga yuboriladi. Keyin to'g'ri javoblar va isbotlarni ko'rasiz.<br><br>⚠️ Faqat bir marta topshirish mumkin.`,
+      `${esc2(r.title)} · Reading<br><br>⏱ Vaqt: ${r.minutes || 60} daqiqa, <b>Boshlash</b> bosilgandan keyin yuradi.<br>Oxirida <b>Submit</b> bosing: javoblaringiz tekshiriladi va avtomatik ustozga yuboriladi. Keyin ballingiz va qaysi savollar xato ekani ko'rinadi.<br><br>⚠️ Faqat bir marta topshirish mumkin.`,
       "▶ Boshlash", () => begin(null));
   }).catch(() => {
     bar.innerHTML = "⚠️ Internet xatosi";
@@ -1476,6 +1502,25 @@ async function afterSubmit() {
   }).observe(rv, { attributes: true, attributeFilter: ["style"] });
 
   // o'quvchining javoblarini testga qo'yish + navigatsiyada ✅/❌ ranglar
+  // R_YOPIQ_: har chizishdan keyin o'z javoblarini yashil/qizil bo'yash va qulflash
+  function paintLockedR() {
+    const r = window.HW_LOCK; if (!r) return;
+    const OK = {}; (r.review || []).forEach(x => { OK[x.n] = x; });
+    const paint = (el, bad) => { if (!el) return; el.style.setProperty("background", bad ? "#fee2e2" : "#dcfce7", "important"); el.style.setProperty("border", "2px solid " + (bad ? "#dc2626" : "#16a34a"), "important"); el.style.setProperty("color", bad ? "#991b1b" : "#166534", "important"); };
+    document.querySelectorAll(".gap[data-q], .dz[data-q]").forEach(el => { const x = OK[+el.dataset.q]; if (x && x.you) paint(el, !x.ok); });
+    document.querySelectorAll('input[type="radio"]:checked').forEach(i => { const m = /^q-(\d+)$/.exec(i.name); const x = m && OK[+m[1]]; if (x) paint(i.closest(".opt"), !x.ok); });
+    document.querySelectorAll('input[type="checkbox"]:checked').forEach(i => {
+      const it = i.closest("[data-group]"); if (!it) return;
+      const nums = it.dataset.group.split(",").map(Number), x = nums.map(n => OK[n]).find(y => y && String(y.you).toUpperCase() === String(i.value).toUpperCase());
+      if (x) paint(i.closest(".opt"), !x.ok);
+    });
+    document.querySelectorAll(".gap, input[type=radio], input[type=checkbox]").forEach(e => { e.disabled = true; });
+    document.querySelectorAll(".dz-x").forEach(e => { e.style.display = "none"; });
+  }
+  if (typeof renderQuestions === "function") {
+    const rq0 = renderQuestions;
+    renderQuestions = function () { const o = rq0.apply(this, arguments); try { paintLockedR(); } catch (e) {} return o; };
+  }
   let filled = false;
   function fillAnswers() {
     const r = window.HW_RV; if (!r || filled || typeof answers === "undefined") return;
