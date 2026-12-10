@@ -3023,7 +3023,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
     });
   }
   // Savollar qiyinligi: natijalar yuborilgandan keyin (result.ok = har savol uchun "1"/"0") eng ko'p xatodan eng kamiga.
-  // Tartib: xato + bo'sh birga (10.12); 'Ko'p yozilgan xato javoblar' faqat yozilgan xatolardan.
+  // Tartib faqat yozilgan xato bo'yicha; bo'sh qoldirilgan savol tepaga chiqmaydi (o'quvchi uni drillda o'zi ishlaydi). Drillga: belgilanmagan xato + bo'sh.
   let qdText = "";
   function drawDifficulty(rows) {
     const rk = rows.filter(k => (live[k] || {}).result && typeof live[k].result.ok === "string"), res = rk.map(k => live[k]);
@@ -3046,7 +3046,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
       const okBy = rk.filter(k => live[k].result.ok[q - 1] === "1");
       list.push({ q: q, wrong: wrong, n: answered, top: top, okBy: okBy, miss: res.length - okBy.length });
     }
-    list.sort((a, b) => b.miss - a.miss || b.wrong - a.wrong || a.q - b.q);   // xato + bo'sh birga (10.12 Dilshod)
+    list.sort((a, b) => b.wrong - a.wrong || a.q - b.q);   // faqat yozilgan xato; bo'sh qoldirilgan tepaga chiqmaydi (10.12 Dilshod: o'quvchi uni drillda o'zi ishlaydi)
     // Kim izohlaydi: eng qiyin savoldan boshlab, to'g'ri topganlar ichidan eng kam navbat olganiga; teng bo'lsa kam savolni to'g'ri topganiga
     // (unga keyinroq imkon kam qoladi). Shunday qilib har o'quvchiga kamida 1 marta navbat tushadi, keyin navbat qayta aylanadi.
     const cnt = {}, okN = {}; rk.forEach(k => { cnt[k] = 0; okN[k] = (live[k].result.ok.match(/1/g) || []).length; });
@@ -3059,10 +3059,10 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
     const noTurn = rk.filter(k => !cnt[k]);
     let place = 0, prev = -1;
     $("qdBody").innerHTML = list.map((x, i) => {
-      if (x.miss !== prev) { place = i + 1; prev = x.miss; }
-      const pct = n ? Math.round(x.miss * 100 / n) : 0, col = pct >= 60 ? "var(--red,#dc2626)" : pct >= 30 ? "var(--amber,#d97706)" : "var(--green,#16a34a)";
+      if (x.wrong !== prev) { place = i + 1; prev = x.wrong; }
+      const pct = x.n ? Math.round(x.wrong * 100 / x.n) : 0, col = pct >= 60 ? "var(--red,#dc2626)" : pct >= 30 ? "var(--amber,#d97706)" : "var(--green,#16a34a)";
       const ans = x.top.map(t => `<b>${CLS.esc(t.a)}</b>${t.c > 1 ? " ×" + t.c : ""}`).join(", ");
-      return `<tr><td>${place}</td><td><b>${x.q}</b></td><td>${x.wrong}</td><td>${x.miss - x.wrong}</td><td>${n - x.miss}/${n}</td>
+      return `<tr><td>${place}</td><td><b>${x.q}</b></td><td>${x.wrong}/${x.n}</td><td>${x.miss - x.wrong}</td><td>${n - x.miss}/${n}</td>
         <td style="min-width:90px"><div style="height:8px;border-radius:4px;background:var(--line,#e2e8f0)"><div style="height:8px;border-radius:4px;width:${pct}%;background:${col}"></div></div><span class="muted">${pct}%</span></td>
         <td>${ans || '<span class="muted">—</span>'}</td><td>${x.who ? "<b>" + nm(x.who) + "</b>" : '<span class="muted">hech kim topmagan (ustoz)</span>'}</td>
         <td><input type="checkbox" class="qdDone" data-q="${x.q}" ${done[x.q] ? "checked" : ""}></td></tr>`;
@@ -3071,7 +3071,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
     $("qdWho").innerHTML = `<b>🗣 Navbat:</b> ${per.join(" · ")}` + (noTurn.length ? `<br><span style="color:var(--red,#dc2626)">Navbat tushmadi (birorta savolni to'g'ri topmagan): ${noTurn.map(nm).join(", ")}</span>` : "") +
       `<br><span class="muted">✓ = darsda tahlil qilindi. Belgilanmagan savollar (xato yoki bo'sh qoldirgan o'quvchilarga) darsdan keyingi drillga qo'shiladi: ${list.filter(x => !done[x.q] && x.miss).length} ta.</span>`;
     document.querySelectorAll(".qdDone").forEach(c => c.onchange = () => { done[c.dataset.q] = c.checked; if (!c.checked) delete done[c.dataset.q]; try { localStorage.setItem(doneK, JSON.stringify(done)); } catch (e) {} drawDifficulty(rows); });
-    $("qdInfo").textContent = `${sess.title}: ${n} ta o'quvchi natijasi bo'yicha. Tartib: xato + bo'sh qoldirilgan birga (bo'sh qoldirgan o'quvchi ham tahlilda ko'rib oladi). Chiziq = topa olmaganlar ulushi.` + (res.length < rows.filter(k => (live[k] || {}).result).length ? " (Ba'zi natijalarda savol bo'yicha ma'lumot yo'q.)" : "");
+    $("qdInfo").textContent = `${sess.title}: ${n} ta o'quvchi natijasi bo'yicha. Tartib faqat yozilgan xato javoblar bo'yicha (x/y = javob yozgan y kishidan x tasi xato). Bo'sh qoldirilganlar tartibga ta'sir qilmaydi: ular drillga o'tadi.` + (res.length < rows.filter(k => (live[k] || {}).result).length ? " (Ba'zi natijalarda savol bo'yicha ma'lumot yo'q.)" : "");
     qdText = "O'rin\tSavol\tXato\tBo'sh\tXato javoblar\tKim izohlaydi\tTahlil qilindi\n" + list.map((x, i) => [i + 1, x.q, x.wrong, x.miss - x.wrong, x.top.map(t => t.a + (t.c > 1 ? " x" + t.c : "")).join(", "), x.who ? (roster[x.who] || {}).name || x.who : "ustoz", done[x.q] ? "ha" : ""].join("\t")).join("\n");
   }
   $("qdCopy").onclick = () => navigator.clipboard.writeText(qdText).then(() => { $("qdCopy").textContent = "✓ Olindi"; setTimeout(() => $("qdCopy").textContent = "Nusxa olish", 1500); });
