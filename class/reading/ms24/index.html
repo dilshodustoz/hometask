@@ -1158,6 +1158,38 @@ window.HLS = {}; window.TXS = {};
     const f0 = window[fn]; if (typeof f0 !== "function") return;
     window[fn] = function () { const o = f0.apply(this, arguments); save(); return o; };
   });
+  // TAP_HL_ (10.12): telefonda gapga bir marta bosish = butun gap sariq, yana bosish = o'chadi (kompyuterda eski usul)
+  const TOUCH = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+  function caretAt(x, y) {
+    if (document.caretRangeFromPoint) { const r = document.caretRangeFromPoint(x, y); return r && [r.startContainer, r.startOffset]; }
+    if (document.caretPositionFromPoint) { const p = document.caretPositionFromPoint(x, y); return p && [p.offsetNode, p.offset]; }
+    return null;
+  }
+  function tapSentence(e) {
+    const b = box(); if (!b || !b.contains(e.target)) return;
+    if (e.target.closest(".dz, .tile, button, input, label, .para-letter")) return;
+    const sel = window.getSelection(); if (sel && sel.toString().trim()) return;
+    const m = e.target.closest('mark[class^="user-hl-"]');
+    if (m) { unwrap(m); save(); $("#hl-toolbar").classList.remove("visible"); return; }
+    const c = caretAt(e.clientX, e.clientY); if (!c || c[0].nodeType !== 3) return;
+    const blk = c[0].parentElement.closest(".para-body, p, li, td") || b;
+    const w = document.createTreeWalker(blk, NodeFilter.SHOW_TEXT), nodes = []; let full = "", pos = -1;
+    while (w.nextNode()) { const nd = w.currentNode; if (nd.parentElement.closest(".dz, .para-letter")) continue; if (nd === c[0]) pos = full.length + c[1]; nodes.push([nd, full.length]); full += nd.nodeValue; }
+    if (pos < 0 || !full.trim()) return;
+    let s = pos; while (s > 0 && !/[.!?]["”’)]?\s$/.test(full.slice(Math.max(0, s - 3), s))) s--;
+    while (s < full.length && /\s/.test(full[s])) s++;
+    let en = pos; const mm = /[.!?]["”’)]?(\s|$)/g; mm.lastIndex = pos; const f = mm.exec(full); en = f ? f.index + f[0].trimEnd().length : full.length;
+    if (en <= s) return;
+    const at = p2 => { for (let j = nodes.length - 1; j >= 0; j--) if (nodes[j][1] <= p2) return [nodes[j][0], p2 - nodes[j][1]]; return null; };
+    const A = at(s), B = at(en - 1); if (!A || !B) return;
+    try {
+      const r = document.createRange(); r.setStart(A[0], A[1]); r.setEnd(B[0], B[1] + 1);
+      const mk = document.createElement("mark"); mk.className = "user-hl-yellow";
+      if (r.startContainer === r.endContainer) r.surroundContents(mk); else { mk.appendChild(r.extractContents()); r.insertNode(mk); }
+    } catch (x) {}
+    save(); e.preventDefault();
+  }
+  if (TOUCH) document.addEventListener("click", tapSentence);
   // 🤔 Taxmin: o'quvchi ishonchi komil bo'lmagan savolni belgilaydi (faqat dars uchun, imtihonda yo'q)
   function txBtn(nums, short) {
     const on = nums.some(n => TXS[n]);
