@@ -2531,7 +2531,44 @@
 
   // Natija: kalitni sahifaga qo'yib, asl "Question Review" + "Audioscript" oynasini ochamiz, ostiga isbot va izoh
   function partOf(q) { return q <= 10 ? 1 : q <= 20 ? 2 : q <= 30 ? 3 : 4; }
+  // L_YOPIQ_ (10.12): kalit va audioscript darhol berilmaydi: faqat ball + o'z javoblari ✅/❌; ochilish vaqti serverdan (r.opens)
+  function lockedHtml(r, answers) {
+    const W = new Set((r.wrong || []).map(Number)); let h = "";
+    for (let q = 1; q <= 40; q++) { const v = String((answers || {})[q] || ""); h += `<div style="padding:3px 6px;border-radius:6px;background:${W.has(q) ? "#fee2e2" : "#dcfce7"}"><b>${q}.</b> ${v ? esc(v) : '<i style="color:#94a3b8">—</i>'} ${W.has(q) ? "❌" : "✅"}</div>`; }
+    return `Natijangiz: <b>${r.raw}/40</b> (band ${esc(r.band)}). ❌ savollar: <b>${(r.wrong || []).length}</b> ta.<br><br>` +
+      `🔒 To'g'ri javoblar va audioscript hozircha yopiq${r.opens ? ` (<b>${esc(r.opens)}</b> da ochiladi)` : ""}. ` + (r.cls ? "Nima xato bo'lganini darsdagi tahlilda ko'rasiz." : "Xatolaringiz ustida Personal Drill'da ishlaysiz.") +
+      `<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin-top:10px;max-height:46vh;overflow:auto;font-size:14px;text-align:left">${h}</div>`;
+  }
+  // L_YOPIQ_ rang (10.12): yopilgandan keyin savollar sahifasida o'z javobi yashil (to'g'ri) / qizil (xato)
+  function colorLocked(r, answers) {
+    const W = new Set((r.wrong || []).map(Number)), G = "#16a34a", R = "#dc2626", GB = "#dcfce7", RB = "#fee2e2";
+    const paint = (el, bad) => { if (!el) return; el.style.setProperty("background", bad ? RB : GB, "important"); el.style.setProperty("border", "2px solid " + (bad ? R : G), "important"); el.style.setProperty("color", bad ? "#991b1b" : "#166534", "important"); el.style.borderRadius = el.style.borderRadius || "6px"; };
+    for (let q = 1; q <= 40; q++) {
+      const bad = W.has(q), v = String((answers || {})[q] || "");
+      const el = document.getElementById("q" + q);
+      if (el && (el.tagName === "SELECT" || (el.type !== "radio" && el.type !== "checkbox"))) paint(el, bad);
+      document.querySelectorAll(`input[name="q${q}_opt"]:checked, input[name="q${q}"]:checked`).forEach(x => paint(x.closest("label") || x.parentElement, bad));
+      if (v) document.querySelectorAll(`input[type="checkbox"][name^="q"]:checked`).forEach(x => {
+        const m = /^q(\d+)_(\d+)$/.exec(x.name); if (!m || (+m[1] !== q && +m[2] !== q) || x.value.toUpperCase() !== v.toUpperCase()) return;
+        paint(x.closest("label") || x.parentElement, bad);
+      });
+      const b = document.getElementById("palette_q" + q);
+      if (b) { b.style.setProperty("background", bad ? R : G, "important"); b.style.setProperty("color", "#fff", "important"); b.style.setProperty("border-color", bad ? R : G, "important"); }
+    }
+  }
+  function showLocked(r, answers) {
+    sent = true; done = true;
+    fillAnswers(answers || {});
+    colorLocked(r, answers);
+    document.querySelectorAll(".btn-submit").forEach(b => { b.textContent = "📋 Natijam"; b.onclick = e => { e.preventDefault(); show(r.cls ? "Sinfdagi test natijangiz" : "Natijangiz", lockedHtml(r, answers), "Yopish"); }; });
+    try { if (testAudio) testAudio.pause(); if (timerInterval) clearInterval(timerInterval); } catch (e) {}
+    document.querySelectorAll("input, select, textarea").forEach(e => { e.disabled = true; });
+    bar.innerHTML = `✅ <b>${esc(me ? me.name : "")}</b> · Natija: <b>${r.raw}/40</b>${CLS_ID ? " (sinfda)" : " · ustozga yuborildi"} <button id="hwShow">📋 Natijam</button>`;
+    document.getElementById("hwShow").onclick = () => show(r.cls ? "Sinfdagi test natijangiz" : "Natijangiz", lockedHtml(r, answers), "Yopish");
+    show(r.cls ? "Sinfdagi test natijangiz" : "Natijangiz", lockedHtml(r, answers), "Yopish");
+  }
   function showReview(r, answers) {
+    if (r.locked) return showLocked(r, answers);
     answerKeys = r.k || {};
     const ev = r.ev || {};
     const tr = Object.assign({}, r.tr || {});
@@ -2735,7 +2772,7 @@
       if (!r.ok) throw new Error(r.error || "Yuborilmadi");
       lsDel(LS); lsDel(ST);
       showReview(r, r.answers || payload.answers);
-      if (r.already) show("Siz allaqachon topshirgansiz", `Birinchi topshirgan natijangiz hisobga olindi: <b>${r.raw}/40</b>.`, "Yopish");
+      if (r.already && !r.locked) show("Siz allaqachon topshirgansiz", `Birinchi topshirgan natijangiz hisobga olindi: <b>${r.raw}/40</b>.`, "Yopish");
     }).catch(e => {
       bar.innerHTML = `⚠️ ${esc(e.message === "Failed to fetch" ? "Internet xatosi, javoblar yuborilmadi." : e.message)} <button id="hwRetry">Qayta yuborish</button>`;
       document.getElementById("hwRetry").onclick = () => sendResult(payload);
@@ -2871,6 +2908,7 @@
     me = r;
     if (r.title) { document.title = "Uy vazifasi · " + r.title + " · Listening"; const tb = document.querySelector(".test-badge"); if (tb) tb.textContent = r.title; }   // NOM_YASHIR_ (30.11)
     preloadAll();
+    if (r.submitted && r.locked) { showReview(r, r.answers); return; }
     if (r.submitted) {
       showReview(r, r.answers);
       hide();
@@ -2901,7 +2939,7 @@
     }
     show(`Assalomu alaykum, ${esc(r.name)}!`,
       `${esc(r.title)} · Listening<br><br>🎧 Naushnik taqing. <b>Start Audio</b> bosilgach audio to'xtamasdan 4 part davom etadi, 40 daqiqa vaqt bor.<br>` +
-      `Oxirida <b>Finish Test</b> ni bosing: javoblaringiz ustozga yuboriladi, sahifada esa to'g'ri javoblar, audioscript va audio chiqadi. Keyin <b>✍️ Error log</b> bo'limida xatolaringizni yozib yuborasiz.<br><br>⚠️ Testni faqat bir marta topshirish mumkin.<br><br><b class="hw-pre"></b>`,
+      `Oxirida <b>Finish Test</b> ni bosing: javoblaringiz ustozga yuboriladi, keyin ballingiz va qaysi savollar xato ekani ko'rinadi.<br><br>⚠️ Testni faqat bir marta topshirish mumkin.<br><br><b class="hw-pre"></b>`,
       "Tushundim");
   }).catch(() => {
     bar.innerHTML = "⚠️ Internet xatosi";

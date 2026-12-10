@@ -421,7 +421,7 @@
         return `<div class="card"><div class="row"><div class="ic ${x.skill}">${ic}</div><div style="flex:1;min-width:0">
           <div class="tt">${esc(x.title)}</div><div class="mt">🏫 Dars: ${dt(x.at)} · ${nm}</div><span class="chip ok">✅ Topshirildi</span>
           </div>${scoreHtml(x)}</div>
-          <div class="act"><a class="btn sec" href="${esc(x.url)}">👁 Natija va audioscript</a></div></div>`;
+          <div class="act"><a class="btn sec" href="${esc(x.url)}">👁 Natijam</a></div></div>`;
       }
       if (x.klass) {
         const [ic, nm] = SK[x.skill] || ["📄", x.skill], l = left(x.deadline), ok = x.log >= 100;
