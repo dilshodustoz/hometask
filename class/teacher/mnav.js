@@ -62,8 +62,7 @@
     sheet.querySelectorAll("button[data-t]").forEach(b => mark(b, b.dataset.t));
     const m = bar.querySelector("[data-more]"), inMore = !MAIN.includes(cur) && T[cur];
     m.classList.toggle("on", !!inMore);
-    m.querySelector("i").textContent = inMore ? T[cur][0] : "☰";
-    m.querySelector("span").textContent = inMore ? T[cur][1] : "More";
+    // "More" doim "☰ More" bo'lib qoladi (bo'lim nomiga almashmaydi), faqat rangi yonadi
     const anyLive = [...live].some(t => !MAIN.includes(t)), d = m.querySelector(".mn-dot");
     if (anyLive && !d) m.insertAdjacentHTML("beforeend", '<b class="mn-dot"></b>'); else if (!anyLive && d) d.remove();
     // telefonda guruh nomi qisqa: "Test guruhi" -> "Test"
