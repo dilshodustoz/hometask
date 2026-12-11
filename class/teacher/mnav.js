@@ -3,8 +3,8 @@
 (function () {
   const T = { home: ["📈", "Dashboard"], listening: ["🎧", "Listening"], reading: ["📖", "Reading"], writing: ["✍️", "Writing"], speaking: ["🗣️", "Speaking"],
     hw: ["🏠", "Home task"], self: ["🧩", "Self Study"], attend: ["📅", "Attendance"], grades: ["📊", "Grades"], students: ["👥", "Students"], setup: ["⚙️", "Settings"] };
-  const MAIN = ["home", "hw", "attend", "grades"];
-  const MORE = [["Lessons", ["listening", "reading", "writing", "speaking"]], ["Other", ["self", "students", "setup"]]];
+  const MAIN = ["home", "hw", "students", "grades"];   // 11.12: Attendance Students ichida
+  const MORE = [["Lessons", ["listening", "reading", "writing", "speaking"]], ["Other", ["self", "setup"]]];
   const tabs = document.getElementById("tabs"); if (!tabs) return;
   const mq = matchMedia("(max-width:760px)");
   const st = document.createElement("style");

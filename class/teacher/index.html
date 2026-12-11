@@ -643,6 +643,60 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
 .dc-sub td{font-size:.82rem;background:var(--bg-soft,rgba(127,127,127,.06))}
 </style>
 <script>try{if(new URLSearchParams(location.search).get("cab"))localStorage.setItem("cls_tab","students")}catch(e){}</script>
+<style id="sxCss">
+/* 11.12: Students = o'quvchilar + oylik davomat + kartochkalar bitta jadvalda; ism bosilsa tagida oyna */
+.sx-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}.sx-top .card-title{flex:1;margin:0}
+.sx-top .controls{display:flex;gap:6px;flex-wrap:wrap}
+#sxCard .c-wrap{max-height:none}
+#sxCard .c-d{min-width:28px;padding:6px 1px!important}
+#sxCard .m-y,#sxCard .m-n,#sxCard .m-s,#sxCard .m-k{width:20px;height:20px;border-radius:6px;font-size:.68rem}
+#sxCard .m-0{width:16px;height:16px;border-radius:5px}
+#sxCard th.c-d b{font-size:.86rem}
+.sx-r .c-nm,.sx-kc,.sx-ch{cursor:pointer}
+.sx-nm{border-bottom:1px dashed var(--border-strong,#D6D6D1)}
+.sx-sub{display:block;font-weight:500;color:var(--muted);font-size:.72rem}
+.sx-kc{white-space:nowrap}.sx-ch{width:30px;color:var(--muted);text-align:center}
+.sx-kk{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:9px;font-size:.8rem;line-height:1}
+.sx-kk b{font-weight:800}.sx-kk em{font-style:normal;font-weight:600;font-size:.74rem}
+.sx-kk.z{background:#F4F4F2;color:var(--faint)}.sx-kk.w{background:#FEF3C7;color:#92400E}.sx-kk.b{background:#FEE2E2;color:#991B1B}
+.sx-sl{display:inline-flex;gap:2px}.sx-sl i{display:inline-block;width:10px;height:15px;border-radius:3px;border:1.5px dashed #C9C9C4;box-sizing:border-box}.sx-sl i.r{background:#d23a3f;border:0}.sx-sl i.y{background:#eab308;border:0}
+.sx-km{font-weight:700;color:var(--ink);margin-right:6px;font-variant-numeric:tabular-nums}
+#sxCard tr.sx-on td{background:#FFF7F0!important}
+#sxCard tr.sx-exp td{background:#FBFAF8!important;padding:0!important;white-space:normal}
+.sx-box{position:sticky;left:0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:22px;padding:14px 16px;max-width:1000px;box-sizing:border-box}
+.sx-sec h4{margin:0 0 8px;font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sx-sec h4 .badge{text-transform:none;letter-spacing:0}
+.sx-sec h4:not(:first-child){margin-top:14px}
+.sx-it{display:flex;gap:8px;align-items:center;padding:3px 0;font-size:.86rem;flex-wrap:wrap}.sx-w{flex:1;min-width:110px}
+.sx-add{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.sx-add select{width:auto}.sx-add input{flex:1;min-width:110px}
+.sx-acts{display:flex;flex-wrap:wrap;gap:6px}
+.sx-note{font-size:.78rem;margin-top:6px}
+.sx-kkl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:.85rem}.sx-rules{flex-basis:100%}.sx-rules summary{cursor:pointer}.sx-rules p{margin:6px 0 0;font-size:.8rem}
+.sx-arch{padding:12px 18px}
+@media (max-width:1100px){.sx-box{grid-template-columns:1fr 1fr}.sx-box>.sx-sec:first-child{grid-column:1/-1}}
+@media (max-width:760px){
+  #sxCard .c-wrap{overflow:visible!important;border:0!important;box-shadow:none!important;margin:6px 0 0!important}
+  #sxCard .c-att-tbl,#sxCard .c-att-tbl tbody{display:block;width:100%}
+  #sxCard .c-att-tbl thead,#sxCard .c-att-tbl tfoot{display:none}
+  #sxCard tr.sx-r{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;position:relative;background:#fff;border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:10px}
+  #sxCard tr.sx-r td{display:block;border:0!important;padding:0!important;background:transparent!important;position:static!important;box-shadow:none!important;min-width:0!important;max-width:none!important;width:auto!important}
+  #sxCard tr.sx-r td.c-n,#sxCard tr.sx-r td.sx-ch{display:none!important}
+  #sxCard tr.sx-r td.c-nm{grid-column:1/-1;grid-row:1;font-size:.98rem;padding-right:128px!important}
+  #sxCard tr.sx-r td.c-pc{grid-column:1/-1;grid-row:2;font-size:.78rem;margin-bottom:6px!important}
+  #sxCard tr.sx-r td.c-pc .c-bar{width:46px}
+  #sxCard tr.sx-r td.sx-kc{position:absolute!important;top:12px;right:12px}
+  #sxCard tr.sx-r td.c-d{grid-row:3;text-align:center;font-size:.6rem;color:var(--faint);line-height:1.2}
+  #sxCard tr.sx-r td.c-d::before{content:attr(data-dl);display:block;margin-bottom:2px}
+  #sxCard tr.sx-r td.c-d.c-last::before{color:var(--primary);font-weight:800}
+  #sxCard tr.sx-r td.c-d i{width:100%!important;max-width:30px;height:20px}
+  #sxCard tr.sx-on{border-color:#FDBA8C;border-radius:14px 14px 0 0;margin-bottom:0}
+  #sxCard tr.sx-exp,#sxCard tr.sx-exp td{display:block}
+  #sxCard tr.sx-exp{margin-bottom:10px}
+  .sx-box{display:block;position:static;max-width:none;background:#fff;border:1px solid #FDBA8C;border-top:1px dashed #F4D3BD;border-radius:0 0 14px 14px;padding:4px 12px 12px}
+  .sx-sec h4{margin-top:12px!important}
+  .sx-top .controls .btn{padding:7px 10px}
+}
+</style>
 <style id="mobFix">
 /* ---- Telefon / planshet: tartibli joylashuv (2026-11-04) ---- */
 @media (max-width:760px){
@@ -758,7 +812,6 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
       <button class="tab-btn" data-tab="speaking">Speaking</button>
       <button class="tab-btn" data-tab="hw">Home task</button>
       <button class="tab-btn" data-tab="self">Self Study</button>
-      <button class="tab-btn" data-tab="attend">Attendance</button>
       <button class="tab-btn" data-tab="grades">Grades</button>
       <button class="tab-btn" data-tab="students">Students</button>
       <button class="tab-btn" data-tab="setup">Settings</button>
@@ -1115,28 +1168,6 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
   <div id="hwdM" class="hide"><div class="hwd-bg" id="hwdBg"></div><div class="hwd-p"><div class="hwd-h"><b id="hwdT"></b><button class="btn btn-secondary btn-sm" id="hwdX">✕</button></div><div class="hwd-b" id="hwdB"></div></div></div>
 
   <!-- O'quvchilar bazasi -->
-  <!-- Yo'qlama: Course jadvalidagi davomat va hisob-kitob (faqat ko'rish) -->
-  <section data-pane="attend" class="hide">
-    <div class="card hide" id="atTool"></div>
-    <div class="card">
-      <div class="card-header"><h3 class="card-title">Attendance <small id="atGroup"></small></h3>
-        <div class="c-tools"><div class="seg" id="atMonths"></div><span class="c-src" id="atAt"></span><button class="btn btn-secondary btn-sm" id="atAll">📋 Bugungi davomat</button><button class="btn btn-secondary btn-sm" id="atNewM">➕ Yangi oy</button><button class="btn btn-secondary btn-sm" id="atEdit">✎ Kiritish</button><button class="btn btn-secondary btn-sm" id="atReload">↻ Yangilash</button></div></div>
-      <div class="msg" id="atMsg" style="margin:0"></div>
-      <div id="atBody" class="hide">
-        <div class="stats c-stats" id="atStats"></div>
-        <div class="tbl-wrap c-wrap"><table class="c-tbl c-att-tbl"><thead id="atHead"></thead><tbody id="atTbody"></tbody><tfoot id="atFoot"></tfoot></table></div>
-        <div class="c-legend"><span><i class="m-y">✓</i> keldi</span><span><i class="m-k">K</i> kechikdi</span><span><i class="m-s">S</i> sababli (kartochka yo'q)</span><span><i class="m-n">✕</i> kelmadi</span><span><i class="m-0"></i> belgilanmagan</span><span class="muted">Course jadvali bilan ikki tomonlama: jadvaldagi o'zgarish "↻ Yangilash"da ko'rinadi, "✎ Kiritish" bilan qo'yilgan belgi jadvalga yoziladi.</span></div>
-      </div>
-    </div>
-    <div class="card hide" id="atMoneyCard">
-      <div class="card-header"><h3 class="card-title">Hisob-kitob <small>oylik to'lov · o'qituvchi ulushi</small></h3><button class="btn btn-secondary btn-sm" id="mnEye">👁 Ko'rsatish</button></div>
-      <div class="c-money">
-        <div class="stats c-stats" id="mnStats"></div>
-        <div class="tbl-wrap c-wrap"><table class="c-tbl"><thead id="mnHead"></thead><tbody id="mnBody"></tbody><tfoot id="mnFoot"></tfoot></table></div>
-      </div>
-    </div>
-  </section>
-
   <!-- Baholar: Course ASSESSMENT varag'i (faqat ko'rish) -->
   <section data-pane="grades" class="hide">
     <div class="card hide" id="bhTool"></div>
@@ -1162,6 +1193,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
   </section>
 
   <div class="c-pop hide" id="cPop"></div>
+  <!-- O'quvchilar + davomat + kartochkalar (11.12: uchta ro'yxat bitta jadvalda) -->
   <section data-pane="students" class="hide">
     <div class="card hide" id="stNewCard">
       <div class="card-header"><h3 class="card-title">Yangi o'quvchi <small id="stGroupName"></small></h3><button class="btn btn-secondary btn-sm" id="stNewClose">✕ Yopish</button></div>
@@ -1178,17 +1210,40 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
         <button class="btn btn-orange" id="stAdd">Yaratish</button>
         <span class="muted">Topic o'quvchining ism-familiyasi bilan ochiladi.</span>
       </div>
-      <div class="msg" id="stMsg"></div>
     </div>
-    <div class="card">
-      <div class="card-header"><h3 class="card-title">Students <small id="stCount"></small></h3><div class="controls"><button class="btn btn-secondary btn-sm" id="cabElonB" title="Butun guruhga e'lon: kabinet + telefon bildirishnomasi">📢 E'lon</button><button class="btn btn-secondary btn-sm" id="stReload">Yangilash</button><button class="btn btn-secondary btn-sm" id="stCards" title="Kabinetga kirish kodlari bilan kartochkalarni chop etish">🖨 Kartochkalar</button><button class="btn btn-orange btn-sm" id="stNewOpen">＋ Yangi o'quvchi</button></div></div>
+    <div class="sx-top"><h3 class="card-title">Students <small id="stCount"></small></h3><div class="controls"><button class="btn btn-secondary btn-sm" id="cabElonB" title="Butun guruhga e'lon: kabinet + telefon bildirishnomasi">📢 E'lon</button><button class="btn btn-secondary btn-sm" id="stReload">Yangilash</button><button class="btn btn-secondary btn-sm" id="stCards" title="Kabinetga kirish kodlari bilan kartochkalarni chop etish">🖨 Kartochkalar</button><button class="btn btn-orange btn-sm" id="stNewOpen">＋ Yangi o'quvchi</button></div></div>
+    <div class="msg" id="stMsg"></div>
+    <div class="card hide" id="atTool"></div>
+    <div class="card" id="sxCard">
+      <div class="card-header"><h3 class="card-title">Davomat · kartochkalar <small id="atGroup"></small></h3>
+        <div class="c-tools"><div class="seg" id="atMonths"></div><span class="c-src" id="atAt"></span><button class="btn btn-secondary btn-sm" id="atAll">📋 Bugungi davomat</button><button class="btn btn-secondary btn-sm" id="atNewM">➕ Yangi oy</button><button class="btn btn-secondary btn-sm" id="atEdit">✎ Kiritish</button><button class="btn btn-secondary btn-sm" id="atReload">↻ Yangilash</button></div></div>
+      <div class="msg" id="atMsg" style="margin:0"></div>
+      <div id="atBody" class="hide">
+        <div class="stats c-stats" id="atStats"></div>
+        <div class="tbl-wrap c-wrap"><table class="c-tbl c-att-tbl"><thead id="atHead"></thead><tbody id="atTbody"></tbody><tfoot id="atFoot"></tfoot></table></div>
+        <div class="c-legend"><span><i class="m-y">✓</i> keldi</span><span><i class="m-k">K</i> kechikdi</span><span><i class="m-s">S</i> sababli (kartochka yo'q)</span><span><i class="m-n">✕</i> kelmadi</span><span><i class="m-0"></i> belgilanmagan</span><span class="muted">Ismni bosing: kartochkalar, kabinet va amallar ochiladi. Belgini o'zgartirish: "✎ Kiritish" yoki "📋 Bugungi davomat". Course jadvali bilan ikki tomonlama.</span></div>
+        <div class="sx-kkl"><span class="muted">🟥 Kartochkalar <span id="kkAt"></span></span><button class="btn btn-secondary btn-sm" id="kkRun">↻ Qayta hisoblash</button>
+          <details class="sx-rules"><summary class="muted">Kartochka qoidalari</summary><p class="muted">6-noyabrdan. Qizil: vazifa topshirilmadi. Sariq: darsga kelmadi / kechikdi / chala, error log &lt;50% (2 sariq = 1 qizil). 3 = oxirgi ogohlantirish, 4 = kursda qolish masalasi (qarorni siz qilasiz). 30-noyabrdan: ketma-ket 3 ta toza dars (har o'quvchiga alohida) = 1 kartochka o'chadi (qizil bo'lsa qizil, bo'lmasa sariq); yangi kartochka hisobni 0 qiladi, sababli dars sanalmaydi. Sababli bo'lsa, kartochkani ✕ bilan bekor qiling.</p></details></div>
+      </div>
+    </div>
+    <div class="card hide" id="stListCard">
+      <div class="card-header"><h3 class="card-title">Ro'yxat</h3></div>
       <div class="tbl-wrap"><table class="cards">
         <thead><tr><th>#</th><th>O'quvchi</th><th>Telefon</th><th>Qo'shilgan</th><th title="Shaxsiy kabinetga kirish kodi">Kabinet kodi</th><th title="Shaxsiy kabinetga oxirgi marta qachon kirgan">Oxirgi kirish</th><th></th></tr></thead>
         <tbody id="stBody"><tr><td colspan="7" class="muted">Yuklanmoqda…</td></tr></tbody>
       </table></div>
-      <details id="stArchBox" style="margin-top:14px"><summary class="muted" style="cursor:pointer">Arxiv <span id="stArchN"></span></summary>
+    </div>
+    <div class="card sx-arch">
+      <details id="stArchBox"><summary class="muted" style="cursor:pointer">Arxiv <span id="stArchN"></span></summary>
         <div class="tbl-wrap"><table><tbody id="stArch"></tbody></table></div>
       </details>
+    </div>
+    <div class="card hide" id="atMoneyCard">
+      <div class="card-header"><h3 class="card-title">Hisob-kitob <small>oylik to'lov · o'qituvchi ulushi</small></h3><button class="btn btn-secondary btn-sm" id="mnEye">👁 Ko'rsatish</button></div>
+      <div class="c-money">
+        <div class="stats c-stats" id="mnStats"></div>
+        <div class="tbl-wrap c-wrap"><table class="c-tbl"><thead id="mnHead"></thead><tbody id="mnBody"></tbody><tfoot id="mnFoot"></tfoot></table></div>
+      </div>
     </div>
     <div class="card">
       <div class="card-header"><h3 class="card-title">Guruhlar</h3></div>
@@ -1207,11 +1262,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
       <div class="muted" style="margin-top:6px">Guruh yaratilgach darrov ishlaydi: tepada uni tanlab o'quvchi qo'shasiz.</div>
       <div class="msg" id="grMsg"></div>
     </div>
-    <div class="card" id="kkCard">
-      <div class="card-header"><h3 class="card-title">🟥 Qizil kartochkalar <small id="kkAt"></small></h3><button class="btn btn-secondary btn-sm" id="kkRun">↻ Qayta hisoblash</button></div>
-      <p class="muted" style="margin:0 0 8px">6-noyabrdan. Qizil: vazifa topshirilmadi. Sariq: darsga kelmadi / kechikdi / chala, error log &lt;50% (2 sariq = 1 qizil). 3 = oxirgi ogohlantirish, 4 = kursda qolish masalasi (qarorni siz qilasiz). 30-noyabrdan: ketma-ket 3 ta toza dars (har o'quvchiga alohida) = 1 kartochka o'chadi (qizil bo'lsa qizil, bo'lmasa sariq); yangi kartochka hisobni 0 qiladi, sababli dars sanalmaydi. Sababli bo'lsa, kartochkani ✕ bilan bekor qiling.</p>
-      <div id="kkBox" class="muted">Yuklanmoqda…</div>
-    </div>
+    <div class="card hide" id="kkCard"><div id="kkBox" class="muted"></div></div>
   </section>
 
   <!-- Sozlash -->
@@ -1563,8 +1614,8 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
     if (!admin.verified) { showTab("setup"); return; }
     tickOnce();
     if (tab === "hw" && !hwLog) { hwLoad(); matLoad(); }
-    else if (tab === "students" && !stData) stLoad();
-    else if (tab === "attend" || tab === "grades" || tab === "home" || tab === "self") window.dispatchEvent(new CustomEvent("cls-tab", { detail: tab }));
+    else if (tab === "students") { if (!stData) stLoad(); window.dispatchEvent(new CustomEvent("cls-tab", { detail: tab })); }
+    else if ( tab === "grades" || tab === "home" || tab === "self") window.dispatchEvent(new CustomEvent("cls-tab", { detail: tab }));
   }
 
   function start() {
@@ -1606,6 +1657,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
     window.dispatchEvent(new CustomEvent("cls-group", { detail: g }));
   }
   function showTab(t) {
+    if (t === "attend") t = "students";   // 11.12: Attendance bo'limi Students ichiga ko'chdi
     tab = t;
     try { localStorage.setItem("cls_tab", t); } catch (e) {}
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === t));
@@ -2441,7 +2493,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
   function groupOfIn(gs, chat) { for (const g in gs) if (String(gs[g].chat) === String(chat)) return g; return null; }
   // server javobi (roster + groups) → Firebase (sinf sahifalari shu ro'yxatdan foydalanadi) va sahifa
   function stApply(r) {
-    stData = { roster: r.roster, archive: r.archive || {}, groups: r.groups, codes: r.codes || (stData && stData.codes) || {}, push: r.push || (stData && stData.push) || {} };
+    stData = { roster: r.roster, archive: r.archive || {}, groups: r.groups, codes: r.codes || (stData && stData.codes) || {}, push: r.push || (stData && stData.push) || {}, seen: r.seen || (stData && stData.seen) || {} };
     const want = new URLSearchParams(location.search).get("cab");   // ?cab=<kalit>: o'quvchi suhbatini to'g'ridan ochish
     if (want && !stApply.opened && r.roster[want]) { stApply.opened = 1; setTimeout(() => cabOpen("thread", want), 0); history.replaceState(null, "", location.pathname); }
     const out = {}; let n = 0;
@@ -2578,7 +2630,35 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
       <td>${CLS.esc(gs[g].course || (gs[g].test ? "" : "—"))}</td><td>${gs[g].test || !gs[g].chat ? "" : all.filter(x => !x.test && String(x.chat) === String(gs[g].chat)).length}</td>
       <td>${g === "test" ? "" : `<button class="btn btn-secondary btn-sm" data-gren="${g}">Nomini o'zgartirish</button>`}
         ${["test", "morning", "afternoon"].indexOf(g) < 0 ? ` <button class="btn btn-danger btn-sm" data-grm="${g}">Olib tashlash</button>` : ""}</td></tr>`).join("");
+    if (window.CLS_COURSE && CLS_COURSE.redrawAt) CLS_COURSE.redrawAt();
   }
+  // 11.12: Students jadvali (course.js) uchun roster ma'lumoti: ism bo'yicha kalit, ochiladigan oynadagi kabinet/amallar qismi
+  function stFind(name) {
+    if (!stData || !window.CLS_COURSE) return null;
+    const chat = String(CLS.GROUPS[group].chat), R = stData.roster, k0 = CLS_COURSE.nKey(name);
+    return Object.keys(R).find(k => !R[k].test && String(R[k].chat) === chat && CLS_COURSE.nKey(R[k].name) === k0) || null;
+  }
+  window.CLS_SX = {
+    sub(name) { const k = stFind(name); return k && stData.roster[k].note ? `<small class="sx-sub">${CLS.esc(stData.roster[k].note)}</small>` : ""; },
+    cards(name) { return window.CLS_KK ? CLS_KK.cell(name) : ""; },
+    missing(names) {
+      if (!stData || !window.CLS_COURSE) return [];
+      const chat = String(CLS.GROUPS[group].chat), R = stData.roster, have = new Set(names.map(CLS_COURSE.nKey));
+      return Object.keys(R).filter(k => !R[k].test && String(R[k].chat) === chat && !have.has(CLS_COURSE.nKey(R[k].name))).map(k => R[k].name).sort((a, b) => a.localeCompare(b));
+    },
+    detail(name) {
+      const kk = window.CLS_KK ? CLS_KK.detail(name) : "", k = stFind(name);
+      if (!stData) return kk + `<div class="sx-sec"><h4>Kabinet</h4><div class="muted">Yuklanmoqda…</div></div>`;
+      if (!k) return kk + `<div class="sx-sec"><h4>Kabinet</h4><div class="muted">Bu ism o'quvchilar ro'yxatida topilmadi (Course'dagi ism boshqacha yozilgan bo'lishi mumkin).</div></div>`;
+      const st = stData.roster[k], code = stData.codes[k], push = (stData.push || {})[k];
+      return kk + `<div class="sx-sec sx-st"><h4>Kabinet</h4>
+        <div class="sx-it">Oxirgi kirish: <b>${seenTxt((stData.seen || {})[k]) || "—"}</b>${push ? ` <span title="Telefon bildirishnomasi yoqilgan (${push} ta qurilma)">🔔</span>` : ""}</div>
+        <div class="sx-it">Kod ${code ? `<code class="st-code" data-code="${k}" title="Ko'rsatish uchun bosing">•••••••</code> <button class="btn btn-secondary btn-sm" data-regen="${k}" title="Yangi kod (eskisi va eski kartochka QR'i ishlamay qoladi)">🔄</button> <button class="btn btn-secondary btn-sm" data-card="${k}" title="Shu o'quvchining kartochkasi (QR bilan)">🪪</button>` : `<span class="muted">—</span>`} <button class="btn btn-secondary btn-sm" data-view="${k}" title="Kabinetini o'quvchi ko'rganidek ko'rish">👁</button></div>
+        <h4>Ma'lumot</h4>
+        <div class="sx-it">📞 ${CLS.esc(st.phone || "—")}</div><div class="sx-it">Qo'shilgan: ${fdate(st.added) || "—"}</div>${st.note ? `<div class="sx-it muted">${CLS.esc(st.note)}</div>` : ""}</div>
+      <div class="sx-sec sx-st"><h4>Amallar</h4><div class="sx-acts"><button class="btn btn-secondary btn-sm" data-ed="${k}">✏️ Tahrirlash</button><button class="btn btn-secondary btn-sm" data-mv="${k}" title="Boshqa guruhga ko'chirish">↔ Guruh</button><button class="btn btn-secondary btn-sm" data-msg="${k}" title="Kabinetga xabar + telefon bildirishnomasi">✉️ Xabar</button><button class="btn btn-warning btn-sm" data-ar="${k}">🗄 Arxivlash</button><button class="btn btn-danger btn-sm" data-del="${k}">🗑 O'chirish</button></div></div>`;
+    }
+  };
   const KAB_URL = "https://dilshodustoz.github.io/hometask/kabinet/";
   // Har bir kartochkada o'quvchining o'z QR kodi: kabinet/?q=KOD → skanerlansa kod kiritmasdan kiradi (qo'lda ochilsa kod so'raladi)
   let qrLib = null;
@@ -2682,7 +2762,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
       });
       go(false);
     };
-    $("stBody").onclick = $("stArch").onclick = ev => {
+    const stClick = $("stBody").onclick = $("stArch").onclick = ev => {
       const cd = ev.target.closest("[data-code]");
       if (cd) { const v = stData.codes[cd.dataset.code]; cd.textContent = cd.textContent === v ? "•••••••" : v; return; }
       const b = ev.target.closest("button"); if (!b) return;
@@ -2739,6 +2819,8 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
         stCall({ admin: "st_delete", k: b.dataset.del, confirm: st.name }, "stMsg").then(r => { if (r) $("stMsg").textContent = `🗑 ${st.name} o'chirildi.`; $("stMsg").scrollIntoView({ block: "center" }); });
       }
     };
+    // 11.12: Students jadvalidagi ochiladigan oynadagi o'quvchi tugmalari (Tahrirlash, Guruh, Xabar, Arxiv, O'chirish, kod) shu ishlovchiga boradi
+    document.addEventListener("click", ev => { if (ev.target.closest(".sx-st") && stData) stClick(ev); });
     $("grBody").onclick = ev => {
       const b = ev.target.closest("button"); if (!b) return;
       const gs = stData.groups;

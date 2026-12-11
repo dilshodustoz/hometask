@@ -62,6 +62,7 @@
   const months = () => (data.order || Object.keys(data.sheets)).filter(n => n !== "ASSESSMENT" && OY[norm(n)]);
 
   // ---------- YO'QLAMA ----------
+  let sxOpen = null, keepX = false;
   function drawAt() {
     const g = T().group(), gname = T().groups[g].name;
     $("atGroup").textContent = "· " + gname;
@@ -73,6 +74,8 @@
     $("atAt").textContent = "Course · " + new Date(data.at).toTimeString().slice(0, 5);
     const lbl = label(), B = lbl && block(data.sheets[month] || [], lbl);
     $("atBody").classList.toggle("hide", !B); $("atMoneyCard").classList.toggle("hide", !B);
+    // 11.12: Students bo'limida bitta jadval. Course bloki yo'q guruhda (Test) eski ro'yxat ko'rinadi.
+    $("sxCard").classList.toggle("hide", !B); $("stListCard").classList.toggle("hide", !!B);
     if (!B) { $("atMsg").textContent = lbl ? `${OY[norm(month)]} varag'ida "${lbl}" bloki topilmadi.` : `${gname} guruhining Course jadvalida bloki yo'q.`; return; }
     const H = B.head, ci = re => H.findIndex(x => re.test(x || ""));
     const dc = H.map((x, i) => dOf(x) ? i : -1).filter(i => i >= 0);
@@ -97,15 +100,25 @@
     $("atMsg").textContent = "";   // 24.11: "Guruhdan chiqqanlar..." eslatmasi olib tashlandi (Dilshod so'rovi)
     curAt = { sheet: month, B };
     $("atBody").classList.toggle("c-editing", edAt);
-    $("atHead").innerHTML = `<tr><th class="c-n">#</th><th class="c-nm">O'quvchi</th>${dc.map(wd).join("")}<th class="c-r">Keldi</th><th class="c-r">Kelmadi</th><th class="c-pc">Davomat</th></tr>`;
+    const SX = window.CLS_SX || null, ncol = dc.length + 5;
+    $("atTbody").closest("table").style.setProperty("--n", dc.length);
+    $("atHead").innerHTML = `<tr><th class="c-n">#</th><th class="c-nm">O'quvchi</th>${dc.map(wd).join("")}<th class="c-pc">Davomat</th><th class="sx-kc">Kartochkalar</th><th class="sx-ch"></th></tr>`;
     const mark = v => { v = String(v || "").trim().toLowerCase(); return v === "+" ? '<i class="m-y">✓</i>' : v === "-" ? '<i class="m-n">✕</i>' : v === "s" ? '<i class="m-s" title="Sababli">S</i>' : v === "k" ? '<i class="m-k" title="Kechikdi">K</i>' : '<i class="m-0"></i>'; };
     const bar = p => p == null ? '<span class="muted">—</span>' : `<div class="c-bar ${p < 70 ? "lo" : p < 85 ? "mid" : "hi"}"><span style="width:${p}%"></span></div><b>${p}%</b>`;
-    $("atTbody").innerHTML = rowsAt.map((r, n) => `<tr><td class="c-n">${n + 1}</td><td class="c-nm">${esc(r[1])}</td>${dc.map(i => `<td class="c-d${i === last ? " c-last" : ""}${edAt ? " c-ed" : ""}" data-r="${esc(r[1])}" data-c="${i}">${mark(r[i])}</td>`).join("")}
-      <td class="c-r">${esc(r[cK])}</td><td class="c-r">${esc(r[cM])}</td><td class="c-pc">${bar(pct(r))}</td></tr>`).join("");
+    const dl = i => { const d = dOf(H[i]); return String(d.getDate()).padStart(2, "0"); };
+    const sum = r => { const k = +r[cK] || 0, m = +r[cM] || 0; return k + m ? `<span class="sx-km">${k}/${k + m}</span>` : ""; };
+    // roster'da bor, lekin Course blokida qatori yo'q o'quvchilar (davomat qo'yib bo'lmaydi)
+    const extra = SX ? SX.missing(rowsAt.map(r => r[1])) : [];
+    const row = (nm, n, cells, pc) => { const op = sxOpen === nKey(nm);
+      return `<tr class="sx-r${op ? " sx-on" : ""}"><td class="c-n">${n + 1}</td><td class="c-nm" data-sx="${esc(nm)}"><span class="sx-nm">${esc(nm)}</span>${SX ? SX.sub(nm) : ""}</td>${cells}
+      <td class="c-pc">${pc}</td><td class="sx-kc" data-sx="${esc(nm)}">${SX ? SX.cards(nm) : ""}</td><td class="sx-ch" data-sx="${esc(nm)}">${op ? "▲" : "▾"}</td></tr>` +
+      (op && SX ? `<tr class="sx-exp"><td colspan="${ncol}"><div class="sx-box">${SX.detail(nm)}</div></td></tr>` : ""); };
+    $("atTbody").innerHTML = rowsAt.map((r, n) => row(r[1], n, dc.map(i => `<td class="c-d${i === last ? " c-last" : ""}${edAt ? " c-ed" : ""}" data-r="${esc(r[1])}" data-c="${i}" data-dl="${dl(i)}">${mark(r[i])}</td>`).join(""), sum(r) + bar(pct(r)))).join("") +
+      extra.map((nm, j) => row(nm, rowsAt.length + j, dc.map(i => `<td class="c-d${i === last ? " c-last" : ""}" data-dl="${dl(i)}"><i class="m-0"></i></td>`).join(""), '<span class="muted" title="Course jadvalida qatori yo\'q">Course\'da yo\'q</span>')).join("");
     const perDay = i => { const n = B.rows.filter(r => here(r[i])).length, a = B.rows.filter(r => isMark(r[i])).length; return a ? `${n}<span>/${a}</span>` : ""; };
     $("atFoot").innerHTML = `<tr><td class="c-n"></td><td class="c-nm">Guruh bo'yicha jami</td>${dc.map(i => `<td class="c-d c-day${i === last ? " c-last" : ""}">${perDay(i)}</td>`).join("")}
-      <td class="c-r">${esc(B.tot ? B.tot[cK] : "")}</td><td class="c-r">${esc(B.tot ? B.tot[cM] : "")}</td><td class="c-pc"><b>${esc(B.tot ? B.tot[cP] : "")}</b></td></tr>`;
-    const w = $("atTbody").closest(".c-wrap"); requestAnimationFrame(() => { const c = w.querySelector("th.c-last"); if (c) w.scrollLeft = Math.max(0, c.offsetLeft + c.offsetWidth - w.clientWidth + 4); });   // oxirgi darslar ko'rinib tursin
+      <td class="c-pc"><b>${esc(B.tot ? B.tot[cP] : "")}</b></td><td class="sx-kc"></td><td class="sx-ch"></td></tr>`;
+    const w = $("atTbody").closest(".c-wrap"); if (!keepX) requestAnimationFrame(() => { const c = w.querySelector("th.c-last"); if (c) w.scrollLeft = Math.max(0, c.offsetLeft + c.offsetWidth - w.clientWidth + 4); });   // oxirgi darslar ko'rinib tursin
     // hisob-kitob
     const vals = data.sheets[month], grand = vals.find(r => r && /UMUMIY JAMI/i.test(r[0] || ""));
     const sumS = B.tot ? money(B.tot[cS]) : B.rows.reduce((a, r) => a + money(r[cS]), 0), sumT = B.tot ? money(B.tot[cT]) : B.rows.reduce((a, r) => a + money(r[cT]), 0);
@@ -517,12 +530,12 @@
 
   // ---------- ulash ----------
   function show(t) {
-    if (t !== "attend" && t !== "grades") return;
+    if (t !== "students" && t !== "grades") return;
     if (!T().verified()) return;
-    load(false).then(() => t === "attend" ? drawAt() : drawBh()).catch(() => {});
+    load(false).then(() => t === "students" ? drawAt() : drawBh()).catch(() => { if (t === "students") { $("sxCard").classList.remove("hide"); $("stListCard").classList.remove("hide"); } });
   }
   window.addEventListener("cls-tab", e => show(e.detail));
-  window.addEventListener("cls-group", () => { pick = null; if (data) { drawAt(); drawBh(); } else { drawAt(); drawBh(); } });
+  window.addEventListener("cls-group", () => { pick = null; sxOpen = null; if (data) { drawAt(); drawBh(); } else { drawAt(); drawBh(); } });
   document.addEventListener("DOMContentLoaded", init);
   if (document.readyState !== "loading") init();
   let inited = false;
@@ -538,6 +551,13 @@
     $("atEdit").onclick = () => { edAt = !edAt; edBtn("atEdit", edAt); popClose(); drawAt(); };
     $("bhEdit").onclick = () => { edBh = !edBh; edBtn("bhEdit", edBh); popClose(); drawBh(); };
     $("atTbody").addEventListener("click", onAt);
+    // 11.12: ism / kartochka ustiga bosilsa tagida o'quvchi oynasi (kartochkalar, kabinet, amallar) ochiladi
+    $("atTbody").addEventListener("click", e => {
+      if (e.target.closest(".sx-exp")) return;
+      const c = e.target.closest("[data-sx]"); if (!c) return;
+      const k = nKey(c.dataset.sx); sxOpen = sxOpen === k ? null : k;
+      keepX = true; try { drawAt(); } finally { keepX = false; }
+    });
     $("atNewM").onclick = monthOpen;
     $("atAll").onclick = attOpen;
     $("bhCol").onclick = colOpen;
@@ -552,6 +572,6 @@
   function withData(d, f) { const o = data; data = d; try { return f(); } finally { data = o; } }
   // 10.12: darsdagi test natijalari yuborilganda ASSESSMENT avtomatik yoziladi; shu yangi qiymatlar darhol Baholar'ga
   function putAssessment(values, at) { if (!data || !values) return; data.sheets.ASSESSMENT = values; if (at) data.at = at; try { drawBh(); } catch (e) {} }
-  window.CLS_COURSE = { load, withData, putAssessment, model: () => data ? model() : null, months: () => data ? months() : [], block, label, isMark, dOf, num, norm, scaleOf,
+  window.CLS_COURSE = { redrawAt() { if (data && $("sxCard")) { keepX = true; try { drawAt(); } finally { keepX = false; } } }, nKey, load, withData, putAssessment, model: () => data ? model() : null, months: () => data ? months() : [], block, label, isMark, dOf, num, norm, scaleOf,
     open(name) { pick = norm(name); const b = document.querySelector('.tab-btn[data-tab="grades"]'); if (b) b.click(); } };
 })();
