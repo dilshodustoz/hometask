@@ -2920,7 +2920,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
   const toInp = ms => { const d = new Date(ms), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`; };
   const elDueMs = () => { const v = $("elDue").value; const ms = v ? new Date(v).getTime() : NaN; return isNaN(ms) ? null : ms; };
   function elDueDraw() {
-    const on = sess && (sess.skill === "reading" || sess.skill === "listening");
+    const on = false;   // NOLOG_UI_ (11.12): reading/listening error log o'chgan (LC v90/v92) -> muddat qatori ko'rsatilmaydi
     $("elDueBox").classList.toggle("hide", !on);
     if (!on || document.activeElement === $("elDue")) return;
     const ms = sess.elDue || elDueDefault(sess.created || sess.start);
