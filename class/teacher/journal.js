@@ -43,9 +43,9 @@
   @keyframes jrS{to{transform:rotate(360deg)}}
   .jr-empty{color:var(--muted);font-size:.88rem;padding:8px 4px}
   .jr-toast{position:fixed;right:20px;bottom:20px;z-index:210;max-width:380px;background:#111827;color:#E5E7EB;border-radius:14px;padding:12px 16px;
-    font:13px/1.5 'JetBrains Mono',ui-monospace,monospace;box-shadow:0 10px 30px rgba(0,0,0,.25);cursor:pointer;opacity:0;transform:translateY(10px);transition:all .25s}
-  .jr-toast.on{opacity:1;transform:none}
-  @media (max-width:760px){.jr-panel{width:100vw}.jr-toast{left:12px;right:12px;bottom:12px;max-width:none}}`;
+    font:13px/1.5 'JetBrains Mono',ui-monospace,monospace;box-shadow:0 10px 30px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transform:translateY(10px);transition:all .25s}
+  .jr-toast.on{opacity:1;pointer-events:auto;transform:none}
+  @media (max-width:760px){.jr-panel{width:100vw}.jr-toast{left:12px;right:12px;bottom:12px;max-width:none}body.mn-on .jr-toast{bottom:calc(84px + env(safe-area-inset-bottom))}}`;
 
   function mount() {
     if ($("jrBtn")) return;
