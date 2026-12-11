@@ -3035,7 +3035,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
     const LS = sess.skill === "listening", showA = LS && sess.mode !== "speaker";
     $("thead").innerHTML = `<tr><th>#</th><th>O'quvchi</th><th>Holat</th>${showA ? "<th title='Audio telefoniga oldindan yuklandimi'>Audio</th>" : ""}<th>Javob</th><th>Chiqish</th><th>Natija</th><th></th></tr>`;
     $("tbody").innerHTML = rows.map((k, i) => {
-      const v = live[k] || {}, nA = Object.keys(v.ans || {}).length;
+      const v = live[k] || {}, nA = Object.keys(v.ans || {}).filter(q => /^\d+$/.test(q) && String(v.ans[q]).trim()).length;   // faqat 1..40 javoblar (tx, h1..h16 belgilari sanalmaydi)
       let st;
       if (v.result) st = `<span class="badge b-ok">✅ ${v.result.raw}/40</span>`;
       else if (v.submitted) { st = `<span class="badge b-ok">topshirdi</span>`; subm++; }
