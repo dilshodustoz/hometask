@@ -1120,6 +1120,7 @@ async function afterSubmit() {
   #clCover h3{margin:0 0 8px;font-size:19px}
   body{padding-bottom:46px}
   #timer-toggle{display:none!important}
+  body.cl-ro #questions-container input, body.cl-ro #questions-container select, body.cl-ro #questions-container textarea, body.cl-ro .tile, body.cl-ro .dz, body.cl-ro .btn-submit, body.cl-ro .tx-btn{pointer-events:none}
 </style>
 <div id="clBar">⏳ Yuklanmoqda…</div>
 <div id="clCover"><div class="card"><h3 id="clT"></h3><div id="clB"></div></div></div>
@@ -1138,12 +1139,19 @@ window.HLS = {}; window.TXS = {};
     const b = box(); if (!b) return;
     HLS[curPart] = [...b.querySelectorAll('mark[class^="user-hl-"]')].map(m => ({ t: m.textContent, c: m.className.replace("user-hl-", "") })).filter(x => norm(x.t));
   }
-  function wrap(b, t, c) {
+  function wrap(b, t, c, cut) {   // CL_HLKEEP_ (11.12): bo'shliqqa chidamli; bazadan kelgan qisqartirilgan (76 belgi) highlight gap oxirigacha
     const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), nodes = []; let full = "";
     while (w.nextNode()) { const nd = w.currentNode; if (nd.parentElement.closest('.dz, mark[class^="user-hl-"]')) continue; nodes.push([nd, full.length]); full += nd.nodeValue; }
-    const i = full.indexOf(t); if (i < 0 || !t) return;
+    let i = full.indexOf(t), ie = i + t.length - 1;
+    if (i < 0 && t) {
+      const tn = norm(t); let nf = "", mp = [];
+      for (let k = 0; k < full.length; k++) { if (/\s/.test(full[k])) { if (nf && nf[nf.length - 1] !== " ") { nf += " "; mp.push(k); } } else { nf += full[k]; mp.push(k); } }
+      const j = tn ? nf.indexOf(tn) : -1; if (j >= 0) { i = mp[j]; ie = mp[j + tn.length - 1]; }
+    }
+    if (i < 0 || !t) return;
+    if (cut) { const mm = /[.!?]["”’)]?(?=\s|$)/g; mm.lastIndex = ie + 1; const f = mm.exec(full); if (f && f.index - ie < 400) ie = f.index + f[0].length - 1; }
     const at = pos => { for (let j = nodes.length - 1; j >= 0; j--) if (nodes[j][1] <= pos) return [nodes[j][0], pos - nodes[j][1]]; return null; };
-    const s = at(i), e = at(i + t.length - 1); if (!s || !e) return;
+    const s = at(i), e = at(ie); if (!s || !e) return;
     try {
       const r = document.createRange(); r.setStart(s[0], s[1]); r.setEnd(e[0], e[1] + 1);
       const m = document.createElement("mark"); m.className = "user-hl-" + (c || "yellow");
@@ -1151,7 +1159,7 @@ window.HLS = {}; window.TXS = {};
     } catch (x) {}
   }
   const rp0 = renderPassage;
-  renderPassage = function (p) { const o = rp0.apply(this, arguments); const b = box(); if (b) (HLS[p] || []).forEach(h => wrap(b, h.t, h.c)); return o; };
+  renderPassage = function (p) { const o = rp0.apply(this, arguments); const b = box(); if (b) (HLS[p] || []).forEach(h => wrap(b, h.t, h.c, h.cut)); return o; };
   const sp0 = switchPart;
   switchPart = function () { save(); return sp0.apply(this, arguments); };
   ["applyHighlight", "removeHighlight", "clearAllHighlights"].forEach(fn => {
@@ -1232,7 +1240,7 @@ window.HLS = {}; window.TXS = {};
     for (const k in v) {
       if (/^\d+$/.test(k)) o[k] = v[k];
       else if (k === "tx") { TXS = window.TXS = {}; String(v.tx).split("").forEach((c, i) => { if (c === "1") TXS[i + 1] = 1; }); }
-      else if (/^h\d+$/.test(k)) { const m = /^(\d)\|(.*)$/.exec(v[k]); if (m) (hs[m[1]] = hs[m[1]] || []).push({ t: m[2], c: "yellow" }); }
+      else if (/^h\d+$/.test(k)) { const m = /^(\d)\|(.*)$/.exec(v[k]); if (m) (hs[m[1]] = hs[m[1]] || []).push({ t: m[2], c: "yellow", cut: m[2].length >= 76 }); }
     }
     if (!Object.keys(HLS).some(p => (HLS[p] || []).length) && Object.keys(hs).length) Object.assign(HLS, hs);
     return o;
@@ -1256,6 +1264,9 @@ window.HLS = {}; window.TXS = {};
 
   function show(t, b) { document.getElementById("clT").innerHTML = t; document.getElementById("clB").innerHTML = b || ""; cover.style.display = "flex"; }
   function hide() { cover.style.display = "none"; }
+  // CL_HLKEEP_ (11.12): topshirgandan keyin tahlil uchun o'z testini (javoblar + highlightlar) ko'rish, o'zgartirib bo'lmaydi
+  function viewBtn() { return `<br><br><button type="button" onclick="clViewTest()" style="background:#2563eb;color:#fff;border:0;border-radius:10px;padding:11px 18px;font:700 15px system-ui,sans-serif;cursor:pointer">📖 Testni ko'rish (highlightlarim bilan)</button>`; }
+  window.clViewTest = function () { hide(); document.body.classList.add("cl-ro"); try { switchPart(curPart, true); } catch (e) {} };
   // Firebase 1,2,3… kalitli obyektni massiv qilib qaytaradi ([null,"a","b"]) — solishtirishdan oldin oddiy obyektga keltiramiz,
   // aks holda har sinxronda "boshqa qurilmadan javob keldi" deb sahifa qayta chizilib, yozilayotgan katak yopilib qolardi.
   function normAns(v) { const o = {}; if (v) for (const n in v) if (v[n]) o[n] = String(v[n]); return o; }
@@ -1286,7 +1297,7 @@ window.HLS = {}; window.TXS = {};
     keepAwake();
     closeModals();
     bar.innerHTML = `✅ <b>${CLS.esc(me.name)}</b> · javoblaringiz ustozga yetib bordi`;
-    show("✅ Javoblaringiz qabul qilindi", (why ? why + "<br>" : "") + "Natija kabinetingizga keladi.");
+    show("✅ Javoblaringiz qabul qilindi", (why ? why + "<br>" : "") + "Natija kabinetingizga keladi." + viewBtn());
   }
   // Submit tugmasi (doSubmit mock rejimida afterSubmit ni chaqiradi)
   afterSubmit = function () { finish(""); };
@@ -1324,7 +1335,7 @@ window.HLS = {}; window.TXS = {};
     const nm = document.getElementById("student-display-name"); if (nm) nm.textContent = me.name;
     return L.get().then(l => {
       const v = l.val() || {};
-      if (v.submitted) { done = true; submitted = true; clearInterval(timerId); show("✅ Siz topshirgansiz", "Javoblaringiz ustozda. Natija kabinetingizga keladi."); bar.innerHTML = `✅ <b>${CLS.esc(me.name)}</b> · topshirilgan`; return; }
+      if (v.submitted) { done = true; submitted = true; clearInterval(timerId); try { if (v.ans) { Object.assign(answers, window.rxTake ? window.rxTake(normAns(v.ans)) : normAns(v.ans)); switchPart(curPart); } } catch (e) {} show("✅ Siz topshirgansiz", "Javoblaringiz ustozda. Natija kabinetingizga keladi." + viewBtn()); bar.innerHTML = `✅ <b>${CLS.esc(me.name)}</b> · topshirilgan`; return; }
       if (v.ans) { Object.assign(answers, window.rxTake ? window.rxTake(normAns(v.ans)) : normAns(v.ans)); lastSent = JSON.stringify(ans()); switchPart(curPart); }
       restored = true;
       if (!v.joined) L.child("joined").set(CLS.TS);
