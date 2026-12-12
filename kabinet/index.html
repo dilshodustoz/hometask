@@ -411,6 +411,17 @@
       <div class="act"><a class="btn" href="../dictation/?k=${dk}${TV ? "&tv=1" : ""}">🎧 Ochish</a></div></div>`;
     return dcard;
   }
+  // 📝 So'rovnoma (12.12): anonim Google Form, faqat muddatgacha ko'rinadi. Kim to'ldirgani bilinmaydi -> ball/kartochka yo'q.
+  const SURVEY = { id: "kurs1", title: "Kurs haqida fikringiz (anonim so'rovnoma)", url: "https://docs.google.com/forms/d/e/1FAIpQLSdXPzAEQ-C1fKy3l757mRepIjL8IqRIVJQC1Y0sdEMfP9C5pg/viewform",
+    at: "2026-12-12T10:40:00+05:00", deadline: "2026-12-13T20:00:00+05:00", deadline_text: "13-dekabr (yakshanba), 20:00" };
+  function surveyCard() {
+    if (!left(SURVEY.deadline)) return "";
+    const lk = "srv_" + SURVEY.id + "_" + (D.k || ""), seen = (() => { try { return localStorage.getItem(lk); } catch (e) { return null; } })();
+    return `<h3>📝 So'rovnoma</h3><div class="card"><div class="row"><div class="ic">📝</div><div style="flex:1;min-width:0">
+      <div class="tt">${esc(SURVEY.title)}</div><div class="mt">Anonim: ismingiz so'ralmaydi, kim nima yozgani ko'rinmaydi. ~4 daqiqa.</div><div class="mt">⏰ Muddat: ${esc(SURVEY.deadline_text)}</div>
+      ${seen ? `<span class="chip ok">✅ Ochilgan</span>` : `<span class="chip ${urgent(SURVEY.deadline) ? "urg" : "todo"}">⏳ ${left(SURVEY.deadline)}</span>`}</div></div>${seen ? "" : tbar(SURVEY.at, SURVEY.deadline)}
+      ${TV ? "" : `<div class="act"><a class="btn${seen ? " sec" : ""}" href="${esc(SURVEY.url)}" target="_blank" rel="noopener" onclick="try{localStorage.setItem('${lk}','1')}catch(e){}">${seen ? "📝 Yana ochish" : "📝 So'rovnomani to'ldirish"}</a></div>`}</div>`;
+  }
   function renderTasks() {
     // darsdagi test (🏫): natija bor, vazifa = error log (muddat ustoz belgilagan)
     const elOpen = x => x.klass && !x.nolog && !(x.log >= 100) && left(x.deadline);   // nolog (9.12): listening darsidan keyin error log so'ralmaydi
@@ -443,7 +454,7 @@
         ${can && !(TV && !x.done) ? `<div class="act"><a class="btn${x.done ? " sec" : ""}" href="${esc(x.url)}">${btn}</a></div>` : ""}</div>`;
     };
     $("tasks").innerHTML =
-      `<div class="stats"><div class="stat"><b>${todo.length}</b><span>bajarilishi kerak</span></div><div class="stat"><b>${done.length}</b><span>topshirilgan</span></div><div class="stat"><b>${T.length ? Math.round(100 * done.length / T.length) : 0}%</b><span>bajarilish</span></div></div>` + kkHtml(D.kk) + dictCard() +
+      `<div class="stats"><div class="stat"><b>${todo.length}</b><span>bajarilishi kerak</span></div><div class="stat"><b>${done.length}</b><span>topshirilgan</span></div><div class="stat"><b>${T.length ? Math.round(100 * done.length / T.length) : 0}%</b><span>bajarilish</span></div></div>` + surveyCard() + kkHtml(D.kk) + dictCard() +
       (T.length ? `<h3>Hamma vazifalar</h3>` + T.map(card).join("") : `<div class="empty">Hozircha vazifa yo'q. Ustoz yuborganda shu yerda chiqadi.</div>`);
   }
   function renderNotes() {
