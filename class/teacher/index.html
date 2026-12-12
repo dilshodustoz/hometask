@@ -1641,7 +1641,11 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
     document.querySelectorAll(".tab-btn").forEach(b => b.onclick = () => showTab(b.dataset.tab));
     showTab("home");   // 23.11: sayt har doim Bosh sahifadan ochiladi (ochiq jonli dars bo'lsa — o'sha bo'limga o'tadi)
     drawSecret();
-    db.ref("roster").on("value", s => { roster = s.val() || {}; drawTable(); if (sess && sess.skill === "writing") wTable(); });
+    // 11.12: sahifa nusxadan tez ochilganda Firebase kirishni hali tiklamagan bo'lishi mumkin -> "permission denied" bilan tinglash bekor bo'ladi.
+    // Shunda ro'yxat bo'sh qolardi (hamma hisoblagich 0). Endi xato bo'lsa 1.5 soniyadan keyin qayta ulanadi.
+    const listenRoster = () => db.ref("roster").on("value", s => { roster = s.val() || {}; drawTable(); if (sess && sess.skill === "writing") wTable(); },
+      e => { console.warn("roster:", e && e.message); setTimeout(listenRoster, 1500); });
+    listenRoster();
     setGroup(group);
   }
   function setGroup(g) {
@@ -2895,7 +2899,10 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
     let first = true;
     const sr = db.ref("sessions/" + sid), lr = db.ref("live/" + sid);
     const f1 = sr.on("value", s => { sess = s.val(); if (!sess) { detach(); return; } if (first) { first = false; showTab(sess.skill); } if (sess.skill === "writing") { layout(); wDraw(); } else drawLive(); });
-    const f2 = lr.on("value", s => { live = s.val() || {}; if (sess && sess.skill === "writing") wTable(); else drawTable(); });
+    const onL = s => { live = s.val() || {}; if (sess && sess.skill === "writing") wTable(); else drawTable(); };
+    let f2 = null;
+    const listenL = () => { f2 = lr.on("value", onL, e => { console.warn("live:", e && e.message); setTimeout(() => { if (sid === id) listenL(); }, 1500); }); };   // 11.12: kirish tiklanguncha bekor bo'lsa qayta ulanadi
+    listenL();
     offS = () => sr.off("value", f1); offL = () => lr.off("value", f2);
   }
   function openLesson(sk) {
@@ -3156,12 +3163,12 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
   // QD_IZOH_: Teacher Analysis (ta_get) dagi TEST dan savol izohi: paragraf + isbot gap, javob, izoh, parafraz, chalg'ituvchi
   let qdOpen = 0; const qdTA = {};
   function qdLoad(t) {
-    if (qdTA[t]) return Promise.resolve(qdTA[t]);
+    if (qdTA[t] && !qdTA[t].err) return Promise.resolve(qdTA[t]);   // 11.12: xato bo'lgan bo'lsa keyingi bosishda qayta yuklaydi
     const parse = html => { const m = /const TEST = (\{[\s\S]*?\});\n/.exec(html || ""); qdTA[t] = m ? JSON.parse(m[1]) : { err: "Teacher Analysis'da ma'lumot topilmadi" }; return qdTA[t]; };
     if (taCache["reading" + t]) return Promise.resolve(parse(taCache["reading" + t]));
     qdTA[t] = { loading: 1 };
     return api({ admin: "ta_get", skill: "reading", t: t }).then(r => { if (!r.ok) throw new Error(r.error || "xato"); taCache["reading" + t] = r.html; return parse(r.html); })
-      .catch(e => (qdTA[t] = { err: "Izoh yuklanmadi: " + e.message }));
+      .catch(e => { qdTA[t] = { err: "Izoh yuklanmadi: " + e.message + " (savolni yana bosing, qayta urinadi)" }; return qdTA[t]; });
   }
   function qdPara(T, q) {
     const box = document.createElement("div");
