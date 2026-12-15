@@ -71,7 +71,7 @@
 <script src="../fb/firebase-database-compat.js"></script>
 <script src="../fb/config.js"></script>
 <script src="../fb/cls.js"></script>
-<script src="sp.js"></script>
+<script src="sp.js?v=2"></script>
 <script>
 (function () {
   const $ = id => document.getElementById(id), esc = SP.esc;
@@ -115,8 +115,9 @@
       // 15.12: Part 2 da cue card o'quvchining o'z telefonida chiqadi (ustoz boshqa xonada)
       const card = mk.p === "p2" && mk.q && les.p2.find(c => c.id === mk.q.p2);
       if (card) {
-        const el = (CLS.now() - (mk.ps || CLS.now())) / 1000;
-        const ph = el < 60 ? ["⏳ Tayyorlanish", 60 - el] : el < 180 ? ["🎤 Gapiring", 180 - el] : ["⏱ Vaqt tugadi", 0];
+        const z = SP.mkP2(mk, CLS.now());
+        if (z.k === "fu") { msg("✅ Rahmat!", "Ustozni tinglang: u kartangiz bo'yicha 1–2 ta qisqa savol beradi."); lastKey = ""; return; }
+        const ph = z.k === "prep" ? ["⏳ Tayyorlanish", z.left] : ["🎤 Gapiring", z.left];
         const k = "mk2|" + card.id + "|" + ph[0];
         if (k !== lastKey) { lastKey = k; page(`<div class="card"><div class="tag">🎤 Mock · Part 2 · Cue card</div><div class="q">${esc(card.q)}</div><div class="v">You should say:</div><ul class="cue ro">${card.cue.map(b => `<li><span class="bx"></span>${esc(b)}</li>`).join("")}</ul><div class="center" style="margin-top:14px"><div class="muted" id="mkPh"></div><div class="timer" id="mkTm" style="font-size:2.6rem;font-weight:800"></div></div><div class="hint">1 daqiqa tayyorlaning (qog'ozga kalit so'zlar yozsangiz bo'ladi), keyin 2 daqiqa gapirasiz.</div></div>`); }
         $("mkPh").textContent = ph[0]; $("mkTm").textContent = SP.fmt(ph[1]);
