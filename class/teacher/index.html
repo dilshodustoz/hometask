@@ -2560,7 +2560,8 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
     for (const g in CLS.GROUPS) {
       const b = document.createElement("button"); b.textContent = CLS.GROUPS[g].name; b.dataset.g = g;
       b.classList.toggle("active", g === group);
-      b.onclick = () => setGroup(g); $("grpSeg").appendChild(b);
+      // 15.12: Test guruhi bosilganda test o'quvchilari QR kodlari darhol ochiladi (tez sinash uchun)
+      b.onclick = () => { setGroup(g); if (g === "test" && window.CLS_SP && window.CLS_SP.testQr) window.CLS_SP.testQr(); }; $("grpSeg").appendChild(b);
     }
   }
   function groupOfIn(gs, chat) { for (const g in gs) if (String(gs[g].chat) === String(chat)) return g; return null; }
