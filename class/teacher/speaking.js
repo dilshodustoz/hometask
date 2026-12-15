@@ -688,6 +688,8 @@
     const mm = ms => { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
     let h = `<div class="card"><div class="card-header"><h3 class="card-title">🎤 Mock navbati · ${done.length}/${ps.length} topshirdi</h3><span class="muted" style="font-size:.8rem">Chaqirilgan o'quvchi aylanmadan chiqadi, sherigi o'zi qayta juftlanadi.</span></div>`;
     h += mkCfgHtml();
+    // 15.12: ustoz telefoni uchun "Karta ekrani" (doimiy havola, guruh bo'yicha) — Part 2 da telefonni o'quvchi oldiga qo'yasiz
+    h += `<div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px;font-size:.88rem"><b>📱 Karta ekrani (telefoningiz uchun):</b><button class="btn btn-secondary btn-sm" id="spCardQr">QR kodni ko'rsatish</button><button class="btn btn-secondary btn-sm" id="spCardOpen">Ochish</button><span class="muted" style="font-size:.78rem">Bir marta oching: har bir mockda Part 2 kartasi va taymer o'zi chiqadi.</span></div>`;
     if (sug && !now.length) h += `<div class="notice" style="margin-bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span>👉 <b>Keyingi tavsiya: ${esc(nm(sug))}</b> <span class="muted">(${why(sug)})</span></span><button class="btn btn-primary btn-sm" data-mkcall="${sug}">🎤 Chaqirish</button></div>`;
     const row = (p, kind) => `<div style="border:1px solid var(--border);border-radius:10px;padding:6px 10px;display:flex;gap:6px;align-items:center;background:var(--card,#fff)">${kind === "done" ? "✅" : kind === "on" ? "🎤" : "⏳"} <span>${esc(nm(p))}</span>
       ${kind === "done" ? `<span class="muted" style="font-size:.78rem">${mk[p].end && mk[p].at ? mm(mk[p].end - mk[p].at) : ""}</span><button class="btn btn-secondary btn-sm" data-mkcall="${p}" title="Qayta chaqirish">↻</button>` : ""}
@@ -707,7 +709,7 @@
     if (part === "p2") {
       const card = les.p2.find(x => x.id === q.p2);
       body = card ? `<div style="border:2px solid ${c};border-radius:14px;padding:14px 16px;margin-top:10px"><div style="font-size:1.25rem;font-weight:800">${esc(card.q)}</div><div class="muted" style="margin-top:6px">You should say:</div><ul style="margin:4px 0 0 20px;font-size:1.05rem">${card.cue.map(x => `<li>${esc(x)}</li>`).join("")}</ul><div class="muted" style="margin-top:6px">and explain ${esc(card.cue[card.cue.length - 1] || "")}</div>${chips(card)}</div>
-        <div class="muted" style="margin-top:8px;font-size:.85rem">📱 Shu karta va taymer o'quvchining telefonida ham ko'rinadi.</div><div class="row" style="margin-top:10px;gap:6px"><button class="btn btn-secondary btn-sm" data-mkp2="talk">▶ Gapirishni hozir boshlash</button><button class="btn btn-secondary btn-sm" data-mkp2="re">↺ Taymerni qayta</button><button class="btn btn-secondary btn-sm" data-mkswap="p2">🔄 Boshqa karta</button></div>` : `<div class="muted">Karta yo'q.</div>`;
+        <div class="muted" style="margin-top:8px;font-size:.85rem">📱 Shu karta va taymer o'quvchining telefonida va "Karta ekrani"da (telefoningizda) ham ko'rinadi.</div><div class="row" style="margin-top:10px;gap:6px"><button class="btn btn-secondary btn-sm" data-mkp2="talk">▶ Gapirishni hozir boshlash</button><button class="btn btn-secondary btn-sm" data-mkp2="re">↺ Taymerni qayta</button><button class="btn btn-secondary btn-sm" data-mkswap="p2">🔄 Boshqa karta</button></div>` : `<div class="muted">Karta yo'q.</div>`;
     } else {
       const ids = q[part] || [], qi = Math.min(m.qi || 0, Math.max(0, ids.length - 1)), x = les[part].find(y => y.id === ids[qi]);
       body = x ? `<div class="muted" style="margin-top:10px;font-size:.8rem;font-weight:700">${esc(x.topic || "")} · ${qi + 1}/${ids.length}-savol</div><div style="font-size:1.45rem;font-weight:800;margin:4px 0;line-height:1.3">${esc(x.q)}</div>${x.v && x.v.length ? `<div class="muted" style="font-size:.88rem">yoki: ${x.v.map(esc).join(" / ")}</div>` : ""}${chips(x)}
@@ -719,6 +721,15 @@
       <div style="text-align:right;margin-left:auto"><div id="spMkPh" style="font-weight:700;color:${c};font-size:.9rem"></div><b id="spMkTm" style="font:800 2.4rem/1 'JetBrains Mono',monospace;color:${c}">—</b></div></div>
       ${body}
       <div class="row" style="margin-top:14px;gap:8px;border-top:1px solid var(--border);padding-top:12px"><button class="btn btn-orange" data-mkend="1">✅ Tugatish va aylanmaga qaytarish</button><button class="btn btn-secondary btn-sm" data-mkend="0">✕ Bekor qilish</button><span class="muted" style="font-size:.8rem">Qaytgan o'quvchi keyingi raundda o'zi juftlanadi.</span></div></div>`;
+  }
+  function cardQr(url) {
+    let box = $("spQrBox");
+    if (!box) { box = document.createElement("div"); box.id = "spQrBox"; box.className = "sp-asm-box"; document.body.appendChild(box); box.onclick = e => { if (e.target === box) box.classList.add("hide"); }; }
+    box.classList.remove("hide");
+    box.innerHTML = `<div class="sp-asm-in" style="width:min(420px,100%);text-align:center"><div class="card-header"><h3 class="card-title">📱 Karta ekrani</h3><button class="btn btn-secondary btn-sm" id="spQrX">✕</button></div><div id="spQrImg" style="width:260px;margin:8px auto">QR yuklanmoqda…</div><div class="muted" style="font-size:.82rem;word-break:break-all">${esc(url)}</div><div style="margin-top:8px;font-size:.88rem">Telefon kamerasi bilan skanerlang. Shu havola bu guruhning (${esc(CLS.GROUPS[sess.group].name)}) har bir Speaking darsida ishlaydi (saqlab qo'ying).</div></div>`;
+    $("spQrX").onclick = () => box.classList.add("hide");
+    const go = () => { try { const q = qrcode(0, "M"); q.addData(url); q.make(); const n = q.getModuleCount(); let d = ""; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`; $("spQrImg").innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`; } catch (e) { $("spQrImg").textContent = "QR chiqmadi, havoladan foydalaning."; } };
+    if (window.qrcode) go(); else { const s = document.createElement("script"); s.src = "qrcode.min.js"; s.onload = go; s.onerror = () => { $("spQrImg").textContent = "QR chiqmadi, havoladan foydalaning."; }; document.head.appendChild(s); }
   }
   let mkSig = "";
   function mockTick() {
@@ -740,6 +751,9 @@
   }
   function bindMock() {
     const p = Object.keys(sess.mk || {}).find(mkOn), m = p && sess.mk[p];
+    const cardUrl = new URL("../speaking/card.html?g=" + encodeURIComponent(sess.group) + CLS.emu, location.href).href;
+    if ($("spCardOpen")) $("spCardOpen").onclick = () => window.open(cardUrl, "_blank");
+    if ($("spCardQr")) $("spCardQr").onclick = () => cardQr(cardUrl);
     document.querySelectorAll("#spLive [data-mkcall]").forEach(b => b.onclick = () => mockCall(b.dataset.mkcall));
     document.querySelectorAll("#spLive [data-mkpre]").forEach(b => b.onclick = () => { mkCfgSet(Object.assign({}, MKPRE[b.dataset.mkpre])); draw(); });
     document.querySelectorAll("#spLive [data-mkcfg]").forEach(el => el.onchange = () => { const c = mkCfg(); c[el.dataset.mkcfg] = +el.value; mkCfgSet(c); draw(); });

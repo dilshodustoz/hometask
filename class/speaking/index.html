@@ -122,7 +122,7 @@
         $("mkPh").textContent = ph[0]; $("mkTm").textContent = SP.fmt(ph[1]);
         return;
       }
-      msg("🎤 Ustoz oldiga boring", mk.p === "p1" || !mk.p ? `Ustoz sizdan <b>mock</b> oladi: Part 1, Part 2 va Part 3.<br><br>📱 <b>Telefoningizni o'zingiz bilan oling</b>: Part 2 kartasi shu yerda chiqadi.<br><br><span class="hint">Tugagach joyingizga qaytasiz: keyingi raundda o'zingiz yangi juftlikka qo'shilasiz.</span>` : `🎤 <b>Part 3</b>: ustoz savol beradi. Telefonni qo'yib, ustozga qarab javob bering.`);
+      msg("🎤 Ustoz oldiga boring", mk.p === "p1" || !mk.p ? `Ustoz sizdan <b>mock</b> oladi: Part 1, Part 2 va Part 3.<br><br>Part 2 kartasi ustozda bor (telefoningizda ham chiqadi).<br><br><span class="hint">Tugagach joyingizga qaytasiz: keyingi raundda o'zingiz yangi juftlikka qo'shilasiz.</span>` : `🎤 <b>Part 3</b>: ustoz savol beradi. Telefonni qo'yib, ustozga qarab javob bering.`);
       lastKey = ""; return;
     }
     if (!cur || cur.i == null || cur.i < 0 || !plan[cur.i]) {
