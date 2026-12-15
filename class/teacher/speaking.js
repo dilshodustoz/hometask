@@ -29,6 +29,7 @@
       <div class="row">
         <label><span class="field-label">Dars (prep materiali)</span><select class="field" id="spLes"></select></label>
         <button class="btn btn-primary" id="spOpenBtn" style="min-height:38px">Darsni ochish</button>
+        <button class="btn btn-secondary hide" id="spTqOpen" style="min-height:38px">🧪 Test o'quvchilari QR</button>
       </div>
       <div class="row" style="margin-top:12px">
         <label><span class="field-label">Part 1 raundlar</span><input class="field" id="spP1r" type="number" min="0" max="12" value="${c.p1.r}" style="width:90px"></label>
@@ -47,6 +48,7 @@
     ["spP1r", "spP1s", "spP2c", "spP3r", "spP3s"].forEach(id => $(id).oninput = planHint);
     planHint();
     $("spOpenBtn").onclick = openLesson;
+    $("spTqOpen").onclick = testQr;
   }
   function readCfg() {
     const n = (id, a, b, d) => { const v = parseInt($(id).value, 10); return Math.max(a, Math.min(b, isNaN(v) ? d : v)); };
@@ -516,6 +518,7 @@
         <button class="btn btn-primary" id="spNext">${!step ? "▶ Boshlash (juftlash)" : !nx ? "✓ Oxirgi qadam" : newRound ? "⏭ Keyingi raund (yangi juftlik)" : "🔄 Rollarni almashtirish"}</button>
         ${step ? `<button class="btn btn-secondary" id="spPause">${cur.pz ? "▶ Davom" : "⏸ Pauza"}</button><button class="btn btn-secondary" id="spRe">↺ Qadamni qayta</button><button class="btn btn-secondary" id="spRep">🔀 Qayta juftlash</button>` : ""}
         <button class="btn btn-secondary" id="spScr">🖥 Ekranni ochish</button>
+        ${sess.group === "test" ? `<button class="btn btn-secondary" id="spTq">🧪 Test o'quvchilari QR</button>` : ""}
         ${step ? `<button class="btn ${sess.sumOn ? "btn-primary" : "btn-secondary"}" id="spSum">${sess.sumOn ? "✕ Tahlilni ekrandan olish" : "📊 Yakuniy tahlil (ekranga)"}</button>` : ""}
         <label class="muted" style="font-size:.82rem;display:flex;gap:6px;align-items:center"><input type="checkbox" id="spAuto"${auto ? " checked" : ""}> Rollar avtomatik almashsin</label>
         <label class="muted" style="font-size:.82rem;display:flex;gap:6px;align-items:center"><input type="checkbox" id="spAutoR"${autoR ? " checked" : ""}> Raundlar ham avtomatik</label>
@@ -609,6 +612,7 @@
     $("spAuto").onchange = e => { auto = e.target.checked; try { localStorage.setItem("sp_auto", auto ? "1" : "0"); } catch (x) {} lastDraw = ""; };
     $("spAutoR").onchange = e => { autoR = e.target.checked; try { localStorage.setItem("sp_autoR", autoR ? "1" : "0"); } catch (x) {} lastDraw = ""; };
     $("spClose").onclick = closeLesson;
+    if ($("spTq")) $("spTq").onclick = testQr;
     if ($("spSum")) $("spSum").onclick = toggleSum;
     document.querySelectorAll("#spLive [data-tr]").forEach(b => b.onclick = () => { const p = b.dataset.tr, v = +b.dataset.v, ref = db.ref(`sessions/${sid}/tr/${p}/s${cur.i}`); ref.set(((sess.tr || {})[p] || {})["s" + cur.i] === v ? null : v); });
     document.querySelectorAll("#spLive [data-add]").forEach(b => b.onclick = () => addNow(b.dataset.add));
@@ -722,6 +726,26 @@
       ${body}
       <div class="row" style="margin-top:14px;gap:8px;border-top:1px solid var(--border);padding-top:12px"><button class="btn btn-orange" data-mkend="1">✅ Tugatish va aylanmaga qaytarish</button><button class="btn btn-secondary btn-sm" data-mkend="0">✕ Bekor qilish</button><span class="muted" style="font-size:.8rem">Qaytgan o'quvchi keyingi raundda o'zi juftlanadi.</span></div></div>`;
   }
+  // 15.12: QR yordamchisi (qrcode.min.js kerak bo'lganda yuklanadi)
+  function qrLoad() { return window.qrcode ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement("script"); s.src = "qrcode.min.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+  function qrSvg(text) { const q = qrcode(0, "M"); q.addData(text); q.make(); const n = q.getModuleCount(); let d = ""; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`; return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`; }
+  // 15.12: Test guruhi o'quvchilarining sinf havolasi QR kodlari — sinash uchun har qurilmadan bittasini skanerlash
+  async function testQr() {
+    let box = $("spTqBox");
+    if (!box) { box = document.createElement("div"); box.id = "spTqBox"; box.className = "sp-asm-box"; document.body.appendChild(box); box.onclick = e => { if (e.target === box) box.classList.add("hide"); }; }
+    box.classList.remove("hide");
+    box.innerHTML = `<div class="sp-asm-in" style="width:min(980px,100%)"><div class="card-header"><h3 class="card-title">🧪 Test guruhi: o'quvchi sifatida kirish</h3><button class="btn btn-secondary btn-sm" id="spTqX">✕</button></div><div id="spTqIn" class="muted">Yuklanmoqda…</div></div>`;
+    $("spTqX").onclick = () => box.classList.add("hide");
+    try {
+      const R = roster || (roster = (await db.ref("roster").get()).val() || {});
+      const ks = Object.keys(R).filter(k => R[k].group === "test").sort((a, b) => String(R[a].name).localeCompare(R[b].name));
+      await qrLoad();
+      const url = k => new URL("../index.html?k=" + encodeURIComponent(k) + CLS.emu, location.href).href;
+      $("spTqIn").innerHTML = ks.length ? `<div style="font-size:.88rem;margin-bottom:10px;color:var(--ink)">Har bir qurilmada bittadan QR ni skanerlang: o'sha o'quvchi sifatida sinf sahifasi ochiladi (dars ochiq bo'lsa, o'zi Speaking'ga o'tadi). Bitta o'quvchini ikki qurilmada ochmang.</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px">${ks.map((k, i) => `<div style="border:1px solid var(--border);border-radius:14px;padding:10px;text-align:center;background:#fff"><div style="font-weight:800;margin-bottom:6px;color:#111">${i + 1}. ${esc(R[k].name)}</div><div style="width:160px;margin:0 auto">${qrSvg(url(k))}</div><a href="${esc(url(k))}" target="_blank" style="font-size:.75rem">havolani ochish</a></div>`).join("")}</div>`
+        : `<div class="msg">Test guruhida o'quvchi yo'q.</div>`;
+    } catch (e) { $("spTqIn").textContent = "⚠️ " + (e.message || "QR chiqmadi"); }
+  }
   function cardQr(url) {
     let box = $("spQrBox");
     if (!box) { box = document.createElement("div"); box.id = "spQrBox"; box.className = "sp-asm-box"; document.body.appendChild(box); box.onclick = e => { if (e.target === box) box.classList.add("hide"); }; }
@@ -818,6 +842,7 @@
     shell();
     const g = TP().group && TP().group();
     if (g && g !== group) { group = g; if (sid) detach(); watch(); }
+    if ($("spTqOpen")) $("spTqOpen").classList.toggle("hide", group !== "test");
     if (!tickT) tickT = setInterval(() => { if (sid && sess) draw(); }, 500);
   }
   // sahifa ochilganda Speaking bo'limi tanlangan bo'lsa (kirish tasdiqlangach) o'zi ishga tushadi
