@@ -108,6 +108,13 @@
     if (!sess || sess.state === "closed") { over(""); msg("Dars yakunlandi", "Rahmat! Natijalaringizni ustoz ko'radi."); $("stepLbl").textContent = ""; return; }
     if (!les) return;
     const cur = sess.cur, plan = sess.plan || [];
+    // 15.12: ustoz mockka chaqirdi - aylanmadan chiqib, ustoz oldiga boradi
+    const mk = (sess.mk || {})[my];
+    if (mk && mk.st === "on") {
+      over(""); $("stepLbl").textContent = "🎤 Mock";
+      msg("🎤 Ustoz oldiga boring", `Ustoz sizdan <b>mock</b> oladi: Part 1, Part 2 va Part 3 ketma-ket.<br><br>Telefon/noutbukni joyida qoldiring, faqat o'zingiz boring.<br><br><span class="hint">Tugagach shu yerga qaytasiz: keyingi raundda o'zingiz yangi juftlikka qo'shilasiz.</span>`);
+      lastKey = ""; return;
+    }
     if (!cur || cur.i == null || cur.i < 0 || !plan[cur.i]) {
       over(""); $("stepLbl").textContent = les.title;
       msg(`Assalomu alaykum, ${esc(me.name)}!`, `🗣️ Speaking darsi: <b>${esc(les.title)}</b><br><br>Ustoz boshlashini kuting. Sahifani yopmang: hammasi o'zi ochiladi.<br><br><span class="hint">Qurilmangiz: ${DEV === "pc" ? "💻 noutbuk (joyingizda o'tirasiz)" : "📱 telefon"}</span>`);
@@ -116,6 +123,7 @@
     const step = plan[cur.i], round = (sess.rounds || {})[step.r], gi = SP.findGroup(round, my);
     $("stepLbl").textContent = SP.stepLabel(step);
     if ((sess.gone || {})[my] || gi < 0) {
+      if (mk && mk.st === "done" && mk.end && CLS.now() - mk.end < 300000 && !(sess.gone || {})[my]) { over(""); msg("✅ Mock tugadi", "Rahmat! Joyingizga qayting. Keyingi raundda yangi juftlikka qo'shilasiz (yoki ustoz hozir qo'shib qo'yadi)."); lastKey = ""; return; }
       over(""); msg("⏳ Kuting", "Bu raund boshlanib bo'lgan. Ustoz keyingi raundda sizni juftlikka qo'shadi (yoki hozir qo'shib qo'yadi)."); lastKey = ""; return;
     }
     const g = round.g[gi], R = SP.roles(g, step.h), now = CLS.now(), ck = SP.clock(cur, step, now);
