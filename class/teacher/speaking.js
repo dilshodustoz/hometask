@@ -669,7 +669,7 @@
   function mockEndUp(p, done) {
     const m = (sess.mk || {})[p] || {}, now = CLS.now();
     if (!done) return { ["mk/" + p]: m.prev || null };   // bekor: oldingi holat (bo'lsa) tiklanadi
-    return { ["mk/" + p]: { st: "done", at: m.at || now, end: now, q: m.q || null, n: m.n || 1 } };
+    return { ["mk/" + p]: { st: "done", at: m.at || now, end: now, q: m.q || null, n: m.n || 1, p2t: m.p2t || null } };
   }
   async function mockEnd(p, done) {
     await db.ref("sessions/" + sid).update(mockEndUp(p, done));
@@ -713,7 +713,7 @@
     if (part === "p2") {
       const card = les.p2.find(x => x.id === q.p2);
       body = card ? `<div style="border:2px solid ${c};border-radius:14px;padding:14px 16px;margin-top:10px"><div style="font-size:1.25rem;font-weight:800">${esc(card.q)}</div><div class="muted" style="margin-top:6px">You should say:</div><ul style="margin:4px 0 0 20px;font-size:1.05rem">${card.cue.map(x => `<li>${esc(x)}</li>`).join("")}</ul><div class="muted" style="margin-top:6px">and explain ${esc(card.cue[card.cue.length - 1] || "")}</div>${chips(card)}</div>
-        <div class="muted" style="margin-top:8px;font-size:.85rem">📱 Shu karta va taymer o'quvchining telefonida va "Karta ekrani"da (telefoningizda) ham ko'rinadi.</div><div class="row" style="margin-top:10px;gap:6px"><button class="btn btn-secondary btn-sm" data-mkp2="talk">▶ Gapirishni hozir boshlash</button><button class="btn btn-secondary btn-sm" data-mkp2="re">↺ Taymerni qayta</button><button class="btn btn-secondary btn-sm" data-mkswap="p2">🔄 Boshqa karta</button></div>` : `<div class="muted">Karta yo'q.</div>`;
+        <div class="muted" style="margin-top:8px;font-size:.85rem">📱 Shu karta va taymer o'quvchining telefonida va "Karta ekrani"da (telefoningizda) ham ko'rinadi.</div>${p2ctl(m, card)}` : `<div class="muted">Karta yo'q.</div>`;
     } else {
       const ids = q[part] || [], qi = Math.min(m.qi || 0, Math.max(0, ids.length - 1)), x = les[part].find(y => y.id === ids[qi]);
       body = x ? `<div class="muted" style="margin-top:10px;font-size:.8rem;font-weight:700">${esc(x.topic || "")} · ${qi + 1}/${ids.length}-savol</div><div style="font-size:1.45rem;font-weight:800;margin:4px 0;line-height:1.3">${esc(x.q)}</div>${x.v && x.v.length ? `<div class="muted" style="font-size:.88rem">yoki: ${x.v.map(esc).join(" / ")}</div>` : ""}${chips(x)}
@@ -755,6 +755,20 @@
     const go = () => { try { const q = qrcode(0, "M"); q.addData(url); q.make(); const n = q.getModuleCount(); let d = ""; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`; $("spQrImg").innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ${n + 4} ${n + 4}" shape-rendering="crispEdges"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`; } catch (e) { $("spQrImg").textContent = "QR chiqmadi, havoladan foydalaning."; } };
     if (window.qrcode) go(); else { const s = document.createElement("script"); s.src = "qrcode.min.js"; s.onload = go; s.onerror = () => { $("spQrImg").textContent = "QR chiqmadi, havoladan foydalaning."; }; document.head.appendChild(s); }
   }
+  // 15.12: Part 2 tugmalari bosqichga qarab: tayyorlanish -> "Gapirishni boshlash"; gapirish -> "Gapirib bo'ldi"; keyin follow-up savollar + "Part 3 ga o'tish"
+  function p2ctl(m, card) {
+    const z = SP.mkP2(m, CLS.now()), b = [];
+    if (z.k === "prep") b.push(`<button class="btn btn-primary" data-mkp2="talk">▶ Gapirishni boshlash</button>`);
+    if (z.k === "talk") b.push(`<button class="btn btn-primary" data-mkp2="stop">⏹ Gapirib bo'ldi</button>`);
+    let fu = "";
+    if (z.k === "fu") {
+      fu = `<div style="margin-top:12px;border:1px dashed #ea580c;border-radius:12px;padding:10px 14px;background:#fff7ed"><div style="font-weight:800;color:#ea580c;font-size:.85rem">❓ Follow-up (rounding-off) savollar · gapirdi ${SP.fmt(z.spoke)}</div>${(card.fu || []).length ? `<ol style="margin:6px 0 0 20px;font-size:1.15rem;font-weight:700">${card.fu.map(q => `<li style="margin:4px 0">${esc(q)}</li>`).join("")}</ol>` : `<div class="muted">Bu kartada follow-up savol yo'q.</div>`}</div>`;
+      b.push(`<button class="btn btn-primary" data-mkpart="p3">Part 3 ga o'tish →</button>`);
+    }
+    b.push(`<button class="btn btn-secondary btn-sm" data-mkp2="re">↺ Part 2 ni qaytadan</button>`);
+    if (z.k === "prep") b.push(`<button class="btn btn-secondary btn-sm" data-mkswap="p2">🔄 Boshqa karta</button>`);
+    return fu + `<div class="row" style="margin-top:10px;gap:6px;align-items:center">${b.join("")}</div>`;
+  }
   let mkSig = "";
   function mockTick() {
     const tm = $("spMkTm"); if (!tm || !sess) return;
@@ -763,14 +777,15 @@
     $("spMkAll").textContent = SP.fmt((now - m.at) / 1000);
     let t, ph, sig = m.p, warn = false;
     if (m.p === "p2") {
-      if (el < 60) { t = 60 - el; ph = "⏳ Tayyorlanish (1 daqiqa)"; sig += ":prep"; }
-      else if (el < 180) { t = 180 - el; ph = "🎤 Gapirish (2 daqiqa)"; sig += ":talk"; warn = t <= 10; }
-      else { t = 0; ph = "⏱ 2 daqiqa tugadi — to'xtating"; sig += ":over"; warn = true; }
+      const z = SP.mkP2(m, now); sig += ":" + z.k;
+      if (z.k === "prep") { t = z.left; ph = "⏳ Tayyorlanish (1 daqiqa)"; }
+      else if (z.k === "talk") { t = z.left; ph = `🎤 Gapirmoqda · ${SP.fmt(z.spoke)} gapirdi`; warn = t <= 10; }
+      else { t = z.spoke; ph = z.auto ? "⏱ 2 daqiqa tugadi · gapirdi" : "✅ Gapirib bo'ldi · gapirdi"; warn = z.spoke < 90; }
       tm.textContent = SP.fmt(t);
     } else { tm.textContent = SP.fmt(el); ph = `⏱ mo'ljal ${Math.round(MKT[m.p] / 60 * 10) / 10} daqiqa`; warn = el > MKT[m.p]; if (warn) ph = "⏱ vaqt o'tdi — keyingi qismga o'ting"; sig += warn ? ":over" : ""; }
     $("spMkPh").textContent = ph; tm.style.color = warn ? "#dc2626" : "";
     const key = p + "|" + sig;
-    if (mkSig && key !== mkSig && mkSig.split("|")[0] === p) SP.ding();
+    if (mkSig && key !== mkSig && mkSig.split("|")[0] === p) { SP.ding(); lastDraw = ""; }   // bosqich o'zgarsa tugmalar ham yangilansin
     mkSig = key;
   }
   function bindMock() {
@@ -783,12 +798,12 @@
     document.querySelectorAll("#spLive [data-mkcfg]").forEach(el => el.onchange = () => { const c = mkCfg(); c[el.dataset.mkcfg] = +el.value; mkCfgSet(c); draw(); });
     if (!m) return;
     const now = () => CLS.now();
-    document.querySelectorAll("#spLive [data-mkpart]").forEach(b => b.onclick = () => { if (b.dataset.mkpart !== m.p) mockMove(p, { p: b.dataset.mkpart, ps: now(), qi: 0 }); });
+    document.querySelectorAll("#spLive [data-mkpart]").forEach(b => b.onclick = () => { if (b.dataset.mkpart !== m.p) mockMove(p, { p: b.dataset.mkpart, ps: now(), qi: 0, tt: null, te: null }); });
     document.querySelectorAll("#spLive [data-mkq]").forEach(b => b.onclick = () => {
       const d = +b.dataset.mkq, n = ((m.q || {})[m.p] || []).length, qi = (m.qi || 0) + d;
       if (qi < 0) return;
       if (qi < n) return mockMove(p, { qi: qi });
-      if (m.p === "p1") return mockMove(p, { p: "p2", ps: now(), qi: 0 });
+      if (m.p === "p1") return mockMove(p, { p: "p2", ps: now(), qi: 0, tt: null, te: null });
       if (confirm(`${nm(p)} mockini tugatib, aylanmaga qaytaraymi?`)) mockEnd(p, true);
     });
     // 15.12: mock paytida savol qo'shish / olib tashlash
@@ -803,10 +818,15 @@
       if (ids.length < 2) return; ids.splice(qi, 1); q[part] = ids; mockMove(p, { q: q, qi: Math.min(qi, ids.length - 1) });
     });
     document.querySelectorAll("#spLive [data-mkgo]").forEach(b => b.onclick = () => mockMove(p, { qi: +b.dataset.mkgo }));
-    document.querySelectorAll("#spLive [data-mkp2]").forEach(b => b.onclick = () => mockMove(p, { ps: b.dataset.mkp2 === "talk" ? now() - 60000 : now() }));
+    document.querySelectorAll("#spLive [data-mkp2]").forEach(b => b.onclick = () => {
+      const a = b.dataset.mkp2, z = SP.mkP2(m, now());
+      if (a === "talk" && z.k === "prep") mockMove(p, { tt: now() });
+      else if (a === "stop" && z.k === "talk") { const t = now(); mockMove(p, { tt: m.tt || (m.ps + 60000), te: t, p2t: Math.round((t - (m.tt || m.ps + 60000)) / 1000) }); }
+      else if (a === "re") mockMove(p, { ps: now(), tt: null, te: null, p2t: null });
+    });
     document.querySelectorAll("#spLive [data-mkswap]").forEach(b => b.onclick = () => {
       const part = b.dataset.mkswap, q = Object.assign({}, m.q || {});
-      if (part === "p2") { const f = les.p2.filter(c => c.id !== q.p2); if (f.length) q.p2 = shuffle(f)[0].id; mockMove(p, { q: q, ps: now() }); return; }
+      if (part === "p2") { const f = les.p2.filter(c => c.id !== q.p2); if (f.length) q.p2 = shuffle(f)[0].id; mockMove(p, { q: q, ps: now(), tt: null, te: null }); return; }
       const ids = (q[part] || []).slice(), qi = m.qi || 0, cur = les[part].find(x => x.id === ids[qi]), asked = askedBy(p);
       const pool = les[part].filter(x => !ids.includes(x.id)), same = pool.filter(x => cur && x.topic === cur.topic);
       const pick = arr => shuffle(arr.filter(x => !asked.has(x.id)))[0] || shuffle(arr)[0];

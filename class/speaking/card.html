@@ -36,7 +36,7 @@
 <script src="../fb/firebase-database-compat.js"></script>
 <script src="../fb/config.js"></script>
 <script src="../fb/cls.js"></script>
-<script src="sp.js"></script>
+<script src="sp.js?v=2"></script>
 <script>
 (function () {
   const $ = id => document.getElementById(id), esc = SP.esc;
@@ -60,11 +60,12 @@
     if (!m) { idle("🎤 Mock kutilmoqda", "Ustoz o'quvchini chaqirganda karta shu yerda chiqadi."); return; }
     const card = m.p === "p2" && m.q && les.p2.find(c => c.id === m.q.p2);
     if (!card) { idle(`🎤 ${esc(SP.short(name))}`, m.p === "p3" ? "Part 3: ustoz savol beradi." : "Part 1: ustoz savol beradi.<br>Part 2 da karta shu yerda chiqadi."); return; }
+    const z = SP.mkP2(m, CLS.now());
+    if (z.k === "fu") { idle("✅ Rahmat!", "Ustozni tinglang: kartangiz bo'yicha 1–2 ta qisqa savol."); return; }
     show("card|" + p + "|" + card.id, `<div class="c"><div class="tag">Part 2 · Cue card</div><div class="q">${esc(card.q)}</div><div class="v">You should say:</div><ul>${card.cue.map(b => `<li>${esc(b)}</li>`).join("")}</ul>
       <div class="tb"><div class="ph" id="ph"></div><div class="tm" id="tm"></div></div></div>`);
-    const el = (CLS.now() - (m.ps || CLS.now())) / 1000;
-    const [ph, left] = el < 60 ? ["⏳ Tayyorlaning (1 daqiqa)", 60 - el] : el < 180 ? ["🎤 Gapiring (2 daqiqa)", 180 - el] : ["⏱ Vaqt tugadi", 0];
-    $("ph").textContent = ph; $("tm").textContent = SP.fmt(left); $("tm").classList.toggle("low", el >= 60 && left <= 10);
+    const [ph, left] = z.k === "prep" ? ["⏳ Tayyorlaning (1 daqiqa)", z.left] : ["🎤 Gapiring (2 daqiqa)", z.left];
+    $("ph").textContent = ph; $("tm").textContent = SP.fmt(left); $("tm").classList.toggle("low", z.k === "talk" && left <= 10);
   }
   if (G) CLS.db.ref("current/" + G).on("value", s => { const c = s.val(); attach(c && c.sid && c.skill === "speaking" ? c.sid : null); });
   else if (S0) attach(S0);

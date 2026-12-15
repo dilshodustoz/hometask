@@ -6,10 +6,10 @@ window.SP = (function () {
   const base = (document.currentScript && document.currentScript.src || location.href).replace(/[^/]*$/, "");
   const cache = {};
   function lesson(id) {
-    if (!cache[id]) cache[id] = fetch(base + "lessons/" + id + ".json?v=3").then(r => { if (!r.ok) throw new Error("Dars fayli topilmadi: " + id); return r.json(); });
+    if (!cache[id]) cache[id] = fetch(base + "lessons/" + id + ".json?v=4").then(r => { if (!r.ok) throw new Error("Dars fayli topilmadi: " + id); return r.json(); });
     return cache[id];
   }
-  function lessons() { return fetch(base + "lessons/index.json?v=3").then(r => r.json()); }
+  function lessons() { return fetch(base + "lessons/index.json?v=4").then(r => r.json()); }
   async function pid(k, sid) {
     const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(k + "|" + sid));
     return Array.from(new Uint8Array(b)).map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 12);
@@ -76,5 +76,12 @@ window.SP = (function () {
       o.connect(g); g.connect(a.destination); o.start(t + d); o.stop(t + d + 1.5);
     });
   }
-  return { lesson, lessons, pid, plan, DEF, ATT, BN, minutes, clock, p2phase, roles, findGroup, fmt, esc, stepLabel, short, audio, ding };
+  // 15.12: mock Part 2 bosqichi. ps = tayyorlanish boshi, tt = gapirish boshi (bo'lmasa ps+60s), te = "Gapirib bo'ldi" bosilgan payt (bo'lmasa tt+120s)
+  function mkP2(m, now) {
+    const tt = m.tt || (m.ps || now) + 60000, te = m.te || tt + 120000;
+    if (now < tt) return { k: "prep", left: (tt - now) / 1000 };
+    if (!m.te && now < te) return { k: "talk", left: (te - now) / 1000, spoke: (now - tt) / 1000 };
+    return { k: "fu", spoke: (te - tt) / 1000, el: (now - te) / 1000, auto: !m.te };
+  }
+  return { mkP2, lesson, lessons, pid, plan, DEF, ATT, BN, minutes, clock, p2phase, roles, findGroup, fmt, esc, stepLabel, short, audio, ding };
 })();
