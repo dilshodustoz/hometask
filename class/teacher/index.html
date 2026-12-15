@@ -819,6 +819,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
   </div>
   <div class="tb-right hide" id="tbRight">
     <div class="seg" id="grpSeg" title="Barcha bo'limlar shu guruh bilan ishlaydi"></div>
+    <button class="btn btn-secondary btn-sm hide" id="tqBtn" title="Test guruhi o'quvchilari sifatida kirish uchun QR kodlar" style="white-space:nowrap">🧪 QR</button>
     <button class="lim-pill hide" id="limPill" title="Sayt limitlari: batafsil Settings bo'limida"><span class="lim-dot" id="lpDot"></span><b id="lpSt">Sayt ishlayapti</b><span class="lp-ms" id="lpMs"></span></button>
     <span class="who" id="who"></span>
   </div>
@@ -1394,7 +1395,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
 <script src="journal.js"></script>
 <script src="history.js"></script>
 <script src="../speaking/sp.js"></script>
-<script src="speaking.js?v=7"></script>
+<script src="speaking.js?v=9"></script>
 <script src="scroll-guard.js?v=2"></script>
 <script src="mnav.js?v=3"></script>
 <script>
@@ -1648,6 +1649,8 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
     group = g;
     try { localStorage.setItem("cls_group", g); } catch (e) {}
     document.querySelectorAll("#grpSeg button").forEach(b => b.classList.toggle("active", b.dataset.g === g));
+    // 15.12: Test guruhi tanlanganda tepada "🧪 QR" (test o'quvchilari sifatida kirish) — hamma bo'limda
+    $("tqBtn").classList.toggle("hide", g !== "test"); $("tqBtn").onclick = () => window.CLS_SP && window.CLS_SP.testQr && window.CLS_SP.testQr();
     
     $("hwGroupName").textContent = "· " + CLS.GROUPS[g].name;
     $("hwPrevBox").classList.add("hide"); $("hwMsg").textContent = "";
@@ -2557,7 +2560,8 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
     for (const g in CLS.GROUPS) {
       const b = document.createElement("button"); b.textContent = CLS.GROUPS[g].name; b.dataset.g = g;
       b.classList.toggle("active", g === group);
-      b.onclick = () => setGroup(g); $("grpSeg").appendChild(b);
+      // 15.12: Test guruhi bosilganda test o'quvchilari QR kodlari darhol ochiladi (tez sinash uchun)
+      b.onclick = () => { setGroup(g); if (g === "test" && window.CLS_SP && window.CLS_SP.testQr) window.CLS_SP.testQr(); }; $("grpSeg").appendChild(b);
     }
   }
   function groupOfIn(gs, chat) { for (const g in gs) if (String(gs[g].chat) === String(chat)) return g; return null; }
