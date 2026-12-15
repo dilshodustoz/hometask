@@ -1141,7 +1141,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
       </table></div>
     </div>
     <div class="card hide" id="hwStCard">
-      <div class="card-header"><h3 class="card-title" id="hwStTitle"></h3><div><button class="btn btn-sm hide" id="hwFbAll">📤 Baholanganlarni yuborish</button> <button class="btn btn-secondary btn-sm" id="hwRemind" title="Topshirmaganlarga (Listening'da error logi to'liq bo'lmaganlarga ham) eslatma">🔔 Eslatma</button> <button class="btn btn-secondary btn-sm" id="hwStReload">Yangilash</button></div></div>
+      <div class="card-header"><h3 class="card-title" id="hwStTitle"></h3><div><button class="btn btn-sm hide" id="hwFbAll">📤 Baholanganlarni yuborish</button> <button class="btn btn-secondary btn-sm hide" id="hwExtBtn" title="Favqulodda holat: bitta o'quvchiga muddatni surish (guruh muddati o'zgarmaydi)">⏰ Bitta o'quvchiga muddat</button> <button class="btn btn-secondary btn-sm" id="hwRemind" title="Topshirmaganlarga (Listening'da error logi to'liq bo'lmaganlarga ham) eslatma">🔔 Eslatma</button> <button class="btn btn-secondary btn-sm" id="hwStReload">Yangilash</button></div></div>
       <div class="msg" id="hwStMsg"></div>
       <div class="hide" id="hwRmBox" style="border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:12px"></div>
       <div class="stats" id="hwStats"></div>
@@ -1693,6 +1693,11 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
   let hwAlias = {};   // NOM_YASHIR_ (30.11): test id -> o'quvchi ko'radigan nom ("Practice Test N")
   try { hwAlias = JSON.parse(localStorage.getItem("hw_alias_c") || "{}"); } catch (e) {}
   let hwLog = null, hwCur = null, hwSk = "listening", wTasks = null, sTasks = null;
+  // SHAXSIY_MUDDAT_ (15.12): bitta o'quvchiga surilgan muddatlar {"<skill>_<t>": {"<kalit>": {at, text}}}
+  let hwExt = {};
+  try { hwExt = JSON.parse(localStorage.getItem("hw_ext_c") || "{}"); } catch (e) {}
+  const extOf = (id, k) => { const e = (hwExt[id] || {})[k]; return e && e.at ? e : null; };
+  const extB = (id, k) => { const e = extOf(id, k); return e ? ` <span class="badge b-warn" title="Shu o'quvchi uchun muddat surilgan">⏰ ${CLS.esc(e.text)}</span>` : ""; };
   const HW_LK = { reading: "cls_hw_test", listening: "cls_hw_ltest", writing: "cls_hw_wtask", speaking: "cls_hw_stask", drill: "cls_hw_dtask" };
   const HW_IC = { reading: "📖", listening: "🎧", writing: "✍️", speaking: "🎙", drill: "🎯" };
   // 🎯 Personal Drill (27.11): o'quvchiga shaxsan tuzilgan mashqlar (writing_mm*.json). Serverda skill = "writing", sahifada alohida bo'lim.
@@ -2012,7 +2017,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
   function hwLoad() {
     if (hwBusy) return; hwBusy = true;
     if (!hwLog) try { const j = localStorage.getItem("hw_log_c"); if (j) { hwLog = JSON.parse(j); hwShowList(); } } catch (e) {}
-    return api({ admin: "hw_list" }).finally(() => { hwBusy = false; }).then(r => { if (r.ok) { if (r.alias) { hwAlias = r.alias; try { localStorage.setItem("hw_alias_c", JSON.stringify(hwAlias)); } catch (e) {} } hwLog = Object.assign({}, r.log, hwClsMap(r.cls)); try { localStorage.setItem("hw_log_c", JSON.stringify(hwLog)); } catch (e) {} hwShowList(); spBackfill(); } else $("hwList").innerHTML = `<tr><td colspan="6">⚠️ ${CLS.esc(r.error)}</td></tr>`; })
+    return api({ admin: "hw_list" }).finally(() => { hwBusy = false; }).then(r => { if (r.ok) { if (r.ext) { hwExt = r.ext; try { localStorage.setItem("hw_ext_c", JSON.stringify(hwExt)); } catch (e) {} } if (r.alias) { hwAlias = r.alias; try { localStorage.setItem("hw_alias_c", JSON.stringify(hwAlias)); } catch (e) {} } hwLog = Object.assign({}, r.log, hwClsMap(r.cls)); try { localStorage.setItem("hw_log_c", JSON.stringify(hwLog)); } catch (e) {} hwShowList(); spBackfill(); } else $("hwList").innerHTML = `<tr><td colspan="6">⚠️ ${CLS.esc(r.error)}</td></tr>`; })
       .catch(e => { $("hwList").innerHTML = `<tr><td colspan="6">⚠️ ${CLS.esc(e.message)}</td></tr>`; });
   }
   // Darsdagi testlar (class_log.json): Home task ro'yxatida "🏫 Darsda" bo'lib turadi — natija + error log
@@ -2066,13 +2071,76 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
     };
     dlg.showModal();
   }
+  // SHAXSIY_MUDDAT_ (15.12, Dilshod): favqulodda holatda BITTA o'quvchiga muddatni surish. Guruh muddati o'zgarmaydi;
+  // o'quvchi sahifasi va kabineti yangi muddatgacha ochiq, kartochka ham shu muddat bo'yicha hisoblanadi.
+  function hwExtOpen(id, chat, k0) {
+    const h = hwLog[id], info = h && h.chats[chat]; if (!info) return;
+    let dlg = $("hwExtDlg");
+    if (!dlg) {
+      dlg = document.createElement("dialog"); dlg.id = "hwExtDlg";
+      dlg.style.cssText = "border:none;border-radius:16px;padding:20px;max-width:420px;width:calc(100% - 32px);box-shadow:0 20px 60px rgba(0,0,0,.3);background:var(--card,#fff);color:inherit";
+      dlg.innerHTML = `<div style="font-weight:700;font-size:17px;margin-bottom:4px">⏰ Bitta o'quvchiga muddat</div>
+        <div class="muted" id="hwExtT" style="font-size:.85rem;margin-bottom:12px"></div>
+        <label style="display:block;margin-bottom:10px"><span class="field-label">O'quvchi</span><select class="field" id="hwExtK"></select></label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><label style="flex:1"><span class="field-label">Yangi sana</span><input class="field" id="hwExtDate" type="date"></label>
+        <label><span class="field-label">Soat</span><input class="field" id="hwExtTime" type="time" style="width:140px"></label></div>
+        <label style="display:flex;gap:8px;align-items:center;font-size:.9rem;margin-bottom:12px"><input type="checkbox" id="hwExtN" checked> O'quvchiga kabinetda "Muddat uzaytirildi" xabari borsin</label>
+        <div id="hwExtList" style="font-size:.9rem;margin-bottom:10px"></div>
+        <div id="hwExtMsg" class="muted" style="font-size:.85rem;min-height:1.2em;margin-bottom:8px"></div>
+        <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-secondary" id="hwExtX" type="button">Yopish</button><button class="btn" id="hwExtOk" type="button">Saqlash</button></div>`;
+      document.body.appendChild(dlg);
+      $("hwExtX").onclick = () => dlg.close();
+    }
+    const tzIso = ms => new Date(ms + 5 * 3600000).toISOString();   // Toshkent vaqti
+    const keys = inRoster(info.sent.slice()).sort((a, b) => ((roster[a] || {}).name || a).localeCompare((roster[b] || {}).name || b));
+    const sub = ((hwStC[(h.skill || "reading") + "_" + h.t] || {}).r || {}).rows || [], done = {};
+    sub.forEach(x => { if (!h.skill || h.skill !== "speaking" || x.n == null || x.n >= x.total) done[x.k] = 1; });
+    $("hwExtT").textContent = `${h.title} · ${CLS.GROUPS[group].name} · guruh muddati: ${info.deadline_text || "—"}`;
+    $("hwExtK").innerHTML = keys.map(k => `<option value="${CLS.esc(k)}">${CLS.esc((roster[k] || {}).name || k)}${done[k] ? " ✓ topshirgan" : ""}${extOf(id, k) ? " · ⏰ " + CLS.esc(extOf(id, k).text) : ""}</option>`).join("");
+    const pick = k0 || keys.find(k => !done[k] && !extOf(id, k)) || keys[0];
+    if (pick) $("hwExtK").value = pick;
+    const setDate = () => {
+      const e = extOf(id, $("hwExtK").value), base = e ? new Date(e.at).getTime() : Math.max(new Date(info.deadline).getTime() + 86400000, CLS.now() + 3600000);
+      const iso = tzIso(base); $("hwExtDate").value = iso.slice(0, 10); $("hwExtTime").value = e ? iso.slice(11, 16) : (tzIso(new Date(info.deadline).getTime()).slice(11, 16));
+    };
+    const drawList = () => {
+      const E = hwExt[id] || {}, ks = Object.keys(E).filter(k => info.sent.indexOf(k) >= 0);
+      $("hwExtList").innerHTML = ks.length ? `<div class="muted" style="margin-bottom:4px">Muddati surilganlar:</div>` + ks.map(k => `<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 0;border-top:1px solid var(--line,#eee)"><span>${CLS.esc((roster[k] || {}).name || k)} · <b>${CLS.esc(E[k].text)}</b></span><button class="btn btn-secondary btn-sm" data-xdel="${CLS.esc(k)}" title="Shaxsiy muddatni bekor qilish (guruh muddati qoladi)">✕ Bekor</button></div>`).join("") : "";
+      $("hwExtList").querySelectorAll("[data-xdel]").forEach(b => b.onclick = () => {
+        const k = b.dataset.xdel;
+        if (!confirm(`${(roster[k] || {}).name || k}: shaxsiy muddat bekor qilinsinmi? Guruh muddati (${info.deadline_text}) amal qiladi.`)) return;
+        b.disabled = true; b.textContent = "…";
+        api({ admin: "hw_ext", id: id, chat: chat, k: k, del: true }).then(r => done2(r, "✓ Bekor qilindi")).catch(e => { $("hwExtMsg").textContent = "⚠️ " + e.message; b.disabled = false; b.textContent = "✕ Bekor"; });
+      });
+    };
+    const done2 = (r, msg) => {
+      if (!r.ok) { $("hwExtMsg").textContent = "⚠️ " + (r.error || "Xato"); $("hwExtOk").disabled = false; $("hwExtOk").textContent = "Saqlash"; return false; }
+      hwExt = r.ext || {}; try { localStorage.setItem("hw_ext_c", JSON.stringify(hwExt)); } catch (e) {}
+      $("hwExtMsg").textContent = msg; $("hwExtOk").disabled = false; $("hwExtOk").textContent = "Saqlash";
+      drawList(); hwShowList();   // ro'yxatdagi ⏰ soni + "Kim topshirdi" jadvali yangilanadi
+      return true;
+    };
+    $("hwExtK").onchange = setDate; setDate(); drawList();
+    $("hwExtMsg").textContent = ""; $("hwExtOk").disabled = false; $("hwExtOk").textContent = "Saqlash";
+    $("hwExtOk").onclick = () => {
+      const k = $("hwExtK").value, date = $("hwExtDate").value, time = $("hwExtTime").value;
+      if (!k) { $("hwExtMsg").textContent = "⚠️ O'quvchini tanlang"; return; }
+      if (!date || !time) { $("hwExtMsg").textContent = "⚠️ Sana va soatni tanlang"; return; }
+      if (new Date(date + "T" + time + ":00+05:00").getTime() <= new Date(info.deadline).getTime()) { $("hwExtMsg").textContent = "⚠️ Yangi muddat guruh muddatidan (" + info.deadline_text + ") keyin bo'lsin"; return; }
+      $("hwExtOk").disabled = true; $("hwExtOk").textContent = "Saqlanmoqda…";
+      api({ admin: "hw_ext", id: id, chat: chat, k: k, date: date, time: time, notify: $("hwExtN").checked })
+        .then(r => done2(r, r.ok ? `✓ ${(roster[k] || {}).name || k}: yangi muddat ${r.deadline_text}` + (r.notified ? " · kabinetga xabar ketdi" : "") : ""))
+        .catch(e => { $("hwExtMsg").textContent = "⚠️ " + e.message; $("hwExtOk").disabled = false; $("hwExtOk").textContent = "Saqlash"; });
+    };
+    dlg.showModal();
+  }
   function hwShowList() {
     try { hwWhoTxt(); if (!$("hwWhoBox").classList.contains("hide")) hwWhoDraw(); } catch (e) {}
     if (!hwLog) return;
     const chat = String(CLS.GROUPS[group].chat);
     const rows = Object.keys(hwLog).filter(id => hwLog[id].chats[chat] && (hwLog[id].skill || "reading") === hwReal() && (hwReal() !== "writing" || isMM(hwLog[id].t) === (hwSk === "drill"))).map(id => Object.assign({ id: id, t: hwLog[id].t, skill: hwLog[id].skill || "reading", title: hwLog[id].title, cls: hwLog[id].cls || "" }, hwLog[id].chats[chat]))
       .sort((a, b) => (b.at || "").localeCompare(a.at || ""));
-    $("hwList").innerHTML = rows.length ? rows.map((h, i) => `<tr><td>${i + 1}</td><td>${h.skill === "speaking" ? (/^prep/.test(h.t) ? "📝" : "🎙") : h.skill === "writing" && isMM(h.t) ? "🎯" : HW_IC[h.skill] || "📖"} ${h.cls ? `<span class="badge b-warn" title="Darsda ishlangan test: natija va error log">🏫 Darsda</span> ` : ""}${CLS.esc(h.title)}${hwAlias[h.t] && (h.skill === "reading" || h.skill === "listening") ? ` <span class="muted" style="font-size:.8rem" title="O'quvchilar kabinetda va test sahifasida shu nomni ko'radi">· 👁 ${CLS.esc(hwAlias[h.t])}</span>` : ""}${h.skill === "speaking" ? ` <span class="muted">· ${/^prep/.test(h.t) ? "preparation" : "mock"}</span>` : ""}</td><td>${CLS.esc(h.deadline_text)}</td>
+    $("hwList").innerHTML = rows.length ? rows.map((h, i) => `<tr><td>${i + 1}</td><td>${h.skill === "speaking" ? (/^prep/.test(h.t) ? "📝" : "🎙") : h.skill === "writing" && isMM(h.t) ? "🎯" : HW_IC[h.skill] || "📖"} ${h.cls ? `<span class="badge b-warn" title="Darsda ishlangan test: natija va error log">🏫 Darsda</span> ` : ""}${CLS.esc(h.title)}${hwAlias[h.t] && (h.skill === "reading" || h.skill === "listening") ? ` <span class="muted" style="font-size:.8rem" title="O'quvchilar kabinetda va test sahifasida shu nomni ko'radi">· 👁 ${CLS.esc(hwAlias[h.t])}</span>` : ""}${h.skill === "speaking" ? ` <span class="muted">· ${/^prep/.test(h.t) ? "preparation" : "mock"}</span>` : ""}</td><td>${CLS.esc(h.deadline_text)}${(n => n ? ` <span class="badge b-warn" title="Shuncha o'quvchiga alohida muddat berilgan">⏰ ${n}</span>` : "")(Object.keys(hwExt[h.id] || {}).filter(k => (h.sent || []).indexOf(k) >= 0).length)}</td>
       <td>${fmtAt(h.at)} · ${h.sent.length} ta${h.fail && h.fail.length ? ` <span class="badge b-bad">${h.fail.length} bormadi</span>` : ""}</td>
       <td id="hwc_${h.id}">—</td><td style="white-space:nowrap"><button class="btn btn-secondary btn-sm" data-id="${h.id}">Kim topshirdi</button> ${h.cls ? "" : `<button class="btn btn-secondary btn-sm" data-dl="${h.id}" title="Muddatni o'zgartirish (qayta yubormasdan)">⏰</button> `}${h.cls ? "" : `<button class="btn btn-secondary btn-sm" data-del="${h.id}" title="Vazifani ro'yxatdan (va o'quvchi kabinetidan) o'chirish">🗑</button>`}</td></tr>`).join("")
       : `<tr><td colspan="6" class="muted">Bu guruhga hali ${HW_IC[hwSk] || ""} ${hwName(hwSk)} uy vazifasi yuborilmagan.</td></tr>`;
@@ -2206,6 +2274,8 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
     const C = h.cls || "";
     $("hwRmBox").classList.add("hide");
     $("hwRemind").classList.toggle("hide", !!C);
+    $("hwExtBtn").classList.toggle("hide", !!C);   // SHAXSIY_MUDDAT_
+    $("hwExtBtn").onclick = () => hwExtOpen(id, chat);
     $("hwStCard").classList.remove("hide");
     $("hwStMsg").textContent = ""; $("hwFbAll").classList.add("hide");
     $("hwStTitle").innerHTML = `${CLS.esc(h.title)} <small>· ${CLS.esc(CLS.GROUPS[group].name)} · ${C ? "🏫 dars" : "yuborildi"} ${fmtAt(info.at)} · ${C ? "" : "muddat "}${CLS.esc(info.deadline_text)}</small>`;
@@ -2218,14 +2288,14 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
       const sub = {}; r.rows.forEach(x => { sub[x.k] = x; });
       const keys = inRoster(Array.from(new Set(C ? info.sent : info.sent.concat(Object.keys(roster).filter(k => roster[k].group === group && sub[k])))))   // faqat vazifa yuborilganlar (+ yuborilmagan bo'lsa ham topshirganlar); chiqarilganlar ko'rinmaydi
         .sort((a, b) => ((roster[a] || {}).name || "").localeCompare((roster[b] || {}).name || ""));
-      const late = CLS.now() > new Date(info.deadline).getTime();
+      const late = CLS.now() > new Date(info.deadline).getTime(), late0 = late;
       let n = 0, sum = 0, trN = 0, ansN = 0, gN = 0, gSum = 0, sentN = 0, lgN = 0;
       const logs = r.logs || {};
       const lgCell = (k, x) => { if (!x) return "<td>—</td>"; const g = logs[k]; if (!g) return `<td><span class="badge ${late ? "b-bad" : "b-mut"}">yozilmagan</span></td>`;
         if (+g.pct >= 100) lgN++;
         return `<td><button class="btn btn-sm ${+g.pct >= 100 ? "" : "btn-secondary"}" data-log="${CLS.esc(k)}" title="Logni o'qish">${g.done}/${g.wrong} · ${g.pct}%</button>${g.late ? ' <span class="badge b-warn">kech</span>' : ""}</td>`; };
       $("hwStBody").innerHTML = keys.map((k, i) => {
-        const x = sub[k], nm = (roster[k] || {}).name || (x && x.name) || k;
+        const x = sub[k], nm = ((roster[k] || {}).name || (x && x.name) || k), E = !C && extOf(id, k), late = E ? CLS.now() > new Date(E.at).getTime() : late0;
         if (S) {
           if (x && x.n >= x.total) { n++; sum += x.sec || 0; }
           const sst = !x ? (late ? `<span class="badge b-bad">Topshirmadi</span>` : `<span class="badge b-mut">Kutilmoqda</span>`)
@@ -2235,12 +2305,12 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
           const tr = !x ? "—" : (x.tr || 0) >= x.n ? `<span class="badge b-ok">${x.tr}/${x.n}</span>` : `<span class="badge b-warn" title="AI band bo'lgan: Home task ochilganda o'zi to'ldiriladi">${x.tr || 0}/${x.n}</span>`;
           const bd = !x ? "—" : x.band ? `<b>${CLS.esc(x.band)}</b> ` + (x.sent ? `<span class="badge b-ok">yuborildi</span>` : `<button class="btn btn-sm" data-fb="${CLS.esc(k)}" title="Feedback fayli va baho o'quvchining kabinetiga boradi">📤 Yuborish</button>`)
             : `<span class="badge b-mut">${x.n >= x.total ? "baholanmoqda" : "—"}</span>`;
-          return `<tr${x ? ` data-det="${CLS.esc(k)}" class="hwd-row"` : ""}><td>${i + 1}</td><td>${CLS.esc(nm)}</td><td>${sst}</td><td>${x ? `${x.n}/${x.total} <span class="muted">· ${m}</span>` : "—"}</td><td>${tr}</td><td>${bd}</td><td>${x ? fmtAt(x.at) : "—"}</td><td>${x ? `<button class="btn btn-secondary btn-sm" data-reopen="${CLS.esc(k)}" title="Yuborilgan javoblar ro'yxatdan olinadi, o'quvchi hammasini qaytadan yuboradi">↺ Qayta ochish</button>` : ""}</td></tr>`;
+          return `<tr${x ? ` data-det="${CLS.esc(k)}" class="hwd-row"` : ""}><td>${i + 1}</td><td>${CLS.esc(nm)}${extB(id, k)}</td><td>${sst}</td><td>${x ? `${x.n}/${x.total} <span class="muted">· ${m}</span>` : "—"}</td><td>${tr}</td><td>${bd}</td><td>${x ? fmtAt(x.at) : "—"}</td><td>${x ? `<button class="btn btn-secondary btn-sm" data-reopen="${CLS.esc(k)}" title="Yuborilgan javoblar ro'yxatdan olinadi, o'quvchi hammasini qaytadan yuboradi">↺ Qayta ochish</button>` : ""}</td></tr>`;
         }
         if (x) { n++; sum += Number(W ? x.words : x.band) || 0; }
         const st = x ? `<span class="badge b-ok">Topshirdi</span>` + (x.timeUp ? ` <span class="badge b-warn">vaqt tugadi</span>` : "")
           : late ? `<span class="badge b-bad">Topshirmadi</span>` : `<span class="badge b-mut">Kutilmoqda</span>`;
-        return `<tr${x ? ` data-det="${CLS.esc(k)}" class="hwd-row"` : ""}><td>${i + 1}</td><td>${CLS.esc(nm)}</td><td>${st}</td><td>${!x ? "—" : W ? x.words : x.raw + "/40"}</td><td>${!x ? "—" : W ? (x.pastes || 0) + " · " + (x.leaves || 0) : CLS.esc(x.band)}</td><td>${x ? x.minutes : "—"}</td>${L ? lgCell(k, x) : ""}<td>${x ? fmtAt(x.at) : "—"}</td><td>${x && !C ? `<button class="btn btn-secondary btn-sm" data-reopen="${CLS.esc(k)}" title="Topshirig'i o'chiriladi (zaxira nusxasi qoladi), o'quvchi testni boshidan qayta ishlaydi">↺ Qayta ochish</button>` : ""}</td></tr>`;
+        return `<tr${x ? ` data-det="${CLS.esc(k)}" class="hwd-row"` : ""}><td>${i + 1}</td><td>${CLS.esc(nm)}${C ? "" : extB(id, k)}</td><td>${st}</td><td>${!x ? "—" : W ? x.words : x.raw + "/40"}</td><td>${!x ? "—" : W ? (x.pastes || 0) + " · " + (x.leaves || 0) : CLS.esc(x.band)}</td><td>${x ? x.minutes : "—"}</td>${L ? lgCell(k, x) : ""}<td>${x ? fmtAt(x.at) : "—"}</td><td>${x && !C ? `<button class="btn btn-secondary btn-sm" data-reopen="${CLS.esc(k)}" title="Topshirig'i o'chiriladi (zaxira nusxasi qoladi), o'quvchi testni boshidan qayta ishlaydi">↺ Qayta ochish</button>` : ""}</td></tr>`;
       }).join("");
       const fbSend = (k, b) => {
         const one = !!k, nm = one ? ((roster[k] || {}).name || k) : "";
@@ -2285,16 +2355,16 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
       const dr = r.drafts || {};
       const keys = inRoster(Array.from(new Set(info.sent.concat(Object.keys(roster).filter(k => roster[k].group === group && sub[k])))))
         .sort((a, b) => ((roster[a] || {}).name || "").localeCompare((roster[b] || {}).name || ""));
-      const late = CLS.now() > new Date(info.deadline).getTime();
+      const late0 = CLS.now() > new Date(info.deadline).getTime(), late = late0;
       let n = 0, sum = 0, full = 0;
       $("hwStBody").innerHTML = keys.map((k, i) => {
-        const x = sub[k], d = dr[k], nm = (roster[k] || {}).name || (x && x.name) || k;
+        const x = sub[k], d = dr[k], nm = (roster[k] || {}).name || (x && x.name) || k, E = extOf(id, k), late = E ? CLS.now() > new Date(E.at).getTime() : late0;
         if (x) { n++; sum += x.pct; if (x.pct >= 100) full++; }
         const st = x ? `<span class="badge b-ok">Topshirdi</span>` : d ? `<span class="badge ${late ? "b-bad" : "b-warn"}">${late ? "Topshirmadi" : "Yozmoqda"} · ${d.pct}%</span>`
           : late ? `<span class="badge b-bad">Topshirmadi</span>` : `<span class="badge b-mut">Kutilmoqda</span>`;
         const pc = x ? `<span class="badge ${x.pct >= 100 ? "b-ok" : x.pct >= 70 ? "b-warn" : "b-bad"}">${x.pct}%</span> <span class="muted">${x.filled}/${x.tot}</span>` : "—";
         const wr = x ? `${x.long ? `<span class="badge b-warn" title="Kalit so'z o'rniga to'liq gap">${x.long} gap</span>` : "0"} · ${x.pastes ? `<span class="badge b-warn">${x.pastes} paste</span>` : "0"}` : "—";
-        return `<tr${x ? ` data-det="${CLS.esc(k)}" class="hwd-row"` : ""}><td>${i + 1}</td><td>${CLS.esc(nm)}</td><td>${st}</td><td>${pc}</td><td>${wr}</td><td>${x ? CLS.esc(x.minutes) : "—"}</td><td>${x ? fmtAt(x.at) : d ? `<span class="muted">${fmtAt(d.at)}</span>` : "—"}</td><td>${x ? `<button class="btn btn-secondary btn-sm" data-reopen="${CLS.esc(k)}" title="Topshirig'i ro'yxatdan olinadi (zaxira qoladi), o'quvchi qoralamasidan davom etib qayta topshiradi">↺ Qayta ochish</button>` : ""}</td></tr>`;
+        return `<tr${x ? ` data-det="${CLS.esc(k)}" class="hwd-row"` : ""}><td>${i + 1}</td><td>${CLS.esc(nm)}${extB(id, k)}</td><td>${st}</td><td>${pc}</td><td>${wr}</td><td>${x ? CLS.esc(x.minutes) : "—"}</td><td>${x ? fmtAt(x.at) : d ? `<span class="muted">${fmtAt(d.at)}</span>` : "—"}</td><td>${x ? `<button class="btn btn-secondary btn-sm" data-reopen="${CLS.esc(k)}" title="Topshirig'i ro'yxatdan olinadi (zaxira qoladi), o'quvchi qoralamasidan davom etib qayta topshiradi">↺ Qayta ochish</button>` : ""}</td></tr>`;
       }).join("");
       $("hwStBody").querySelectorAll("tr[data-det]").forEach(tr => tr.onclick = e => { if (e.target.closest("button")) return; hwDetail(h, tr.dataset.det); });
       $("hwStBody").querySelectorAll("[data-reopen]").forEach(b => b.onclick = () => {
