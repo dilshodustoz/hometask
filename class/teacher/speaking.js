@@ -56,7 +56,7 @@
   }
   function planHint() {
     const c = readCfg(), p = SP.plan(c), rounds = new Set(p.map(s => s.r)).size;
-    $("spPlanHint").textContent = `Reja: Part 1 — ${c.p1.r} raund, Part 2 — ${c.p2.r} raund (1 daqiqa tayyorlanish + 2 daqiqa gapirish, har raundda yangi karta), Part 3 — ${c.p3.r} raund. Jami ${rounds} raund, gapirish vaqti ≈ ${SP.minutes(p) + Math.round(rounds * 20 / 60)} daqiqa (+ tanaffus va hot seat).`;
+    $("spPlanHint").textContent = `Reja: Part 1 — ${c.p1.r} raund, Part 2 — ${c.p2.r} raund (1 daqiqa tayyorlanish + 2 daqiqa gapirish, har raundda yangi karta), Part 3 — ${c.p3.r} raund. Jami ${rounds} raund, gapirish vaqti ≈ ${SP.minutes(p) + Math.round(rounds * 20 / 60)} daqiqa (+ tanaffus).`;
   }
 
   // ---------- dars ochish ----------
@@ -108,9 +108,11 @@
   }
 
   // kirgan o'quvchilarni sessiyaga (pid bilan) qo'shish, qurilma turi, "sherigim ketdi" xabarlari
-  let syncing = false;
+  let syncing = false, syncAgain = false;
   async function syncPeople() {
-    if (!sess || !roster || syncing) return; syncing = true;
+    if (!sess || !roster) return;
+    if (syncing) { syncAgain = true; return; }   // 15.12: band paytida kelgan o'zgarish yo'qolmasin
+    syncing = true; syncAgain = false;
     try {
       const up = {};
       for (const k in live) {
@@ -124,7 +126,7 @@
       }
       if (Object.keys(up).length) await db.ref("sessions/" + sid).update(up);
       while (goneLater.length) await markGone(goneLater.shift(), true);
-    } catch (e) { console.warn(e); } finally { syncing = false; }
+    } catch (e) { console.warn(e); } finally { syncing = false; if (syncAgain) { syncAgain = false; setTimeout(syncPeople, 50); } }
   }
   const goneLater = [];
 
@@ -464,7 +466,7 @@
     const pct = v => v == null ? "—" : Math.round(v * 100) + "%";
     const weak = st.rows.filter(r => r.score != null).slice(0, 5);
     let h = `<div class="card"><div class="card-header"><h3 class="card-title">📊 Natijalar</h3><div class="sp-parts">${[["all", "Hammasi"], ["p1", "Part 1"], ["p2", "Part 2"], ["p3", "Part 3"]].map(([k, t]) => `<button class="btn btn-sm ${spPart === k ? "btn-primary" : "btn-secondary"}" data-sppart="${k}">${t}</button>`).join("")}</div><span class="muted" style="font-size:.8rem">O'quvchilar band qo'ymaydi: faqat "kengaytirdi / qisqa", ishlatilgan iboralar, Part 2 vaqti. ASSESSMENT'ga yozilmaydi.</span></div>`;
-    if (weak.length) h += `<div class="notice" style="margin-bottom:12px"><span>🎯 <b>Tinglash kerak (hot seat):</b> ${weak.map(r => esc(r.n)).join(", ")}</span></div>`;
+    if (weak.length) h += `<div class="notice" style="margin-bottom:12px"><span>🎯 <b>Tinglash kerak (mockka chaqirish uchun):</b> ${weak.map(r => esc(r.n)).join(", ")}</span></div>`;
     h += `<div class="tbl-wrap"><table><thead><tr><th>O'quvchi</th><th title="Part 1 va Part 3 javoblari">Javoblar</th><th title="Kengaytirilgan javoblar ulushi">Kengaytirdi</th><th>Part 2 vaqti</th><th title="Kartadagi bandlar qamrovi">Bandlar</th><th>Target iboralar</th><th title="Uzoq jim qoldi / o'zbekcha so'z">⏸ / 🇺🇿</th><th>Ustoz</th><th title="ASSESSMENT ga yoziladigan faollik foizi (faqat Hammasi ko'rinishida)">Faollik</th></tr></thead><tbody>`;
     st.rows.forEach(r => {
       const on = live ? (r.dev === "none" || isOn(live[p2k[r.pid]])) : true;
@@ -578,7 +580,6 @@
     });
     h += `</div>`;
     h += mockQueue(gk, inG, round, step);
-    h += hotSeat();
     statsCtx = { S: sess, LV: live, sid: sid }; const st = stats(sess, live, les);
     h += statsHtml(st, live);
     // 7.12: qayta chizishda sahifa joyi saqlansin (oyna + ichki jadvallarning gorizontal scrolli)
@@ -613,7 +614,6 @@
     document.querySelectorAll("#spLive [data-add]").forEach(b => b.onclick = () => addNow(b.dataset.add));
     document.querySelectorAll("#spLive [data-gone]").forEach(b => b.onclick = () => { if (confirm(nm(b.dataset.gone) + " darsdan chiqib ketdimi?")) markGone(b.dataset.gone); });
     document.querySelectorAll("#spLive [data-none]").forEach(b => b.onclick = () => toggleNone(b.dataset.none));
-    bindHot();
     bindMock();
   }
 
@@ -630,7 +630,25 @@
     };
     const had = new Set(Object.values(sess.rounds || {}).filter(Boolean).map(r => (r.card || {})[p]).filter(Boolean));
     const cards = les.p2.filter(c => !had.has(c.id)), card = shuffle(cards.length ? cards : les.p2)[0];
-    return { p1: byTopic(les.p1, 3, [4, 3, 3]), p2: card ? card.id : null, p3: byTopic(les.p3, 2, [4, 3]) };
+    // 15.12: savollar soni va mavzular soni ustoz sozlamasidan (masalan tezkor: Part 1 = 1 mavzu, 3 savol)
+    const c = mkCfg(), split = (n, t) => { t = Math.max(1, Math.min(t, n)); const a = []; for (let i = 0; i < t; i++) a.push(Math.floor(n / t) + (i < n % t ? 1 : 0)); return a; };
+    const pick = (arr, n, t) => { const per = split(n, t), ids = byTopic(arr, per.length, per); un(arr.filter(x => !ids.includes(x.id))).forEach(x => { if (ids.length < n) ids.push(x.id); }); return ids.slice(0, n); };
+    return { p1: pick(les.p1, c.p1n, c.p1t), p2: card ? card.id : null, p3: pick(les.p3, c.p3n, c.p3t) };
+  }
+  // 15.12: mock sozlamasi (shu qurilmada eslab qolinadi)
+  const MKDEF = { p1n: 10, p1t: 3, p3n: 7, p3t: 2 };
+  const MKPRE = { tez: { p1n: 3, p1t: 1, p3n: 3, p3t: 1 }, orta: { p1n: 6, p1t: 2, p3n: 4, p3t: 1 }, toliq: MKDEF };
+  function mkCfg() { try { return Object.assign({}, MKDEF, JSON.parse(localStorage.getItem("sp_mk_cfg") || "{}")); } catch (e) { return Object.assign({}, MKDEF); } }
+  function mkCfgSet(c) { try { localStorage.setItem("sp_mk_cfg", JSON.stringify(c)); } catch (e) {} lastDraw = ""; }
+  function mkCfgHtml() {
+    const c = mkCfg(), sel = (k, a, b, suf) => `<select class="field" data-mkcfg="${k}" style="width:auto;min-height:32px;padding:2px 8px">${Array.from({ length: b - a + 1 }, (_, i) => a + i).map(v => `<option value="${v}"${c[k] === v ? " selected" : ""}>${v} ${suf}</option>`).join("")}</select>`;
+    const cur = Object.keys(MKPRE).find(k => ["p1n", "p1t", "p3n", "p3t"].every(x => MKPRE[k][x] === c[x]));
+    return `<div style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--bg,#fafafa);border:1px solid var(--border);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:.88rem">
+      <b>⚙️ Mock hajmi:</b>
+      ${[["tez", "⚡ Tezkor"], ["orta", "O'rta"], ["toliq", "To'liq"]].map(([k, t]) => `<button class="btn btn-sm ${cur === k ? "btn-primary" : "btn-secondary"}" data-mkpre="${k}">${t}</button>`).join("")}
+      <span style="display:flex;gap:6px;align-items:center"><span style="color:#2563eb;font-weight:700">Part 1:</span>${sel("p1n", 1, 14, "savol")}${sel("p1t", 1, 3, "mavzu")}</span>
+      <span style="display:flex;gap:6px;align-items:center"><span style="color:#7c3aed;font-weight:700">Part 3:</span>${sel("p3n", 1, 10, "savol")}${sel("p3t", 1, 3, "mavzu")}</span>
+      <span class="muted" style="font-size:.78rem">Keyingi chaqirilgan o'quvchiga qo'llanadi. Mock paytida "➕ Savol" bilan qo'shsa bo'ladi.</span></div>`;
   }
   async function mockCall(p) {
     if (!sess || !les) return;
@@ -669,6 +687,7 @@
     const why = p => !step || !inG.has(p) ? "hozir juftlikda emas" : trioObs.has(p) ? "uchlikda kuzatuvchi — hech kim yolg'iz qolmaydi" : "natijasi pastroq";
     const mm = ms => { const s = Math.round(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
     let h = `<div class="card"><div class="card-header"><h3 class="card-title">🎤 Mock navbati · ${done.length}/${ps.length} topshirdi</h3><span class="muted" style="font-size:.8rem">Chaqirilgan o'quvchi aylanmadan chiqadi, sherigi o'zi qayta juftlanadi.</span></div>`;
+    h += mkCfgHtml();
     if (sug && !now.length) h += `<div class="notice" style="margin-bottom:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span>👉 <b>Keyingi tavsiya: ${esc(nm(sug))}</b> <span class="muted">(${why(sug)})</span></span><button class="btn btn-primary btn-sm" data-mkcall="${sug}">🎤 Chaqirish</button></div>`;
     const row = (p, kind) => `<div style="border:1px solid var(--border);border-radius:10px;padding:6px 10px;display:flex;gap:6px;align-items:center;background:var(--card,#fff)">${kind === "done" ? "✅" : kind === "on" ? "🎤" : "⏳"} <span>${esc(nm(p))}</span>
       ${kind === "done" ? `<span class="muted" style="font-size:.78rem">${mk[p].end && mk[p].at ? mm(mk[p].end - mk[p].at) : ""}</span><button class="btn btn-secondary btn-sm" data-mkcall="${p}" title="Qayta chaqirish">↻</button>` : ""}
@@ -692,7 +711,7 @@
     } else {
       const ids = q[part] || [], qi = Math.min(m.qi || 0, Math.max(0, ids.length - 1)), x = les[part].find(y => y.id === ids[qi]);
       body = x ? `<div class="muted" style="margin-top:10px;font-size:.8rem;font-weight:700">${esc(x.topic || "")} · ${qi + 1}/${ids.length}-savol</div><div style="font-size:1.45rem;font-weight:800;margin:4px 0;line-height:1.3">${esc(x.q)}</div>${x.v && x.v.length ? `<div class="muted" style="font-size:.88rem">yoki: ${x.v.map(esc).join(" / ")}</div>` : ""}${chips(x)}
-        <div class="row" style="margin-top:12px;gap:6px"><button class="btn btn-secondary" data-mkq="-1" ${qi ? "" : "disabled"}>← Oldingi</button><button class="btn btn-primary" data-mkq="1">${qi + 1 < ids.length ? "Keyingi savol →" : part === "p1" ? "Part 2 ga o'tish →" : "✅ Tugatish"}</button><button class="btn btn-secondary btn-sm" data-mkswap="${part}">🔄 Boshqa savol</button></div>
+        <div class="row" style="margin-top:12px;gap:6px"><button class="btn btn-secondary" data-mkq="-1" ${qi ? "" : "disabled"}>← Oldingi</button><button class="btn btn-primary" data-mkq="1">${qi + 1 < ids.length ? "Keyingi savol →" : part === "p1" ? "Part 2 ga o'tish →" : "✅ Tugatish"}</button><button class="btn btn-secondary btn-sm" data-mkswap="${part}">🔄 Boshqa savol</button><button class="btn btn-secondary btn-sm" data-mkadd="${part}">➕ Savol</button>${ids.length > 1 ? `<button class="btn btn-secondary btn-sm" data-mkdel="${part}" title="Shu savolni ro'yxatdan olib tashlash">➖ Savol</button>` : ""}</div>
         <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:10px">${ids.map((id, j) => { const y = les[part].find(z => z.id === id); return `<span class="badge ${j === qi ? "b-blue" : j < qi ? "b-ok" : "b-mut"}" title="${esc(y ? y.q : "")}" data-mkgo="${j}" style="cursor:pointer">${j + 1}</span>`; }).join("")}</div>` : `<div class="muted">Savol yo'q.</div>`;
     }
     return `<div class="card" style="border:2px solid ${c}"><div class="card-header" style="flex-wrap:wrap;gap:8px"><div><h3 class="card-title">🎤 Mock: ${esc(nm(p))}</h3><div class="muted" style="font-size:.8rem">Jami: <b id="spMkAll">—</b></div></div>
@@ -722,6 +741,8 @@
   function bindMock() {
     const p = Object.keys(sess.mk || {}).find(mkOn), m = p && sess.mk[p];
     document.querySelectorAll("#spLive [data-mkcall]").forEach(b => b.onclick = () => mockCall(b.dataset.mkcall));
+    document.querySelectorAll("#spLive [data-mkpre]").forEach(b => b.onclick = () => { mkCfgSet(Object.assign({}, MKPRE[b.dataset.mkpre])); draw(); });
+    document.querySelectorAll("#spLive [data-mkcfg]").forEach(el => el.onchange = () => { const c = mkCfg(); c[el.dataset.mkcfg] = +el.value; mkCfgSet(c); draw(); });
     if (!m) return;
     const now = () => CLS.now();
     document.querySelectorAll("#spLive [data-mkpart]").forEach(b => b.onclick = () => { if (b.dataset.mkpart !== m.p) mockMove(p, { p: b.dataset.mkpart, ps: now(), qi: 0 }); });
@@ -731,6 +752,17 @@
       if (qi < n) return mockMove(p, { qi: qi });
       if (m.p === "p1") return mockMove(p, { p: "p2", ps: now(), qi: 0 });
       if (confirm(`${nm(p)} mockini tugatib, aylanmaga qaytaraymi?`)) mockEnd(p, true);
+    });
+    // 15.12: mock paytida savol qo'shish / olib tashlash
+    document.querySelectorAll("#spLive [data-mkadd]").forEach(b => b.onclick = () => {
+      const part = b.dataset.mkadd, q = Object.assign({}, m.q || {}), ids = (q[part] || []).slice(), cur = les[part].find(x => x.id === ids[ids.length - 1]), asked = askedBy(p);
+      const pool = les[part].filter(x => !ids.includes(x.id)); if (!pool.length) return;
+      const pk = arr => shuffle(arr.filter(x => !asked.has(x.id)))[0] || shuffle(arr)[0];
+      ids.push((pk(pool.filter(x => cur && x.topic === cur.topic)) || pk(pool)).id); q[part] = ids; mockMove(p, { q: q });
+    });
+    document.querySelectorAll("#spLive [data-mkdel]").forEach(b => b.onclick = () => {
+      const part = b.dataset.mkdel, q = Object.assign({}, m.q || {}), ids = (q[part] || []).slice(), qi = Math.min(m.qi || 0, ids.length - 1);
+      if (ids.length < 2) return; ids.splice(qi, 1); q[part] = ids; mockMove(p, { q: q, qi: Math.min(qi, ids.length - 1) });
     });
     document.querySelectorAll("#spLive [data-mkgo]").forEach(b => b.onclick = () => mockMove(p, { qi: +b.dataset.mkgo }));
     document.querySelectorAll("#spLive [data-mkp2]").forEach(b => b.onclick = () => mockMove(p, { ps: b.dataset.mkp2 === "talk" ? now() - 60000 : now() }));
@@ -744,35 +776,6 @@
       ids[qi] = nx.id; q[part] = ids; mockMove(p, { q: q });
     });
     document.querySelectorAll("#spLive [data-mkend]").forEach(b => b.onclick = () => { const d = b.dataset.mkend === "1"; if (d || confirm("Mockni bekor qilaymi? O'quvchi aylanmaga qaytadi, topshirgan deb hisoblanmaydi.")) mockEnd(p, d); });
-  }
-
-  // ---------- hot seat ----------
-  function hotSeat() {
-    const opts = Object.keys(sess.ppl || {}).filter(p => !(sess.gone || {})[p]).sort((a, b) => nm(a).localeCompare(nm(b)));
-    let h = `<div class="card"><div class="card-header"><h3 class="card-title">🔥 Hot seat</h3><span class="muted" style="font-size:.8rem">Sinf oldida o'zingiz so'raysiz: o'quvchiga hali berilmagan savol chiqadi.</span></div>
-      <div class="row"><label><span class="field-label">O'quvchi</span><select class="field" id="spHsP">${opts.map(p => `<option value="${p}"${hs && hs.p === p ? " selected" : ""}>${esc(nm(p))}</option>`).join("")}</select></label>
-      <button class="btn btn-secondary" data-hs="p1">Part 1 savol</button><button class="btn btn-secondary" data-hs="p2">Part 2 karta</button><button class="btn btn-secondary" data-hs="p3">Part 3 savol</button></div>`;
-    if (hs) {
-      const x = les[hs.b].find(q => q.id === hs.id);
-      if (x) {
-        h += `<div style="margin-top:14px;border:1px solid var(--border);border-radius:12px;padding:14px"><div class="muted" style="font-size:.78rem;font-weight:700">${esc(nm(hs.p))} · ${SP.BN[hs.b]}${x.topic ? " · " + esc(x.topic) : ""}</div><div style="font-size:1.2rem;font-weight:700;margin:4px 0">${esc(x.q)}</div>`;
-        if (x.cue) h += `<ul style="margin:4px 0 0 18px">${x.cue.map(c => `<li>${esc(c)}</li>`).join("")}</ul>`;
-        if (x.v && x.v.length) h += `<div class="muted" style="font-size:.85rem">yoki: ${x.v.map(esc).join(" / ")}</div>`;
-        h += `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${x.ch.map(c => `<span class="badge ${c.t ? "b-warn" : "b-mut"}" title="${esc(c.u || "")}">${esc(c.e)}${c.u ? " — " + esc(c.u) : ""}</span>`).join("")}</div>`;
-        h += `<div class="row" style="margin-top:10px;gap:6px"><span class="muted" style="font-size:.85rem">Bahongiz:</span>${[1, 2, 3].map(v => `<button class="btn btn-secondary btn-sm" data-hsv="${v}">${["", "Zaif", "O'rta", "Yaxshi"][v]}</button>`).join("")}<button class="btn btn-secondary btn-sm" data-hs="${hs.b}">Boshqa savol →</button></div></div>`;
-      }
-    }
-    return h + `</div>`;
-  }
-  function bindHot() {
-    document.querySelectorAll("#spLive [data-hs]").forEach(b => b.onclick = () => {
-      const p = $("spHsP").value, bk = b.dataset.hs; if (!p) return;
-      let id;
-      if (bk === "p2") { const had = new Set(Object.values(sess.rounds || {}).filter(Boolean).map(r => (r.card || {})[p])); const f = les.p2.filter(c => !had.has(c.id)); id = shuffle(f.length ? f : les.p2)[0].id; }
-      else { const asked = askedBy(p); const all = les[bk].filter(q => !asked.has(q.id) && !(hs && hs.id === q.id)); id = shuffle(all.length ? all : les[bk])[0].id; }
-      hs = { p: p, b: bk, id: id }; lastDraw = ""; draw();
-    });
-    document.querySelectorAll("#spLive [data-hsv]").forEach(b => b.onclick = () => { if (!hs) return; db.ref(`sessions/${sid}/tr/${hs.p}/hs_${hs.id}`).set(+b.dataset.hsv); toast("✓ Baho saqlandi: " + nm(hs.p)); });
   }
 
   // ---------- oldingi darslar (natijalarni qayta ko'rish) ----------
