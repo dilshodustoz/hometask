@@ -158,7 +158,9 @@
     if (sess.sumOn && sess.sum) { drawSum(); return; }
     if (sess.state === "closed") { big(`<h1>🎉 Speaking darsi yakunlandi</h1><div class="muted">Rahmat!</div>`); return; }
     const cur = sess.cur, plan = sess.plan || [], step = cur && plan[cur.i];
-    const ppl = Object.keys(sess.ppl || {}).filter(p => !(sess.gone || {})[p]);
+    // 15.12: ustozda mock topshirayotgan o'quvchi aylanmada ko'rsatilmaydi
+    const mkOn = p => !!(sess.mk && sess.mk[p] && sess.mk[p].st === "on");
+    const ppl = Object.keys(sess.ppl || {}).filter(p => !(sess.gone || {})[p] && !mkOn(p)), mkNow = Object.keys(sess.mk || {}).filter(p => mkOn(p) && (sess.ppl || {})[p]);
     if (!step) {
       const k = "pre|" + ppl.join(",");
       if (k !== lastKey) { big(`<div class="muted">${esc(les ? les.title : "")}</div><h1>🗣️ Speaking aylanma</h1><div style="font-size:1.4rem">Kirganlar: <b>${ppl.length}</b></div><div class="chips">${ppl.map((p, i) => `<span style="animation-delay:-${i * 0.7}s">${esc(nm(p))} ${icon(p)}</span>`).join("")}</div><div class="muted">Kabinetdagi sinf havolasi orqali kiring. Ustoz boshlashini kuting.</div>`); lastKey = k; }
@@ -172,7 +174,7 @@
     if (lastSig !== null && sig !== lastSig && sound) SP.ding();
     lastSig = sig;
 
-    const key = cur.i + "|" + JSON.stringify(gs) + "|" + ppl.length + "|" + phase + "|" + innerWidth + "x" + innerHeight;
+    const key = cur.i + "|" + JSON.stringify(gs) + "|" + ppl.length + "|" + mkNow.join(",") + "|" + phase + "|" + innerWidth + "x" + innerHeight;
     if (key !== lastKey) {
       lastKey = key;
       const L = layout(gs.length || 1);
@@ -199,7 +201,7 @@
           <svg viewBox="-6 -6 ${W + 12} ${Hh + 12}"><path class="trk" d="${ringPath(W, Hh, 52)}"/><path class="rng" id="rng" pathLength="1000" stroke-dasharray="1000" d="${ringPath(W, Hh, 52)}"/></svg>
           <div class="blk">${SP.BN[step.b]} · ${step.br}-raund</div><div class="sub">${step.h === 0 ? "1-yarim" : "2-yarim: rollar almashdi"}</div>
           <div class="tm" id="tm"></div><div class="ph" id="ph"></div><div class="ins">${ins}</div></div>
-        ${groups}${waiting.length ? `<div class="wait">⏳ Keyingi raundda qo'shiladi: ${waiting.map(p => esc(nm(p))).join(", ")}</div>` : ""}`;
+        ${groups}${waiting.length || mkNow.length ? `<div class="wait">${mkNow.length ? `🎤 Ustozda mock: <b>${mkNow.map(p => esc(nm(p))).join(", ")}</b>` : ""}${mkNow.length && waiting.length ? "<br>" : ""}${waiting.length ? `⏳ Keyingi raundda qo'shiladi: ${waiting.map(p => esc(nm(p))).join(", ")}` : ""}</div>` : ""}`;
     }
     const tm = document.getElementById("tm"), ph = document.getElementById("ph"), core = document.getElementById("core"), rng = document.getElementById("rng");
     if (!tm) return;

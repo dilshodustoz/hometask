@@ -108,6 +108,23 @@
     if (!sess || sess.state === "closed") { over(""); msg("Dars yakunlandi", "Rahmat! Natijalaringizni ustoz ko'radi."); $("stepLbl").textContent = ""; return; }
     if (!les) return;
     const cur = sess.cur, plan = sess.plan || [];
+    // 15.12: ustoz mockka chaqirdi - aylanmadan chiqib, ustoz oldiga boradi
+    const mk = (sess.mk || {})[my];
+    if (mk && mk.st === "on") {
+      over(""); $("stepLbl").textContent = "🎤 Mock";
+      // 15.12: Part 2 da cue card o'quvchining o'z telefonida chiqadi (ustoz boshqa xonada)
+      const card = mk.p === "p2" && mk.q && les.p2.find(c => c.id === mk.q.p2);
+      if (card) {
+        const el = (CLS.now() - (mk.ps || CLS.now())) / 1000;
+        const ph = el < 60 ? ["⏳ Tayyorlanish", 60 - el] : el < 180 ? ["🎤 Gapiring", 180 - el] : ["⏱ Vaqt tugadi", 0];
+        const k = "mk2|" + card.id + "|" + ph[0];
+        if (k !== lastKey) { lastKey = k; page(`<div class="card"><div class="tag">🎤 Mock · Part 2 · Cue card</div><div class="q">${esc(card.q)}</div><div class="v">You should say:</div><ul class="cue ro">${card.cue.map(b => `<li><span class="bx"></span>${esc(b)}</li>`).join("")}</ul><div class="center" style="margin-top:14px"><div class="muted" id="mkPh"></div><div class="timer" id="mkTm" style="font-size:2.6rem;font-weight:800"></div></div><div class="hint">1 daqiqa tayyorlaning (qog'ozga kalit so'zlar yozsangiz bo'ladi), keyin 2 daqiqa gapirasiz.</div></div>`); }
+        $("mkPh").textContent = ph[0]; $("mkTm").textContent = SP.fmt(ph[1]);
+        return;
+      }
+      msg("🎤 Ustoz oldiga boring", mk.p === "p1" || !mk.p ? `Ustoz sizdan <b>mock</b> oladi: Part 1, Part 2 va Part 3.<br><br>Part 2 kartasi ustozda bor (telefoningizda ham chiqadi).<br><br><span class="hint">Tugagach joyingizga qaytasiz: keyingi raundda o'zingiz yangi juftlikka qo'shilasiz.</span>` : `🎤 <b>Part 3</b>: ustoz savol beradi. Telefonni qo'yib, ustozga qarab javob bering.`);
+      lastKey = ""; return;
+    }
     if (!cur || cur.i == null || cur.i < 0 || !plan[cur.i]) {
       over(""); $("stepLbl").textContent = les.title;
       msg(`Assalomu alaykum, ${esc(me.name)}!`, `🗣️ Speaking darsi: <b>${esc(les.title)}</b><br><br>Ustoz boshlashini kuting. Sahifani yopmang: hammasi o'zi ochiladi.<br><br><span class="hint">Qurilmangiz: ${DEV === "pc" ? "💻 noutbuk (joyingizda o'tirasiz)" : "📱 telefon"}</span>`);
@@ -116,6 +133,7 @@
     const step = plan[cur.i], round = (sess.rounds || {})[step.r], gi = SP.findGroup(round, my);
     $("stepLbl").textContent = SP.stepLabel(step);
     if ((sess.gone || {})[my] || gi < 0) {
+      if (mk && mk.st === "done" && mk.end && CLS.now() - mk.end < 300000 && !(sess.gone || {})[my]) { over(""); msg("✅ Mock tugadi", "Rahmat! Joyingizga qayting. Keyingi raundda yangi juftlikka qo'shilasiz (yoki ustoz hozir qo'shib qo'yadi)."); lastKey = ""; return; }
       over(""); msg("⏳ Kuting", "Bu raund boshlanib bo'lgan. Ustoz keyingi raundda sizni juftlikka qo'shadi (yoki hozir qo'shib qo'yadi)."); lastKey = ""; return;
     }
     const g = round.g[gi], R = SP.roles(g, step.h), now = CLS.now(), ck = SP.clock(cur, step, now);
