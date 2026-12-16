@@ -1,0 +1,5 @@
+[
+ {"n":1,"id":"l01","title":"Online learning","topic":"Education","deep":"Reading","date":"21.12","ready":true},
+ {"n":2,"id":"l02","title":"University vs vocational","topic":"Education","deep":"Writing","date":"23.12","ready":false},
+ {"n":3,"id":"l03","title":"Children and discipline","topic":"Education","deep":"Listening + Speaking","date":"25.12","ready":false}
+]
