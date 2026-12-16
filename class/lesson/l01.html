@@ -319,7 +319,11 @@ const ST=["Mashhura","Javohir T.","Oygul","Sevinch S.","Islombek","Shoxsanam","N
 const TABS=[["v","Vocabulary","10"],["g","Grammar","20"],["r","Reading","30"],["l","Listening","10"],["w","Writing","10"],["s","Speaking","20"],["h","Homework",""]];
 const SKEY=LIVE?"b2d1_"+SID+"_"+KK:"b2d1";
 let role=LT?"T":"S",tab="v",S={};try{S=JSON.parse(localStorage.getItem(SKEY)||"{}")}catch(e){}
-const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}if(LIVE&&!LT&&KK){clearTimeout(save.t);save.t=setTimeout(()=>CLS.db.ref("live/"+SID+"/"+KK+"/ls").set(JSON.stringify(S)).catch(()=>{}),400)}};
+// answers are saved per part (ls/<part>), so only the changed part travels to the teacher
+const PK=k=>/^(vq)/.test(k)?"v":/^(sa|sb|g\d|gown)/.test(k)?"g":/^(tf|rd|rs|u\d|h\d|hfl|own|t0|show)/.test(k)?"r":/^(lf|ld)/.test(k)?"l":/^(wr)/.test(k)?"w":/^(su)/.test(k)?"s":k=="dn"?"d":"x";
+const LSENT={};
+function chunks(o){const c={};Object.keys(o).forEach(k=>{const p=PK(k);(c[p]=c[p]||{})[k]=o[k]});const r={};Object.keys(c).forEach(p=>r[p]=JSON.stringify(c[p]));return r}
+const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}if(LIVE&&!LT&&KK){clearTimeout(save.t);save.t=setTimeout(()=>{const c=chunks(S),u={};Object.keys(c).forEach(p=>{if(LSENT[p]!==c[p])u[p]=c[p]});Object.keys(LSENT).forEach(p=>{if(!(p in c))u[p]=null});if(!Object.keys(u).length)return;CLS.db.ref("live/"+SID+"/"+KK+"/ls").update(u).then(()=>Object.keys(u).forEach(p=>{if(u[p]==null)delete LSENT[p];else LSENT[p]=u[p]})).catch(()=>{})},400)}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>s.trim().replace(/[’‘]/g,"'").replace(/\s+/g," ");
 const $=id=>document.getElementById(id);
@@ -568,7 +572,8 @@ body.scrm>header,body.scrm>main,body.scrm>.nextbar,body.scrm>#demoN,body.scrm>#s
 // ---------- live class layer ----------
 const PI=t=>TABS.findIndex(x=>x[0]==t);
 const mmss=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
-function pS(v){if(!v||!v.ls)return{};if(LPC[v.ls]===undefined){try{LPC[v.ls]=JSON.parse(v.ls)}catch(e){LPC[v.ls]={}}}return LPC[v.ls]}
+function pJ(t){if(LPC[t]===undefined){try{LPC[t]=JSON.parse(t)}catch(e){LPC[t]={}}}return LPC[t]}
+function pS(v){if(!v||!v.ls)return{};if(typeof v.ls=="string")return pJ(v.ls);const o={};Object.keys(v.ls).forEach(p=>{if(typeof v.ls[p]=="string")Object.assign(o,pJ(v.ls[p]))});return o}
 function isOn(v){return !!v&&(v.online||(window.CLS&&CLS.now()-(v.seen||0)<60000))}
 function studs(){return Object.keys(LV).map(k=>({k,n:LV[k].name||k,on:isOn(LV[k]),part:LV[k].part,S:pS(LV[k])})).sort((a,b)=>a.n.localeCompare(b.n))}
 function nOn(){return studs().filter(x=>x.on).length}
@@ -629,7 +634,7 @@ function liveStart(){
   me.child("online").onDisconnect().set(false);
   me.update({name:NAME,online:true,seen:firebase.database.ServerValue.TIMESTAMP});
   me.child("joined").get().then(j=>{if(!j.exists())me.child("joined").set(firebase.database.ServerValue.TIMESTAMP)});
-  me.child("ls").get().then(x=>{if(x.val()&&!Object.keys(S).length){try{S=JSON.parse(x.val())}catch(e){}draw()}});
+  me.child("ls").get().then(x=>{const v=x.val();if(v&&typeof v=="object")Object.keys(v).forEach(p=>LSENT[p]=v[p]);if(v&&!Object.keys(S).length){S=pS({ls:v});draw()}});
   db.ref("sessions/"+SID).on("value",onSess);
   setInterval(()=>{me.update({seen:firebase.database.ServerValue.TIMESTAMP,online:true}).catch(()=>{});if(SESS&&!busyInput())tabs()},15000)
  }).catch(()=>{$("app").innerHTML=`<div class="card"><h2>⚠️ No internet</h2><p class="mut">Check the connection and reload the page.</p></div>`});
