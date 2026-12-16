@@ -319,9 +319,15 @@
     if (fromFlag) toast(`🚪 ${nm(p)} chiqib ketgan deb belgilandi (sherigi xabar berdi). Qaytsa, "Qo'shish" ni bosing.`);
   }
   function toggleNone(k) {
-    const p = k2p[k], cur = p && (sess.ppl || {})[p];
-    if (cur && cur.dev !== "none") return;
-    const set = () => db.ref(`sessions/${sid}/ppl/${k2p[k]}`).set(cur ? null : { n: roster[k].name, dev: "none" });
+    // 16.12: darsga kirgan, keyin telefoni o'chgan (uzilgan) o'quvchi ham "Qurilmasiz" qilinadi (oldin hech narsa bo'lmasdi).
+    // ✕ bosilsa: darsga kirgan bo'lsa oldingi qurilmasi qaytadi, kirmagan bo'lsa belgi olib tashlanadi.
+    const p = k2p[k], cur = p && (sess.ppl || {})[p], lv = live[k];
+    const set = () => {
+      const ref = db.ref(`sessions/${sid}/ppl/${k2p[k]}`);
+      if (!cur) return ref.set({ n: roster[k].name, dev: "none" });
+      if (cur.dev !== "none") return ref.update({ dev: "none" });
+      return lv && lv.joined ? ref.update({ dev: lv.dev || "phone" }) : ref.set(null);
+    };
     if (p) set(); else SP.pid(k, sid).then(x => { k2p[k] = x; p2k[x] = k; set(); });
   }
   function toast(t) { const el = $("tpToast"); if (!el) return; el.textContent = t; el.classList.add("on"); setTimeout(() => { el.classList.remove("on"); el.textContent = "✓ Bajarildi"; }, 4000); }
