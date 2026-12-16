@@ -5,8 +5,8 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const T = () => window.CLS_TP, C = () => window.CLS_COURSE;
-  const OYN = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"];
-  const OYQ = ["yan", "fev", "mar", "apr", "may", "iyn", "iyl", "avg", "sen", "okt", "noy", "dek"];
+  const OYN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const OYQ = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const SKL = [
     { k: "listening", n: "Listening", ic: "🎧", col: "#2a78d6", sc: 40 },
     { k: "reading", n: "Reading", ic: "📖", col: "#1baf7a", sc: 40 },
@@ -38,7 +38,7 @@
   const half = v => Math.round(v * 2 + 1e-9) / 2;   // IELTS yaxlitlash: .25 -> .5, .75 -> keyingi butun
   const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
   const r1 = v => v == null ? null : Math.round(v * 10) / 10;
-  const ddm = d => d.getDate() + "-" + OYQ[d.getMonth()];
+  const ddm = d => d.getDate() + " " + OYQ[d.getMonth()];
   const monday = d => { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
 
   // ---------- hisob ----------
@@ -103,8 +103,8 @@
     const kOf = {}; kl.forEach(x => kOf[norm(x.name)] = x);
     const why = {};
     kl.forEach(x => (x.items || []).forEach(it => {
-      const w = it.why || "", t = /darsga kelmadi/i.test(w) ? "Darsga kelmadi" : /error log/i.test(w) ? "Error log yozilmadi / chala" : /kechik/i.test(w) ? "Vazifa kechikdi" :
-        /bir qismi|paketi/i.test(w) ? "Vazifaning bir qismi yo'q" : /topshirilmadi/i.test(w) ? "Vazifa topshirilmadi" : it.hand ? "Ustoz qo'ygan" : "Boshqa";
+      const w = it.why || "", t = /darsga kelmadi|absent/i.test(w) ? "Absent from class" : /error log/i.test(w) ? "Error log missing / incomplete" : /kechik|late/i.test(w) ? "Task late" :
+        /bir qismi|paketi|part of/i.test(w) ? "Part of the task missing" : /topshirilmadi|not submitted/i.test(w) ? "Task not submitted" : it.hand ? "Given by teacher" : "Other";
       const w0 = why[t] = why[t] || { r: 0, y: 0 }; w0[it.c === "r" ? "r" : "y"]++;
     }));
 
@@ -124,8 +124,8 @@
       const allAtt = A && A.p + A.a ? Math.round(100 * A.p / (A.p + A.a)) : null;
       const o = { name: s.name, pct: s.pct, att: mAtt != null ? mAtt : allAtt, per, band, log: lg.length ? Math.round(avg(lg)) : null, red: ka ? ka.red : 0, yel: ka ? ka.yel : 0, level: ka ? ka.level : "ok" };
       const why = [];
-      if (o.pct != null && o.pct < 70) why.push(["Vazifa " + o.pct + "%", 3]);
-      if (o.att != null && o.att < 75) why.push(["Davomat " + o.att + "%", 2]);
+      if (o.pct != null && o.pct < 70) why.push(["Tasks " + o.pct + "%", 3]);
+      if (o.att != null && o.att < 75) why.push(["Attendance " + o.att + "%", 2]);
       if (o.red >= 2) why.push(["🟥 " + o.red + " / " + (kk ? kk.limit : 4), o.red >= 3 ? 3 : 2]);
       if (o.log != null && o.log < 60) why.push(["Error log " + o.log, 1]);
       ["listening", "reading"].forEach(k => { const d = per[k].d; if (d != null && d <= -4) why.push([(k === "listening" ? "Listening" : "Reading") + " ↓" + Math.round(-d), 1]); });
@@ -142,7 +142,7 @@
   // ---------- grafiklar (SVG, kutubxonasiz) ----------
   function line(pts, o) {   // pts: [{v, tip, lab}] ; o: {min, max, col, fmt, H}
     const W = o.W || 320, H = o.H || 120, pl = 30, pr = 10, pt = 12, pb = 22, n = pts.length;
-    if (!n) return `<div class="hm-empty">Hali natija yo'q</div>`;
+    if (!n) return `<div class="hm-empty">No results yet</div>`;
     const x = i => n === 1 ? (pl + W - pr) / 2 : pl + i * (W - pl - pr) / (n - 1), y = v => pt + (1 - (Math.max(o.min, Math.min(o.max, v)) - o.min) / (o.max - o.min)) * (H - pt - pb);
     const grid = o.ticks.map(t => `<line x1="${pl}" x2="${W - pr}" y1="${y(t)}" y2="${y(t)}" class="hm-grid"/><text x="${pl - 6}" y="${y(t) + 3.5}" class="hm-ax" text-anchor="end">${t}</text>`).join("");
     const P = pts.map((p, i) => `${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join(" ");
@@ -156,7 +156,7 @@
   }
   function bars(items, o) {   // items: [{v, lab, tip}] ; o: {max, col, ref, fmt, H}
     const W = o.W || 320, H = o.H || 140, pl = 30, pr = 6, pt = 14, pb = 22, n = items.length;
-    if (!n) return `<div class="hm-empty">Hali ma'lumot yo'q</div>`;
+    if (!n) return `<div class="hm-empty">No data yet</div>`;
     const bw = (W - pl - pr) / n, gap = Math.min(8, bw * .3), y = v => pt + (1 - v / o.max) * (H - pt - pb), base = y(0);
     const grid = o.ticks.map(t => `<line x1="${pl}" x2="${W - pr}" y1="${y(t)}" y2="${y(t)}" class="hm-grid"/><text x="${pl - 6}" y="${y(t) + 3.5}" class="hm-ax" text-anchor="end">${t}${o.unit || ""}</text>`).join("");
     const refL = o.ref != null ? `<line x1="${pl}" x2="${W - pr}" y1="${y(o.ref)}" y2="${y(o.ref)}" class="hm-ref"/>` : "";
@@ -169,7 +169,7 @@
     }).join("");
     return `<svg class="hm-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${grid}${refL}${B}<line x1="${pl}" x2="${W - pr}" y1="${base}" y2="${base}" class="hm-base"/></svg>`;
   }
-  const hbar = (items, max, col) => items.length ? items.map(it => `<div class="hm-hb" data-tip="${esc(it.tip || "")}"><span class="hm-hb-l">${esc(it.lab)}</span><span class="hm-hb-t"><i style="width:${Math.max(2, 100 * it.v / max)}%;background:${col}"></i></span><b>${esc(it.txt != null ? it.txt : it.v)}</b></div>`).join("") : `<div class="hm-empty">Hali ma'lumot yo'q</div>`;
+  const hbar = (items, max, col) => items.length ? items.map(it => `<div class="hm-hb" data-tip="${esc(it.tip || "")}"><span class="hm-hb-l">${esc(it.lab)}</span><span class="hm-hb-t"><i style="width:${Math.max(2, 100 * it.v / max)}%;background:${col}"></i></span><b>${esc(it.txt != null ? it.txt : it.v)}</b></div>`).join("") : `<div class="hm-empty">No data yet</div>`;
 
   // ---------- chizish ----------
   let charts = [];
@@ -181,48 +181,48 @@
     const box = $("hmBox"); if (!box) return;
     const g = T().group(), gname = (T().groups[g] || {}).name || "";
     $("hmGroup").textContent = "· " + gname;
-    if (busy && !_data) { box.innerHTML = `<div class="hm-load"><i class="at-sp"></i>Course va kartochkalar o'qilmoqda…</div>`; return; }
+    if (busy && !_data) { box.innerHTML = `<div class="hm-load"><i class="at-sp"></i>Reading Course and cards…</div>`; return; }
     if (err && !_data) { box.innerHTML = `<div class="msg">⚠️ ${esc(err)}</div>`; return; }
     if (!_data) { box.innerHTML = ""; return; }
     const D = C().withData ? C().withData(_data, compute) : compute();
     if (!D) {
-      box.innerHTML = `<div class="hm-none"><b>${esc(gname)}</b> guruhining Course jadvalida bloki yo'q — bosh sahifa asosiy guruhlar uchun.<div class="row" style="gap:8px;margin-top:12px">${Object.keys(T().groups).filter(k => ((_data.groups || {})[k] || {}).course).map(k => `<button class="btn btn-secondary btn-sm" data-hmg="${esc(k)}">${esc(T().groups[k].name)}</button>`).join("")}</div></div>`;
+      box.innerHTML = `<div class="hm-none"><b>${esc(gname)}</b> group has no block in the Course sheet — the dashboard is for the main groups.<div class="row" style="gap:8px;margin-top:12px">${Object.keys(T().groups).filter(k => ((_data.groups || {})[k] || {}).course).map(k => `<button class="btn btn-secondary btn-sm" data-hmg="${esc(k)}">${esc(T().groups[k].name)}</button>`).join("")}</div></div>`;
       box.querySelectorAll("[data-hmg]").forEach(b => b.onclick = () => { const s = document.querySelector(`#grpSeg button[data-g="${b.dataset.hmg}"]`); if (s) s.click(); });
       return;
     }
     const at = new Date(_data.at), tk = o => at.toLocaleString("en-GB", Object.assign({ timeZone: "Asia/Tashkent" }, o));
     const today = tk({ day: "2-digit", month: "2-digit" }) === new Date().toLocaleString("en-GB", { timeZone: "Asia/Tashkent", day: "2-digit", month: "2-digit" });
     $("hmAt").innerHTML = "Course · " + (today ? "" : esc(tk({ day: "2-digit", month: "2-digit" }).replace("/", ".")) + " ") + esc(tk({ hour: "2-digit", minute: "2-digit" })) +
-      (busy ? ' · <i class="at-sp" aria-hidden="true"></i> yangilanmoqda…' : err ? " · ⚠️ yangilab bo'lmadi: " + esc(err) : "");
+      (busy ? ' · <i class="at-sp" aria-hidden="true"></i> updating…' : err ? " · ⚠️ could not update: " + esc(err) : "");
     const R = D.rows, nM = D.curM ? OYN[MI(D.curM.m)] : "";
     const dl = (v, u, inv) => v == null || Math.abs(v) < .05 ? "" : `<span class="hm-d ${v > 0 ? "up" : "dn"}">${v > 0 ? "▲" : "▼"} ${Math.abs(Math.round(v * 10) / 10)}${u || ""}</span>`;
 
     const kpi = [
-      ["O'quvchilar", R.length, "faol, guruhda", ""],
-      ["Davomat · " + nM, D.curM ? D.curM.pct + "%" : "—", D.prevM ? dl(D.curM.pct - D.prevM.pct, "%") + ` <span>${OYN[MI(D.prevM.m)]}: ${D.prevM.pct}%</span>` : "", D.curM && D.curM.pct < 80 ? "bad" : ""],
-      ["Vazifa bajarilishi · " + nM, D.hwMonth != null ? D.hwMonth + "%" : "—", D.hwAll != null ? `<span>kurs boshidan: ${D.hwAll}%</span>` : "", D.hwMonth != null && D.hwMonth < 75 ? "bad" : ""],
-      ["Error log sifati · " + nM, D.logAvg != null ? D.logAvg + "<small>/100</small>" : "—", `<span>topshirilgan loglar o'rtachasi</span>`, ""],
-      ["Kartochkalar", kk ? `🟥 ${D.red}<small> · 🟨 ${D.yel}</small>` : "—", kk ? `<span>${D.warnN} o'quvchi ogohlantirishda</span>` : "", D.warnN ? "bad" : ""]];
+      ["Students", R.length, "active, in the group", ""],
+      ["Attendance · " + nM, D.curM ? D.curM.pct + "%" : "—", D.prevM ? dl(D.curM.pct - D.prevM.pct, "%") + ` <span>${OYN[MI(D.prevM.m)]}: ${D.prevM.pct}%</span>` : "", D.curM && D.curM.pct < 80 ? "bad" : ""],
+      ["Task completion · " + nM, D.hwMonth != null ? D.hwMonth + "%" : "—", D.hwAll != null ? `<span>since course start: ${D.hwAll}%</span>` : "", D.hwMonth != null && D.hwMonth < 75 ? "bad" : ""],
+      ["Error log quality · " + nM, D.logAvg != null ? D.logAvg + "<small>/100</small>" : "—", `<span>average of submitted logs</span>`, ""],
+      ["Cards", kk ? `🟥 ${D.red}<small> · 🟨 ${D.yel}</small>` : "—", kk ? `<span>${D.warnN} student(s) on warning</span>` : "", D.warnN ? "bad" : ""]];
 
     const skCards = D.sk.map(S => {
       const big = S.last3 == null ? "—" : S.sc === 40 ? r1(S.last3) + "<small>/40</small>" : (Math.round(S.last3 * 10) / 10) + "<small> band</small>";
       const sub = S.last3 == null ? "" : S.sc === 40 ? `≈ band ${band40(S.last3, S.k)}` : "";
       return `<div class="card hm-card hm-sk"><div class="hm-sk-h"><span class="hm-dot" style="background:${S.col}"></span><b>${S.ic} ${S.n}</b></div>
-        <div class="hm-big">${big} ${dl(S.delta, "")}</div><div class="hm-sub">oxirgi 3 topshiriq o'rtachasi${sub ? " · " + sub : ""}</div>
-        ${ph(W => line(S.pts.map(p => ({ v: p.v, lab: p.c.d ? ddm(p.c.d) : "", tip: `${p.c.name}${p.c.d ? " · " + ddm(p.c.d) : ""}\nGuruh o'rtachasi: ${S.sc === 9 ? Math.round(p.v * 10) / 10 : p.v}${S.sc === 40 ? "/40 (≈ " + band40(p.v, S.k) + ")" : ""} · ${p.n} o'quvchi` })),
+        <div class="hm-big">${big} ${dl(S.delta, "")}</div><div class="hm-sub">average of last 3 tasks${sub ? " · " + sub : ""}</div>
+        ${ph(W => line(S.pts.map(p => ({ v: p.v, lab: p.c.d ? ddm(p.c.d) : "", tip: `${p.c.name}${p.c.d ? " · " + ddm(p.c.d) : ""}\nGroup average: ${S.sc === 9 ? Math.round(p.v * 10) / 10 : p.v}${S.sc === 40 ? "/40 (≈ " + band40(p.v, S.k) + ")" : ""} · ${p.n} students` })),
           S.sc === 40 ? Object.assign({ min: 0, max: 40, ticks: [0, 20, 40], col: S.col, fmt: v => r1(v) }, { W }) : Object.assign({ min: 3, max: 8, ticks: [4, 6, 8], col: S.col, fmt: v => Math.round(v * 10) / 10 }, { W })))}</div>`;
     }).join("");
 
-    const attC = ph(W => bars(D.days.map(d => ({ v: d.pct, low: d.pct < 75, lab: ddm(d.d), tip: `${ddm(d.d)} · ${d.pct}%\nKeldi ${d.p}${d.k ? " (kechikdi " + d.k + ")" : ""} · Kelmadi ${d.a}${d.s ? " · Sababli " + d.s : ""}` })),
+    const attC = ph(W => bars(D.days.map(d => ({ v: d.pct, low: d.pct < 75, lab: ddm(d.d), tip: `${ddm(d.d)} · ${d.pct}%\nPresent ${d.p}${d.k ? " (late " + d.k + ")" : ""} · Absent ${d.a}${d.s ? " · Excused " + d.s : ""}` })),
       { W, max: 100, ticks: [0, 50, 100], unit: "%", col: ACC, lowCol: "#F2A27A", ref: 80, fmt: v => v + "%" }));
-    const hwC = ph(W => bars(D.weeks.map(w => ({ v: w.pct, low: w.pct < 75, lab: ddm(w.d), tip: `${ddm(w.d)} haftasi · ${w.pct}%\n${w.done} / ${w.due} bajarildi · ${w.n} ta topshiriq` })),
+    const hwC = ph(W => bars(D.weeks.map(w => ({ v: w.pct, low: w.pct < 75, lab: ddm(w.d), tip: `week of ${ddm(w.d)} · ${w.pct}%\n${w.done} / ${w.due} done · ${w.n} tasks` })),
       { W, max: 100, ticks: [0, 50, 100], unit: "%", col: ACC, lowCol: "#F2A27A", ref: 80, fmt: v => v + "%" }));
-    const logC = ph(W => line(D.logPts.map(p => ({ v: p.v, lab: p.c.d ? ddm(p.c.d) : "", tip: `${p.c.name}${p.c.d ? " · " + ddm(p.c.d) : ""}\nO'rtacha ${p.v}/100 · ${p.n} o'quvchi` })), { W, min: 0, max: 100, ticks: [0, 50, 100], col: ACC, fmt: v => v }));
+    const logC = ph(W => line(D.logPts.map(p => ({ v: p.v, lab: p.c.d ? ddm(p.c.d) : "", tip: `${p.c.name}${p.c.d ? " · " + ddm(p.c.d) : ""}\nAverage ${p.v}/100 · ${p.n} students` })), { W, min: 0, max: 100, ticks: [0, 50, 100], col: ACC, fmt: v => v }));
 
     const BO = ["≤4.5", "5.0", "5.5", "6.0", "6.5", "7+"], bMax = Math.max(1, ...BO.map(b => D.bandDist[b] || 0));
-    const bandC = ph(W => bars(BO.map(b => ({ v: D.bandDist[b] || 0, lab: b, tip: `Taxminiy ${b}: ${D.bandDist[b] || 0} o'quvchi\n${R.filter(o => o.band != null && (b === "≤4.5" ? o.band <= 4.5 : b === "7+" ? o.band >= 7 : o.band.toFixed(1) === b)).map(o => o.name).join(", ")}` })),
+    const bandC = ph(W => bars(BO.map(b => ({ v: D.bandDist[b] || 0, lab: b, tip: `Estimated ${b}: ${D.bandDist[b] || 0} students\n${R.filter(o => o.band != null && (b === "≤4.5" ? o.band <= 4.5 : b === "7+" ? o.band >= 7 : o.band.toFixed(1) === b)).map(o => o.name).join(", ")}` })),
       { W, max: bMax, ticks: [0, bMax], col: "#6250d6", fmt: v => v, H: 150, allDl: true }));
-    const whyL = Object.entries(D.why).map(([k, v]) => ({ lab: k, v: v.r + v.y, txt: v.r + v.y, tip: `${k}: ${v.r + v.y} ta kartochka\n🟥 qizil ${v.r} · 🟨 sariq ${v.y}` })).sort((a, b) => b.v - a.v);
+    const whyL = Object.entries(D.why).map(([k, v]) => ({ lab: k, v: v.r + v.y, txt: v.r + v.y, tip: `${k}: ${v.r + v.y} cards\n🟥 red ${v.r} · 🟨 yellow ${v.y}` })).sort((a, b) => b.v - a.v);
 
     const top = R.filter(o => o.band != null).sort((a, b) => b.band - a.band || (b.pct || 0) - (a.pct || 0)).slice(0, 5);
     const risk = R.filter(o => o.risk >= 2).sort((a, b) => b.risk - a.risk || (a.pct || 0) - (b.pct || 0)).slice(0, 8);
@@ -238,29 +238,29 @@
       <div class="hm-kpis">${kpi.map(k => `<div class="hm-kpi ${k[3]}"><span class="hm-kl">${esc(k[0])}</span><b>${k[1]}</b><span class="hm-ks">${k[2]}</span></div>`).join("")}</div>
       <div class="hm-grid4">${skCards}</div>
       <div class="hm-grid3">
-        <div class="card hm-card"><div class="hm-ch"><b>📅 Davomat — har dars</b><span class="hm-sub">oxirgi ${D.days.length} dars · och rang = 75% dan past</span></div>${attC}</div>
-        <div class="card hm-card"><div class="hm-ch"><b>🏠 Vazifalar — haftalik bajarilish</b><span class="hm-sub">och rang = 75% dan past</span></div>${hwC}</div>
-        <div class="card hm-card"><div class="hm-ch"><b>📝 Error log sifati</b><span class="hm-sub">har bir log, guruh o'rtachasi /100</span></div>${logC}</div>
+        <div class="card hm-card"><div class="hm-ch"><b>📅 Attendance — per lesson</b><span class="hm-sub">last ${D.days.length} lessons · light colour = below 75%</span></div>${attC}</div>
+        <div class="card hm-card"><div class="hm-ch"><b>🏠 Tasks — weekly completion</b><span class="hm-sub">light colour = below 75%</span></div>${hwC}</div>
+        <div class="card hm-card"><div class="hm-ch"><b>📝 Error log quality</b><span class="hm-sub">each log, group average /100</span></div>${logC}</div>
       </div>
       <div class="hm-grid2">
-        <div class="card hm-card"><div class="hm-ch"><b>🎯 Taxminiy band taqsimoti</b><span class="hm-sub">faqat ustoz uchun · L/R/W/S oxirgi 3 natija</span></div>${bandC}</div>
-        <div class="card hm-card"><div class="hm-ch"><b>🟥 Kartochka sabablari</b><span class="hm-sub">soni</span><span class="hm-sub">${kk && kk.at ? "hisoblandi " + new Date(kk.at).toLocaleString("uz-UZ", { timeZone: "Asia/Tashkent", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }) : ""}</span></div>${hbar(whyL, Math.max(1, ...whyL.map(x => x.v)), "#d23a3f")}</div>
+        <div class="card hm-card"><div class="hm-ch"><b>🎯 Estimated band distribution</b><span class="hm-sub">teacher only · L/R/W/S last 3 results</span></div>${bandC}</div>
+        <div class="card hm-card"><div class="hm-ch"><b>🟥 Card reasons</b><span class="hm-sub">count</span><span class="hm-sub">${kk && kk.at ? "calculated " + new Date(kk.at).toLocaleString("en-GB", { timeZone: "Asia/Tashkent", hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" }) : ""}</span></div>${hbar(whyL, Math.max(1, ...whyL.map(x => x.v)), "#d23a3f")}</div>
       </div>
       <div class="hm-grid2">
-        <div class="card hm-card"><div class="hm-ch"><b>🏆 Eng yaxshi natijalar</b><span class="hm-sub">taxminiy band bo'yicha</span></div>
-          ${top.length ? top.map((o, i) => who(o, `<span class="hm-mini">${["🥇", "🥈", "🥉", "4.", "5."][i]} vazifa ${o.pct != null ? o.pct + "%" : "—"} · davomat ${o.att != null ? o.att + "%" : "—"}</span><b class="hm-bd">${o.band.toFixed(1)}</b>`)).join("") : '<div class="hm-empty">Hali yetarli natija yo\'q</div>'}</div>
-        <div class="card hm-card"><div class="hm-ch"><b>⚠️ E'tibor kerak</b><span class="hm-sub">vazifa &lt;70%, davomat &lt;75%, 🟥 2+, pasayish</span></div>
-          ${risk.length ? risk.map(o => who(o, `<span class="hm-tags">${o.why.map(w => `<span class="hm-tag bad">${esc(w[0])}</span>`).join("")}</span>`)).join("") : '<div class="hm-empty">Hamma yaxshi ketyapti 👏</div>'}</div>
+        <div class="card hm-card"><div class="hm-ch"><b>🏆 Top results</b><span class="hm-sub">by estimated band</span></div>
+          ${top.length ? top.map((o, i) => who(o, `<span class="hm-mini">${["🥇", "🥈", "🥉", "4.", "5."][i]} tasks ${o.pct != null ? o.pct + "%" : "—"} · attendance ${o.att != null ? o.att + "%" : "—"}</span><b class="hm-bd">${o.band.toFixed(1)}</b>`)).join("") : '<div class="hm-empty">Not enough results yet</div>'}</div>
+        <div class="card hm-card"><div class="hm-ch"><b>⚠️ Needs attention</b><span class="hm-sub">tasks &lt;70%, attendance &lt;75%, 🟥 2+, dropping</span></div>
+          ${risk.length ? risk.map(o => who(o, `<span class="hm-tags">${o.why.map(w => `<span class="hm-tag bad">${esc(w[0])}</span>`).join("")}</span>`)).join("") : '<div class="hm-empty">Everyone is doing well 👏</div>'}</div>
       </div>
-      <div class="card hm-card"><div class="hm-ch"><b>👥 Barcha o'quvchilar</b><span class="hm-sub">ustun nomini bosing — saralash; ism — Baholardagi tarixi</span></div>
-        <div class="tbl-wrap"><table class="hm-tbl"><thead><tr>${th("name", "O'quvchi")}${th("att", "Davomat")}${th("pct", "Vazifa")}${th("listening", "🎧 L /40")}${th("reading", "📖 R /40")}${th("writing", "✍️ W")}${th("speaking", "🎙 S")}${th("log", "Log")}${th("band", "Taxminiy")}${th("red", "Kartochka")}</tr></thead>
+      <div class="card hm-card"><div class="hm-ch"><b>👥 All students</b><span class="hm-sub">click a column name to sort; a name opens their Grades history</span></div>
+        <div class="tbl-wrap"><table class="hm-tbl"><thead><tr>${th("name", "Student")}${th("att", "Attendance")}${th("pct", "Tasks")}${th("listening", "🎧 L /40")}${th("reading", "📖 R /40")}${th("writing", "✍️ W")}${th("speaking", "🎙 S")}${th("log", "Log")}${th("band", "Estimated")}${th("red", "Cards")}</tr></thead>
         <tbody>${srt.map(o => `<tr><td><a class="hm-nm" data-nm="${esc(o.name)}">${esc(o.name)}</a></td>
           <td class="hm-c">${o.att != null ? `<span class="hm-pc ${o.att < 75 ? "lo" : o.att < 85 ? "mid" : "hi"}">${o.att}%</span>` : '<span class="muted">—</span>'}</td>
           <td class="hm-c">${o.pct != null ? `<span class="hm-pc ${o.pct < 70 ? "lo" : o.pct < 85 ? "mid" : "hi"}">${o.pct}%</span>` : '<span class="muted">—</span>'}</td>
           ${cell(o.per.listening.raw, 40, o.per.listening.d)}${cell(o.per.reading.raw, 40, o.per.reading.d)}${cell(o.per.writing.raw, 9, o.per.writing.d)}${cell(o.per.speaking.raw, 9, o.per.speaking.d)}${cell(o.log, 100)}
           <td class="hm-c">${o.band != null ? `<b class="hm-bd sm">${o.band.toFixed(1)}</b>` : '<span class="muted">—</span>'}</td>
           <td class="hm-c">${o.red ? "🟥" + o.red : ""}${o.yel ? " 🟨" + o.yel : ""}${!o.red && !o.yel ? '<span class="muted">—</span>' : ""}</td></tr>`).join("")}</tbody></table></div>
-        <div class="hm-note">L/R — oxirgi 3 natija o'rtachasi (/40), W/S — band; ▲▼ — oldingi 3 tasiga nisbatan. Taxminiy band = 4 skill bandlarining o'rtachasi (kamida 3 skill bo'lsa). Davomat — joriy oy (sababli hisobga kirmaydi).</div></div>`;
+        <div class="hm-note">L/R — average of the last 3 results (/40), W/S — band; ▲▼ — compared with the previous 3. Estimated band = average of the 4 skill bands (if at least 3 skills). Attendance — current month (excused absences don't count).</div></div>`;
     fill();
     box.querySelectorAll("th[data-sk]").forEach(t => t.onclick = () => { const k = t.dataset.sk; if (sortK === k) sortD = -sortD; else { sortK = k; sortD = k === "name" ? 1 : -1; } draw(); });
     box.querySelectorAll("[data-nm]").forEach(a => a.onclick = () => C().open(a.dataset.nm));

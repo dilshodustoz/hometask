@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="uz">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Speaking · Ekran</title>
+<title>Speaking · Screen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
 <script>try { document.documentElement.dataset.th = localStorage.getItem("sp_screen_th") || "dark"; } catch (e) { document.documentElement.dataset.th = "dark"; }</script>
@@ -82,8 +82,8 @@
 </head>
 <body>
 <div id="stage"><div class="big"><h1>⏳</h1></div></div>
-<div class="tools"><button id="bSnd" title="Signal">🔔</button><button id="bTh" title="Tungi / kunduzgi rejim">☀️</button><button id="bFs" title="To'liq ekran">⛶</button></div>
-<div class="snd" id="sndHint" hidden>🔔 Signal ovozi uchun ekranga bir marta bosing</div>
+<div class="tools"><button id="bSnd" title="Signal">🔔</button><button id="bTh" title="Night / day mode">☀️</button><button id="bFs" title="Full screen">⛶</button></div>
+<div class="snd" id="sndHint" hidden>🔔 Tap the screen once to enable the signal sound</div>
 <script src="../fb/firebase-app-compat.js"></script>
 <script src="../fb/firebase-database-compat.js"></script>
 <script src="../fb/config.js"></script>
@@ -141,29 +141,29 @@
     const pc = v => v == null ? "—" : Math.round(v * 100) + "%";
     const maxV = innerHeight < 900 ? 4 : 8, un = S.unused || [];
     stage.innerHTML = `<div class="sum">
-      <div class="sum-h"><h1>🎉 Dars yakuni</h1><span class="muted">${esc(les ? les.title : "")} · ${S.n} o'quvchi</span></div>
+      <div class="sum-h"><h1>🎉 Lesson summary</h1><span class="muted">${esc(les ? les.title : "")} · ${S.n} students</span></div>
       <div class="tiles">
-        <div class="tile" style="animation-delay:-1s"><b>${S.ans}</b><span>💬 javob berildi (Part 1 + 3)</span></div>
-        <div class="tile" style="animation-delay:-3s"><b>${pc(S.er)}</b><span>📈 kengaytirilgan javoblar</span></div>
-        <div class="tile" style="animation-delay:-5s"><b>${S.p2t == null ? "—" : SP.fmt(S.p2t)}</b><span>⏱ Part 2 o'rtacha (maqsad 2:00)</span></div>
-        <div class="tile" style="animation-delay:-2s"><b>${S.used}/${S.nT}</b><span>💎 target ibora ishlatildi</span></div>
+        <div class="tile" style="animation-delay:-1s"><b>${S.ans}</b><span>💬 answers given (Part 1 + 3)</span></div>
+        <div class="tile" style="animation-delay:-3s"><b>${pc(S.er)}</b><span>📈 extended answers</span></div>
+        <div class="tile" style="animation-delay:-5s"><b>${S.p2t == null ? "—" : SP.fmt(S.p2t)}</b><span>⏱ Part 2 average (target 2:00)</span></div>
+        <div class="tile" style="animation-delay:-2s"><b>${S.used}/${S.nT}</b><span>💎 target phrases used</span></div>
       </div>
       <div class="sum-body">
-        <div class="panel">${(S.top || []).length ? `<h3>🏆 Eng faol ishtirokchilar</h3><ul class="toplist">${S.top.map((n, i) => `<li>${["🥇", "🥈", "🥉"][i]} ${esc(n)}</li>`).join("")}</ul>` : ""}<h3>🎯 Keyingi safar uchun</h3><ul class="tips">${(S.tips || []).map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
-        <div class="panel"><h3>💎 Bu iboralarni hali hech kim ishlatmadi${un.length ? ` (${un.length})` : ""}</h3>${un.length ? `<div class="vgrid">${un.slice(0, maxV).map(t => `<div class="vc"><div class="e">${esc(t.e)}</div>${t.u ? `<div class="u">${esc(t.u)}</div>` : ""}${t.ex ? `<div class="x">“${hl(t.ex, t.e)}”</div>` : ""}</div>`).join("")}</div>${un.length > maxV ? `<div class="more">+ yana ${un.length - maxV} ta ibora: ${un.slice(maxV).map(t => esc(t.e)).join(" · ")}</div>` : ""}` : `<div style="font-size:1.3rem;font-weight:700">🎉 Hamma target iboralar ishlatildi!</div>`}</div>
+        <div class="panel">${(S.top || []).length ? `<h3>🏆 Most active participants</h3><ul class="toplist">${S.top.map((n, i) => `<li>${["🥇", "🥈", "🥉"][i]} ${esc(n)}</li>`).join("")}</ul>` : ""}<h3>🎯 For next time</h3><ul class="tips">${(S.tips || []).map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>
+        <div class="panel"><h3>💎 Nobody has used these phrases yet${un.length ? ` (${un.length})` : ""}</h3>${un.length ? `<div class="vgrid">${un.slice(0, maxV).map(t => `<div class="vc"><div class="e">${esc(t.e)}</div>${t.u ? `<div class="u">${esc(t.u)}</div>` : ""}${t.ex ? `<div class="x">“${hl(t.ex, t.e)}”</div>` : ""}</div>`).join("")}</div>${un.length > maxV ? `<div class="more">+ ${un.length - maxV} more phrases: ${un.slice(maxV).map(t => esc(t.e)).join(" · ")}</div>` : ""}` : `<div style="font-size:1.3rem;font-weight:700">🎉 All target phrases were used!</div>`}</div>
       </div></div>`;
   }
   function draw() {
-    if (!sess) { big(`<h1>Dars topilmadi</h1>`); return; }
+    if (!sess) { big(`<h1>Lesson not found</h1>`); return; }
     if (sess.sumOn && sess.sum) { drawSum(); return; }
-    if (sess.state === "closed") { big(`<h1>🎉 Speaking darsi yakunlandi</h1><div class="muted">Rahmat!</div>`); return; }
+    if (sess.state === "closed") { big(`<h1>🎉 Speaking class finished</h1><div class="muted">Thank you!</div>`); return; }
     const cur = sess.cur, plan = sess.plan || [], step = cur && plan[cur.i];
     // 15.12: ustozda mock topshirayotgan o'quvchi aylanmada ko'rsatilmaydi
     const mkOn = p => !!(sess.mk && sess.mk[p] && sess.mk[p].st === "on");
     const ppl = Object.keys(sess.ppl || {}).filter(p => !(sess.gone || {})[p] && !mkOn(p)), mkNow = Object.keys(sess.mk || {}).filter(p => mkOn(p) && (sess.ppl || {})[p]);
     if (!step) {
       const k = "pre|" + ppl.join(",");
-      if (k !== lastKey) { big(`<div class="muted">${esc(les ? les.title : "")}</div><h1>🗣️ Speaking aylanma</h1><div style="font-size:1.4rem">Kirganlar: <b>${ppl.length}</b></div><div class="chips">${ppl.map((p, i) => `<span style="animation-delay:-${i * 0.7}s">${esc(nm(p))} ${icon(p)}</span>`).join("")}</div><div class="muted">Kabinetdagi sinf havolasi orqali kiring. Ustoz boshlashini kuting.</div>`); lastKey = k; }
+      if (k !== lastKey) { big(`<div class="muted">${esc(les ? les.title : "")}</div><h1>🗣️ Speaking rotation</h1><div style="font-size:1.4rem">Joined: <b>${ppl.length}</b></div><div class="chips">${ppl.map((p, i) => `<span style="animation-delay:-${i * 0.7}s">${esc(nm(p))} ${icon(p)}</span>`).join("")}</div><div class="muted">Join via the class link in your cabinet. Wait for the teacher to start.</div>`); lastKey = k; }
       return;
     }
     const round = (sess.rounds || {})[step.r] || { g: [] }, ck = SP.clock(cur, step, CLS.now());
@@ -182,41 +182,41 @@
       const waiting = ppl.filter(p => !inG.has(p));
       const groups = gs.map((g, i) => {
         const R = SP.roles(g, step.h), ord = [R.c, R.e].concat(R.o);
-        const rows = ord.map(p => { const r = p === R.c ? "c" : p === R.e ? "e" : "o"; return `<div class="m ${r}">${esc(nm(p))} <span>${icon(p)}</span><span class="r">${r === "c" ? "🎤 javob beradi" : r === "e" ? "❓ so'raydi" : "👀 kuzatadi"}</span></div>`; }).join("");
+        const rows = ord.map(p => { const r = p === R.c ? "c" : p === R.e ? "e" : "o"; return `<div class="m ${r}">${esc(nm(p))} <span>${icon(p)}</span><span class="r">${r === "c" ? "🎤 answers" : r === "e" ? "❓ asks" : "👀 observes"}</span></div>`; }).join("");
         const [x, y] = L.pos[i];
         return `<div class="slot" style="left:${x}px;top:${y}px"><div class="pr" style="--fs:${L.fs}rem;--d:${5 + (i * 1.3) % 3}s;--dl:-${(i * 1.7) % 5}s"><div class="n">${i + 1}-juftlik</div>${rows}</div></div>`;
       }).join("");
       let ins;
-      if (phase === "w") ins = "📍 Juftliklar yangilandi. 💻 noutbukli o'quvchilar joyida qoladi, 📱 telefonlilar sherigining yoniga boradi.";
-      else if (phase === "o") { const nx = plan[cur.i + 1]; ins = !nx ? "🎉 Mashq yakunlandi." : nx.r === step.r ? "🔄 Rollarni almashtiring." : "⏭ Ustoz keyingi raundni boshlaydi."; }
-      else if (step.b === "p1") ins = "Part 1: 2–4 gap. Javob → sabab yoki misol → shaxsiy detal.";
+      if (phase === "w") ins = "📍 Pairs updated. 💻 Students with laptops stay in place, 📱 students with phones go to their partner.";
+      else if (phase === "o") { const nx = plan[cur.i + 1]; ins = !nx ? "🎉 Practice finished." : nx.r === step.r ? "🔄 Swap roles." : "⏭ The teacher will start the next round."; }
+      else if (step.b === "p1") ins = "Part 1: 2–4 sentences. Answer → reason or example → personal detail.";
       else if (step.b === "p3") ins = "AREA: Answer → Reason → Example → Alternative";
-      else ins = phase === "prep" ? "Qog'ozga 5–7 kalit so'z yozing. Keyin 2 daqiqa gapirasiz." : "Kartadagi barcha bandlarni yoritib, 2 daqiqa gapiring.";
+      else ins = phase === "prep" ? "Write 5–7 key words on paper. Then you will speak for 2 minutes." : "Cover all the points on the card and speak for 2 minutes.";
       // qadamlar chizig'i (raund oralarida bo'shliq)
       let st = "";
       plan.forEach((s, j) => { if (j && s.b !== plan[j - 1].b) st += "<b></b>"; st += `<i class="${j < cur.i ? "d" : j === cur.i ? "a" : ""}"></i>`; });
       const W = L.cw + 28, Hh = L.ch + 28;
-      stage.innerHTML = `<div class="top">${esc(les ? les.title : "")} · ${ppl.length} o'quvchi<div class="steps">${st}</div></div>
+      stage.innerHTML = `<div class="top">${esc(les ? les.title : "")} · ${ppl.length} students<div class="steps">${st}</div></div>
         <div class="core" id="core" style="--cw:${L.cw}px;--ch:${L.ch}px">
           <svg viewBox="-6 -6 ${W + 12} ${Hh + 12}"><path class="trk" d="${ringPath(W, Hh, 52)}"/><path class="rng" id="rng" pathLength="1000" stroke-dasharray="1000" d="${ringPath(W, Hh, 52)}"/></svg>
-          <div class="blk">${SP.BN[step.b]} · ${step.br}-raund</div><div class="sub">${step.h === 0 ? "1-yarim" : "2-yarim: rollar almashdi"}</div>
+          <div class="blk">${SP.BN[step.b]} · round ${step.br}</div><div class="sub">${step.h === 0 ? "1st half" : "2nd half: roles swapped"}</div>
           <div class="tm" id="tm"></div><div class="ph" id="ph"></div><div class="ins">${ins}</div></div>
-        ${groups}${waiting.length || mkNow.length ? `<div class="wait">${mkNow.length ? `🎤 Ustozda mock: <b>${mkNow.map(p => esc(nm(p))).join(", ")}</b>` : ""}${mkNow.length && waiting.length ? "<br>" : ""}${waiting.length ? `⏳ Keyingi raundda qo'shiladi: ${waiting.map(p => esc(nm(p))).join(", ")}` : ""}</div>` : ""}`;
+        ${groups}${waiting.length || mkNow.length ? `<div class="wait">${mkNow.length ? `🎤 Mock with the teacher: <b>${mkNow.map(p => esc(nm(p))).join(", ")}</b>` : ""}${mkNow.length && waiting.length ? "<br>" : ""}${waiting.length ? `⏳ Joins in the next round: ${waiting.map(p => esc(nm(p))).join(", ")}` : ""}</div>` : ""}`;
     }
     const tm = document.getElementById("tm"), ph = document.getElementById("ph"), core = document.getElementById("core"), rng = document.getElementById("rng");
     if (!tm) return;
     let left, total, label;
-    if (phase === "w") { left = ck.wait; total = 20; label = "📍 Joyingizga o'ting"; }
-    else if (phase === "o") { left = 0; total = 1; label = "⏱ Vaqt tugadi"; }
+    if (phase === "w") { left = ck.wait; total = 20; label = "📍 Go to your place"; }
+    else if (phase === "o") { left = 0; total = 1; label = "⏱ Time's up"; }
     else if (step.b === "p2") { const p = SP.p2phase(step, ck.el); left = p.left; total = p.k === "prep" ? step.prep : p.k === "talk" ? step.talk : Math.max(1, step.fu); label = p.k === "prep" ? "⏳ " + p.n : "🎤 " + p.n; }
-    else { left = ck.left; total = step.dur; label = "🎤 Gapirish"; }
-    if (cur.pz) label = "⏸ Pauza";
+    else { left = ck.left; total = step.dur; label = "🎤 Speaking"; }
+    if (cur.pz) label = "⏸ Paused";
     tm.textContent = SP.fmt(left); ph.textContent = label;
     core.classList.toggle("low", phase !== "w" && left <= 10);
     const frac = Math.max(0, Math.min(1, left / total));
     rng.style.strokeDashoffset = String(1000 * (1 - frac));
   }
-  if (!SID) { big("<h1>Havola noto'g'ri</h1>"); return; }
+  if (!SID) { big("<h1>Invalid link</h1>"); return; }
   CLS.db.ref("sessions/" + SID).on("value", async s => {
     sess = s.val();
     if (sess && !les) try { les = await SP.lesson(sess.test); } catch (e) {}

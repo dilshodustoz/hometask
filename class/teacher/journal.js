@@ -51,13 +51,13 @@
     if ($("jrBtn")) return;
     const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
     const b = document.createElement("button");
-    b.className = "jr-btn"; b.id = "jrBtn"; b.type = "button"; b.title = "Harakatlar jurnali";
-    b.innerHTML = `🗒 Jurnal <span class="jr-n idle" id="jrN">0</span>`;
+    b.className = "jr-btn"; b.id = "jrBtn"; b.type = "button"; b.title = "Activity log";
+    b.innerHTML = `🗒 Log <span class="jr-n idle" id="jrN">0</span>`;
     const tb = $("tbRight"); tb.insertBefore(b, tb.firstChild);
     document.body.insertAdjacentHTML("beforeend", `
       <div class="jr-dim" id="jrDim"></div>
-      <aside class="jr-panel" id="jrPanel" aria-label="Harakatlar jurnali">
-        <div class="jr-head"><h3>🗒 Harakatlar jurnali</h3><button class="jr-x" id="jrX" aria-label="Yopish">×</button></div>
+      <aside class="jr-panel" id="jrPanel" aria-label="Activity log">
+        <div class="jr-head"><h3>🗒 Activity log</h3><button class="jr-x" id="jrX" aria-label="Close">×</button></div>
         <div class="jr-body" id="jrBody"></div>
       </aside>
       <div class="jr-toast" id="jrToast"></div>`);
@@ -111,16 +111,16 @@
     if (live) {
       const L = live, t = L.state === "paused" ? L.pausedAt : now(), left = L.end ? Math.round((L.end - (L.grace || 0) - t) / 1000) : null;
       const cls = L.state === "paused" ? "warn" : L.state === "stopped" ? "stop" : "";
-      const lab = { wait: "O'quvchilar kirmoqda", run: "Test ketmoqda", paused: "Pauza", stopped: "To'xtatildi: natijalarni yuboring" }[L.state] || L.state;
+      const lab = { wait: "Students are joining", run: "Test running", paused: "Paused", stopped: "Stopped: send the results" }[L.state] || L.state;
       h += `<div class="jr-now ${cls}"><b>▶ ${esc(L.group)}: ${esc(L.title)}</b><div class="jr-m">${esc(lab)}${L.joined != null ? ` · ${L.joined} kirdi, ${L.done || 0} topshirdi` : ""}</div>` +
-        (L.state === "run" || L.state === "paused" ? `<div class="jr-big ${left < 0 ? "red" : ""}">${CLS.mmss(left)}</div><div class="jr-m">${hms(L.end - (L.grace || 0))} da tugaydi</div>` : "") +
-        `<div class="jr-btns">${L.state === "wait" ? `<button data-jr="btnStart">Boshlash</button>` : ""}` +
-        (L.state === "run" || L.state === "paused" ? `<button data-jr="btnPause">${L.state === "paused" ? "Davom ettirish" : "Pauza"}</button><button class="jr-stop" data-jr="btnStop">To'xtatish</button>` : "") +
-        (L.state === "stopped" ? `<button data-jr="btnGrade">Natijalarni yuborish</button>` : "") + `</div></div>`;
+        (L.state === "run" || L.state === "paused" ? `<div class="jr-big ${left < 0 ? "red" : ""}">${CLS.mmss(left)}</div><div class="jr-m">ends at ${hms(L.end - (L.grace || 0))}</div>` : "") +
+        `<div class="jr-btns">${L.state === "wait" ? `<button data-jr="btnStart">Start</button>` : ""}` +
+        (L.state === "run" || L.state === "paused" ? `<button data-jr="btnPause">${L.state === "paused" ? "Resume" : "Pause"}</button><button class="jr-stop" data-jr="btnStop">Stop</button>` : "") +
+        (L.state === "stopped" ? `<button data-jr="btnGrade">Send results</button>` : "") + `</div></div>`;
     }
     Object.keys(busy).forEach(id => { const b = busy[id];
-      h += `<div class="jr-now"><b><span class="jr-spin"></span>${esc(b.a)}</b><div class="jr-m">${esc(b.r || "Bajarilmoqda…")} · ${CLS.mmss((now() - b.t) / 1000)}</div></div>`; });
-    box.innerHTML = `<div class="jr-sec">Hozir davom etmoqda</div>` + (h || `<div class="jr-empty">Hozir hech narsa bajarilmayapti.</div>`);
+      h += `<div class="jr-now"><b><span class="jr-spin"></span>${esc(b.a)}</b><div class="jr-m">${esc(b.r || "Working…")} · ${CLS.mmss((now() - b.t) / 1000)}</div></div>`; });
+    box.innerHTML = `<div class="jr-sec">In progress now</div>` + (h || `<div class="jr-empty">Nothing is running right now.</div>`);
     box.querySelectorAll("[data-jr]").forEach(b => b.onclick = () => { const t = $(b.dataset.jr); if (t) t.click(); });
   }
   function drawDone() {
@@ -129,11 +129,11 @@
     let h = "", last = "";
     list.slice(0, 150).forEach(e => {
       const d = day(e.t);
-      if (d !== last) { last = d; h += `<div class="jr-sec">${d === today ? "Bugun" : d === yest ? "Kecha" : new Date(e.t).toLocaleDateString("en-GB")}</div>`; }
+      if (d !== last) { last = d; h += `<div class="jr-sec">${d === today ? "Today" : d === yest ? "Yesterday" : new Date(e.t).toLocaleDateString("en-GB")}</div>`; }
       h += `<div class="jr-card ${e.k === "bad" ? "bad" : ""}"><div class="jr-a"><span>▶ ${esc(e.a)}</span><span class="jr-t">${hm(e.t)}</span></div>` +
         (e.r ? `<div class="jr-r">${esc(e.r)}</div>` : "") + `</div>`;
     });
-    box.innerHTML = h || `<div class="jr-sec">Yakunlangan</div><div class="jr-empty">Hali yozuv yo'q.</div>`;
+    box.innerHTML = h || `<div class="jr-sec">Finished</div><div class="jr-empty">No entries yet.</div>`;
   }
 
   // ---------- avtomatik: sahifadagi xabar qutilari (".msg") ----------
@@ -158,7 +158,7 @@
     const txt = el.textContent.trim();
     if (!txt) return;
     const pending = /…\s*(\(.*\))?$/.test(txt.split("\n")[0]) || /^⏳/.test(txt);
-    const label = () => { const g = grp(), b = lastBtn && Date.now() - lastBtn.t < 120000 ? lastBtn.label : "Amal"; return (g ? g + ": " : "") + b; };
+    const label = () => { const g = grp(), b = lastBtn && Date.now() - lastBtn.t < 120000 ? lastBtn.label : "Action"; return (g ? g + ": " : "") + b; };
     if (pending) { if (st.id) step(st.id, txt); else { st.id = start(label()); st.t0 = Date.now(); step(st.id, txt); } return; }
     const bad = /^⚠️|bo'lmadi|ochilmadi|xato/i.test(txt);
     if (st.id) { end(st.id, txt, bad ? "bad" : "ok"); st.id = null; return; }
