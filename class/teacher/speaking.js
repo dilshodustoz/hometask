@@ -571,7 +571,7 @@
       const offT = s0 === "off" ? `<span class="muted" style="font-size:.78rem">${typeof lv.seen === "number" ? "oxirgi signal " + hm(lv.seen) : "uzildi"}</span>` : "";
       return `<div style="border:1px solid var(--border);border-radius:10px;padding:6px 10px;display:flex;gap:6px;align-items:center;background:var(--card,#fff)"><span>${esc(roster[k].name)}</span>${pp ? `<span>${icon(p)}</span>` : ""}${back}${offT}
         ${s0 === "gone" ? `<button class="btn btn-secondary btn-sm" data-add="${p}">Qaytarish</button>` : ""}
-        ${s0 === "wait" ? `<button class="btn btn-secondary btn-sm" data-add="${p}">Hozir qo'shish</button>` : ""}
+        ${s0 === "wait" || (s0 === "none" && step && !inG.has(p)) ? `<button class="btn btn-secondary btn-sm" data-add="${p}">Hozir qo'shish</button>` : ""}
         ${s0 === "off" || s0 === "no" ? `<button class="btn btn-secondary btn-sm" data-none="${k}">🙋 Qurilmasiz</button>` : ""}
         ${s0 === "none" ? `<button class="btn btn-secondary btn-sm" data-none="${k}" title="Qurilmasiz belgisini olib tashlash">✕</button>` : ""}
         ${s0 === "inG" || s0 === "wait" || s0 === "none" ? `<button class="btn btn-secondary btn-sm" data-mkcall="${p}" title="Mockka chaqirish (aylanmadan chiqadi)">🎤</button>` : ""}
