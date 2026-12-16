@@ -1402,7 +1402,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
 <script src="history.js"></script>
 <script src="../speaking/sp.js?v=2"></script>
 <script src="speaking.js?v=12"></script>
-<script src="integrated.js?v=1"></script>
+<script src="integrated.js?v=2"></script>
 <script src="scroll-guard.js?v=2"></script>
 <script src="mnav.js?v=4"></script>
 <script>
@@ -1688,8 +1688,8 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
     $("wOpen").classList.toggle("hide", open || !!spCur);
     const other = (open && !here && (tab === "reading" || tab === "listening" || tab === "writing" || tab === "speaking")) || (!!spCur && (tab === "reading" || tab === "listening" || tab === "writing"));
     $("otherNotice").classList.toggle("hide", !other);
-    if (other) { $("otherText").textContent = spCur && !open ? `Hozir ${CLS.GROUPS[group].name} guruhida Speaking darsi ochiq. Yangi dars ochish uchun avval uni Speaking bo'limida yoping.` : `Hozir ${CLS.GROUPS[sess.group].name} guruhida ochiq dars bor: ${sess.title}. Yangi dars ochish uchun avval uni yoping.`; }
-    document.querySelectorAll(".tab-btn").forEach(b => { const d = b.querySelector(".dot"); if (d) d.remove(); if ((open && b.dataset.tab === sess.skill) || (spCur && b.dataset.tab === "speaking")) b.insertAdjacentHTML("beforeend", '<span class="dot"></span>'); });
+    if (other) { $("otherText").textContent = spCur && !open ? (spCur.skill === "lesson" ? `An Integrated lesson is open in ${CLS.GROUPS[group].name}. To open a new lesson, first end it in the Integrated tab.` : `Hozir ${CLS.GROUPS[group].name} guruhida Speaking darsi ochiq. Yangi dars ochish uchun avval uni Speaking bo'limida yoping.`) : `Hozir ${CLS.GROUPS[sess.group].name} guruhida ochiq dars bor: ${sess.title}. Yangi dars ochish uchun avval uni yoping.`; }
+    document.querySelectorAll(".tab-btn").forEach(b => { const d = b.querySelector(".dot"); if (d) d.remove(); if ((open && b.dataset.tab === sess.skill) || (spCur && b.dataset.tab === (spCur.skill === "lesson" ? "integrated" : "speaking"))) b.insertAdjacentHTML("beforeend", '<span class="dot"></span>'); });
   }
   function drawMode() {
     document.querySelectorAll(".opt[data-mode]").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
@@ -1697,7 +1697,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
       speaker: "Audio shu sahifadan kolonkaga chalinadi, o'quvchilarda audio o'chadi. Hammada bitta umumiy vaqt.",
       mixed: "Kolonka ham chaladi, naushnikli o'quvchilar telefonda eshitadi (o'quvchi o'zi tanlaydi). Hammada bitta umumiy vaqt." }[mode];
   }
-  $("otherGo").onclick = () => showTab(sess ? sess.skill : "speaking");
+  $("otherGo").onclick = () => showTab(sess ? sess.skill : spCur && spCur.skill === "lesson" ? "integrated" : "speaking");
 
   // ---------- Home task (uy vazifasi: Reading / Listening / Writing / Speaking) ----------
   let hwAlias = {};   // NOM_YASHIR_ (30.11): test id -> o'quvchi ko'radigan nom ("Practice Test N")
@@ -2933,7 +2933,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
     offS = offL = null;
     db.ref("current/" + group).once("value").then(c => {
       const cur = c.val();
-      spCur = cur && cur.sid && cur.skill === "speaking" ? cur : null;   // Speaking darsini speaking.js boshqaradi
+      spCur = cur && cur.sid && (cur.skill === "speaking" || cur.skill === "lesson") ? cur : null;   // Speaking darsini speaking.js boshqaradi
       if (spCur) { detach(); return; }
       if (cur && cur.sid) return db.ref("sessions/" + cur.sid).get().then(s => {
         const v = s.val();
