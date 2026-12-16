@@ -7,7 +7,7 @@
   const base = "../lesson/";
   const PARTS = [["Vocab", 10], ["Grammar", 20], ["Reading", 30], ["Listening", 10], ["Writing", 10], ["Speaking", 20]];
   const IC = { Reading: "📖", Writing: "✍️", "Listening + Speaking": "🎧🗣️" };
-  const DAY = [["Mon", "📖 Reading"], ["Wed", "✍️ Writing"], ["Fri", "🎧🗣️ L + S"]];
+  const DAY = [["Lesson A", "📖 Reading"], ["Lesson B", "✍️ Writing"], ["Lesson C", "🎧🗣️ L + S"]];
   let D = null, cur = null, group = null;
   const randKey = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => "abcdefghijkmnopqrstuvwxyz23456789"[b % 33]).join("");
   const gName = () => { const g = TP().group ? TP().group() : null; return g && CLS.GROUPS[g] ? CLS.GROUPS[g].name : "group"; };
@@ -25,7 +25,7 @@
     const L = D.lessons, nx = L.find(x => x.ready) || L[0], wk = D.weeks[nx.w - 1] || ["", ""];
     $("igMain").classList.remove("muted");
     $("igMain").innerHTML = `<div class="ig-head"><div><h2>Integrated lessons</h2><div class="muted">Stage 2 · 8 weeks · 24 lessons · one topic a week</div></div></div>
-    <div class="ig-hero"><div class="card ig-next"><div class="ig-k">Next lesson · ${esc(nx.date || "")}</div><div class="ig-h">${nx.n} · ${esc(nx.title)}</div>
+    <div class="ig-hero"><div class="card ig-next"><div class="ig-k">Next lesson</div><div class="ig-h">${nx.n} · ${esc(nx.title)}</div>
       <div class="muted">Week ${nx.w} · ${esc(wk[0])} · ${IC[nx.deep] || ""} ${esc(nx.deep)} deep · 2 hours</div>${parts(nx.deep)}
       ${nx.grammar ? `<div class="ig-sm"><b>Grammar:</b> ${esc(nx.grammar)}</div>` : ""}
       <div class="ig-btns">${nx.ready ? `<button class="btn btn-primary" data-start="${nx.id}">▶ Start for ${esc(gName())}</button><a class="btn btn-secondary" target="_blank" href="${base}${nx.id}.html">👁 Preview</a>` : `<span class="badge b-mut">In preparation</span>`}</div></div>
@@ -34,8 +34,8 @@
     <h3 class="ig-mh">Course map</h3>
     ${D.weeks.map((w, i) => `<div class="ig-week"><div class="ig-wk"><b>${w[1]} Week ${i + 1}</b><span>${esc(w[0])}</span></div>${[0, 1, 2].map(j => {
       const l = L.find(x => x.w === i + 1 && x.n === i * 3 + j + 1);
-      if (!l) return `<div class="ig-l soon"><span class="ig-dl">${DAY[j][0]} · ${DAY[j][1]}</span><span class="ig-t">${i * 3 + j + 1}</span></div>`;
-      return `<div class="ig-l ${l === nx && l.ready ? "on" : l.ready ? "" : "prep"}"><span class="ig-dl">${esc(l.date || DAY[j][0])} · ${IC[l.deep] || ""} ${esc(l.deep)}</span><span class="ig-t">${l.n} · ${esc(l.title)}</span>${l.ready ? `<span class="ig-row2"><span class="ig-ok">Ready</span>${l === nx ? "" : `<button class="btn btn-secondary btn-sm" data-start="${l.id}">▶ Start</button>`}</span>` : `<span class="ig-sm muted">In preparation</span>`}</div>`;
+      if (!l) return `<div class="ig-l soon"><span class="ig-dl">${DAY[j][1]}</span><span class="ig-t">${i * 3 + j + 1}</span></div>`;
+      return `<div class="ig-l ${l === nx && l.ready ? "on" : l.ready ? "" : "prep"}"><span class="ig-dl">${IC[l.deep] || ""} ${esc(l.deep)}</span><span class="ig-t">${l.n} · ${esc(l.title)}</span>${l.ready ? `<span class="ig-row2"><span class="ig-ok">Ready</span>${l === nx ? "" : `<button class="btn btn-secondary btn-sm" data-start="${l.id}">▶ Start</button>`}</span>` : `<span class="ig-sm muted">In preparation</span>`}</div>`;
     }).join("")}</div>`).join("")}`;
   }
   function drawLive() {
