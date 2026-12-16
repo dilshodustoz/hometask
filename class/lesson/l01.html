@@ -197,7 +197,7 @@ mark.dx{background:#FFE8A3;border-radius:3px;color:#16181D}b.ans{color:var(--ok)
 <script>
 {
 // Live class mode (site): ?k=<student key>&s=<session id>  or  ?role=t&s=<session id> (teacher)
-const QP=new URLSearchParams(location.search),SID=QP.get("s")||"",KK=QP.get("k")||"",LIVE=!!(SID&&window.CLS),LT=LIVE&&/^t$/i.test(QP.get("role")||"");
+const QP=new URLSearchParams(location.search),SID=QP.get("s")||"",KK=QP.get("k")||"",LIVE=!!(SID&&window.CLS),SCR=LIVE&&!!QP.get("screen"),LT=LIVE&&!SCR&&/^t$/i.test(QP.get("role")||"");
 let LV={},SESS=null,NAME="",LPC={};
 const W=[
 ["remote learning","masofaviy ta'lim","Remote learning became normal for millions of students in 2020."],
@@ -312,7 +312,7 @@ function qHTML(i,sl,teacher,rv,my){
  const foot=teacher?`<p class="mut">Answered: ${tot} / ${LIVE?nOn():tot+2} · ${rv?"answer shown":"students can't see the answer yet"}</p>${rv?`<div class="qfb ok"><div>💡 ${sl.e}</div></div>`:""}`
   :(rv?`<div class="qfb ${ok?"ok":"bad"}"><span class="h">${ok?"🎉 Correct!":ans?"Not quite.":"Time's up."}</span><div>💡 ${sl.e}</div></div>`:`<p class="qwait">${ans?"✅ Your answer is in. Wait for your teacher.":""}</p>`);
  return `<div class="slide qslide"><div class="mut">${i+1} / ${SL.length}</div><div class="qk">${KL[sl.k]}</div>${dlg}<h2>${esc(sl.q)}</h2>${body}${foot}</div>`}
-function pres(){return `<div class="card"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0">Presentation: noun clauses</h2><div class="row" style="margin:0"><button class="btn g" id="pPrev">◀</button><button class="btn" id="pNext">${L.i<lastI?"Next ▶":"Finished"}</button>${SL[L.i].q?`<button class="btn g" id="pRv">${L.rv[L.i]?"Hide answer":"Show answer"}</button>`:""}<button class="btn g" id="pFull">⛶ Screen</button></div></div>
+function pres(){return `<div class="card"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0">Presentation: noun clauses</h2><div class="row" style="margin:0"><button class="btn g" id="pPrev">◀</button><button class="btn" id="pNext">${L.i<lastI?"Next ▶":"Finished"}</button>${SL[L.i].q?`<button class="btn g" id="pRv">${L.rv[L.i]?"Hide answer":"Show answer"}</button>`:""}<button class="btn g" id="pFull">${LIVE?"🖥 Big screen":"⛶ Screen"}</button></div></div>
 <p class="mut">When you change the slide, it changes on every student's phone too.${LIVE?"":" To test: open this page in a second window and choose \"Student\"."}</p>
 ${slideHTML(L.i,true)}<div class="dots">${SL.map((x,j)=>`<button class="dot ${j==L.i?"on":""} ${x.q?"q":""}" data-go="${j}" aria-label="${j+1}-slayd"></button>`).join("")}</div></div>`}
 const ST=["Mashhura","Javohir T.","Oygul","Sevinch S.","Islombek","Shoxsanam","Namozbek","Ruxsora"];
@@ -455,9 +455,9 @@ $("app").addEventListener("click",e=>{const b=e.target.closest("button,[data-hs]
  else if(d.bc!=null){const i=+d.bc;if(L.rv[i])return;S["sa"+i]=(S["sb"+i]||[]).map(j=>SL[i].o[j]).join(" ");save();draw()}
  else if(b.id=="pNext"){if(L.i<lastI){L.i++;setL();draw()}}
  else if(b.id=="pPrev"){if(L.i>0){L.i--;setL();draw()}}
- else if(b.id=="pRv"){L.rv[L.i]=!L.rv[L.i];if(LT&&L.rv[L.i])CLS.db.ref("sessions/"+SID+"/cnt/"+L.i).set(liveCnt(L.i,SL[L.i],1));setL();draw()}
+ else if(b.id=="pRv"){const ri=L.i;L.rv[ri]=!L.rv[ri];const on=L.rv[ri];setL();if(LT&&on)CLS.db.ref("sessions/"+SID+"/cnt/"+ri).set(liveCnt(ri,SL[ri],1));draw()}
  else if(d.go!=null){L.i=+d.go;setL();draw()}
- else if(b.id=="pFull"){$("scrL").innerHTML="";$("scrB").innerHTML=slideHTML(L.i,true);$("scr").classList.add("on")}
+ else if(b.id=="pFull"){if(LIVE){openScreen();return}$("scrL").innerHTML="";$("scrB").innerHTML=slideHTML(L.i,true);$("scr").classList.add("on")}
  else if(d.vq!=null){S["vq"+d.vq]=$("vq"+d.vq).value;save();$("vf"+d.vq).innerHTML=fbV(+d.vq)}
  else if(d.g!=null){const s=S["g"+d.g]||{n:0};s.a=$("gi"+d.g).value;s.n++;S["g"+d.g]=s;save();$("gf"+d.g).innerHTML=fbG(+d.g)}
  else if(b.id=="gownB"){S.gown=$("gown").value;save();$("gownF").innerHTML=fbOwn(S.gown)}
@@ -492,6 +492,79 @@ $("app").addEventListener("click",e=>{const b=e.target.closest("button,[data-hs]
 $("app").addEventListener("input",e=>{if(e.target.id=="wr"){S.wr=e.target.value;save()}if(e.target.id=="own"){S.own=e.target.value;save();const c=chk(S.own);$("ownSt").innerHTML=ownSt(c);$("ownB").disabled=!(c.st&&c.ws.length)}});
 $("nbB").addEventListener("click",e=>{if(LIVE){liveNext(e.currentTarget);return}const n=e.currentTarget.dataset.next;if(n){tab=n;draw();scrollTo(0,0)}});
 $("scrX").addEventListener("click",()=>$("scr").classList.remove("on"));
+// ---------- presentation window (?screen=1&s=SID): mirror to the big screen over HDMI ----------
+function openScreen(){const w=window.open(location.pathname+"?screen=1&s="+encodeURIComponent(SID)+(window.CLS?CLS.emu:""),"lessonScreen","popup,width=1280,height=760");if(w)w.focus();return w}
+function mirrorScr(){if(!LT)return;const sc=$("scr");let last="";const push=()=>{const on=sc.classList.contains("on");const v=on?JSON.stringify([$("scrB").innerHTML,$("scrL").innerHTML]):"";if(v===last)return;last=v;CLS.db.ref("sessions/"+SID+"/scr").set(on?{h:$("scrB").innerHTML,l:$("scrL").innerHTML}:null)};
+ new MutationObserver(push).observe(sc,{attributes:true,childList:true,subtree:true,characterData:true})}
+function screenMode(){
+ const css=document.createElement("style");css.textContent=`
+body.scrm{margin:0;background:#0B0B0C;overflow:hidden;height:100vh}
+body.scrm>header,body.scrm>main,body.scrm>.nextbar,body.scrm>#demoN,body.scrm>#scr{display:none!important}
+#stg{position:fixed;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center;background:#fff;border-radius:6px;overflow:hidden;font-size:34px}
+#stgIn{position:absolute;inset:0;padding:56px 72px;box-sizing:border-box}
+#stgIn .slide{background:none!important;border:0!important;padding:0!important;box-shadow:none!important;font-size:1em}
+#stgIn .slide h2{font-size:1.75em;line-height:1.15;margin:.15em 0 .5em}
+#stgIn .qslide p.mut,#stgIn .qwait,#stgIn .qcheck{display:none}
+#stgIn .qt,#stgIn .qc{font-size:.85em}
+#stgIn .partS{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:20px}
+#stgIn .partS b{font-size:3.4em;letter-spacing:-.02em}#stgIn .partS .tmr{font-size:2.2em;font-weight:800;color:var(--p,#EA580C)}
+#stgIn .scrv{height:100%;background:var(--p,#EA580C);color:#fff;margin:-56px -72px;padding:56px 72px;box-sizing:content-box}
+#stgIn .scrv ol{font-size:1.2em;line-height:1.35}#stgIn .scrv h2{font-size:1.7em;line-height:1.2;margin:0 0 .6em}#stgIn .scrv p{font-size:1.2em;line-height:1.4}#stgIn .slide>.mut:first-child{display:none}
+#stgCv{position:absolute;inset:0;width:1600px;height:900px;touch-action:none}
+#stgCv.off{pointer-events:none}
+#stg.norv .qn,#stg.norv .qbar{display:none!important}
+#stgTm{position:absolute;right:22px;top:16px;font:700 22px system-ui;color:#9CA3AF}
+#tb{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;background:rgba(24,24,27,.92);padding:8px;border-radius:999px;z-index:50;transition:opacity .3s}
+#tb.hid{opacity:0}#tb:hover{opacity:1}
+#tb button{border:0;background:transparent;color:#fff;font:600 15px system-ui;min-width:42px;height:42px;border-radius:999px;cursor:pointer;padding:0 12px}
+#tb button.on{background:#fff;color:#18181B}#tb i{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:middle}
+#tb .sep{width:1px;background:#3F3F46;margin:6px 2px}
+#blk{position:fixed;inset:0;background:#000;z-index:40;display:none}#blk.on{display:block}
+#lz{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:rgba(239,68,68,.85);box-shadow:0 0 18px 6px rgba(239,68,68,.55);pointer-events:none;display:none;z-index:5}`;
+ document.head.appendChild(css);document.body.classList.add("scrm");document.title="Lesson screen";
+ const st=document.createElement("div");st.id="stg";st.innerHTML=`<div id="stgIn"></div><div id="lz"></div><canvas id="stgCv" width="1600" height="900" class="off"></canvas><div id="stgTm"></div>`;document.body.appendChild(st);
+ const blk=document.createElement("div");blk.id="blk";document.body.appendChild(blk);
+ const COL=["#EF4444","#2563EB","#16A34A"];
+ const tb=document.createElement("div");tb.id="tb";tb.innerHTML=`<button data-k="prev" title="Previous (←)">◀</button><button data-k="next" title="Next (→ / Space)">▶</button><span class="sep"></span>
+<button data-t="none" class="on" title="Pointer (Esc)">🖱</button>${COL.map((c,i)=>`<button data-t="pen" data-c="${c}" title="Pen (P)"><i style="background:${c}"></i></button>`).join("")}<button data-t="hl" title="Highlighter (H)">🖍</button><button data-t="laser" title="Laser (L)">🔴</button><button data-t="er" title="Eraser (E)">🧽</button>
+<span class="sep"></span><button data-k="undo" title="Undo (Z)">↶</button><button data-k="clr" title="Clear slide (C)">🗑</button><button data-k="wb" title="Blank whiteboard (W)">⬜</button><button data-k="blk" title="Black screen (B)">⬛</button><button data-k="fs" title="Full screen (F)">⛶</button>`;document.body.appendChild(tb);
+ const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);st.style.transform=`translate(-50%,-50%) scale(${s})`};addEventListener("resize",fit);fit();
+ let hideT;const wake=()=>{tb.classList.remove("hid");clearTimeout(hideT);hideT=setTimeout(()=>tb.classList.add("hid"),2500)};addEventListener("mousemove",wake);wake();
+ // drawing
+ const cv=$("stgCv"),cx=cv.getContext("2d"),INK={};let tool="none",col=COL[0],cur=null,key="",wb=false;
+ const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*1600/r.width,(e.clientY-r.top)*900/r.height]};
+ const strokes=()=>INK[key]||(INK[key]=[]);
+ function redraw(){cx.clearRect(0,0,1600,900);strokes().forEach(s=>{cx.save();cx.lineCap=cx.lineJoin="round";if(s.t=="hl"){cx.globalAlpha=.32;cx.lineWidth=34;cx.strokeStyle="#FACC15";cx.globalCompositeOperation="multiply"}else if(s.t=="er"){cx.globalCompositeOperation="destination-out";cx.lineWidth=46;cx.strokeStyle="#000"}else{cx.lineWidth=6;cx.strokeStyle=s.c}cx.beginPath();s.p.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));cx.stroke();cx.restore()})}
+ function setTool(t,c){tool=t;if(c)col=c;cv.classList.toggle("off",t=="none");$("lz").style.display="none";cv.style.cursor=t=="laser"?"none":t=="none"?"":"crosshair";
+  tb.querySelectorAll("[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t==t&&(t!="pen"||b.dataset.c==col)))}
+ cv.addEventListener("pointerdown",e=>{if(tool=="laser")return;cur={t:tool,c:col,p:[pt(e)]};strokes().push(cur);cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener("pointermove",e=>{if(tool=="laser"){const r=st.getBoundingClientRect(),q=pt(e);const z=$("lz");z.style.display="block";z.style.left=q[0]+"px";z.style.top=q[1]+"px";return}if(!cur)return;cur.p.push(pt(e));redraw()});
+ addEventListener("pointerup",()=>{cur=null});
+ // navigation (teacher signed in on this computer can move slides from here too)
+ const canNav=()=>firebase.auth&&firebase.auth().currentUser;
+ function nav(d){if(!SESS||!canNav()||curPart()!="g")return;const i=Math.max(0,Math.min(lastI,(L.i||0)+d));if(i==L.i)return;L.i=i;CLS.db.ref("sessions/"+SID+"/sl/i").set(i)}
+ function act(k){if(k=="next")nav(1);else if(k=="prev")nav(-1);else if(k=="undo"){strokes().pop();redraw()}else if(k=="clr"){INK[key]=[];redraw()}
+  else if(k=="wb"){wb=!wb;render()}else if(k=="blk")blk.classList.toggle("on");else if(k=="fs"){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}}
+ tb.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.k)act(b.dataset.k);else setTool(b.dataset.t,b.dataset.c)});
+ blk.addEventListener("click",()=>blk.classList.remove("on"));
+ addEventListener("keydown",e=>{const k=e.key;if(k=="ArrowRight"||k==" "||k=="PageDown"){e.preventDefault();act("next")}else if(k=="ArrowLeft"||k=="PageUp")act("prev");
+  else if(k=="b"||k=="B")act("blk");else if(k=="f"||k=="F")act("fs");else if(k=="z"||k=="Z")act("undo");else if(k=="c"||k=="C")act("clr");else if(k=="w"||k=="W")act("wb");
+  else if(k=="p"||k=="P")setTool("pen");else if(k=="h"||k=="H")setTool("hl");else if(k=="l"||k=="L")setTool("laser");else if(k=="e"||k=="E")setTool("er");else if(k=="Escape")setTool("none")});
+ // content
+ function shrink(){const inn=$("stgIn");let f=44;inn.style.fontSize=f+"px";while(inn.scrollHeight>900&&f>16){f-=2;inn.style.fontSize=f+"px"}}
+ function render(){const inn=$("stgIn");let k;
+  if(wb){k="wb";inn.innerHTML=""}
+  else if(SESS&&SESS.scr){k="scr:"+(SESS.scr.h||"").length+":"+(SESS.scr.l||"").length;inn.innerHTML=`<div class="scrv">${SESS.scr.h||""}${SESS.scr.l?`<ol>${SESS.scr.l}</ol>`:""}</div>`}
+  else if(curPart()=="g"){k="g:"+L.i;inn.innerHTML=slideHTML(L.i,true)}
+  else{const t=TABS[PI(curPart())]||["","Lesson"];k="p:"+curPart();inn.innerHTML=`<div class="partS"><div class="mut">${esc(SESS?SESS.title||"":"")}</div><b>${t[1]}</b><div class="tmr" id="ptm">${partClock()}</div></div>`}
+  st.classList.toggle("norv",curPart()=="g"&&!wb&&!(SESS&&SESS.scr)&&!L.rv[L.i]);shrink();if(k!==key){key=k;redraw()}}
+ setInterval(()=>{const p=$("ptm");if(p)p.textContent=partClock();$("stgTm").textContent=curPart()=="g"&&SESS&&!SESS.scr&&!wb?`${(L.i||0)+1} / ${SL.length}`:""},1000);
+ let lastR="";CLS.db.ref("sessions/"+SID).on("value",s=>{SESS=s.val();if(!SESS){$("stgIn").innerHTML="<div class='partS'><b>No lesson</b></div>";return}
+  if(SESS.state=="closed"){$("stgIn").innerHTML="<div class='partS'><b>Thank you! 👋</b></div>";return}
+  L={i:0,rv:{}};if(SESS.sl){L.i=SESS.sl.i||0;L.rv=SESS.sl.rv||{}}
+  const sig=JSON.stringify([SESS.part,SESS.sl,SESS.cnt,SESS.scr]);if(sig!==lastR){lastR=sig;render()}});
+}
+
 // ---------- live class layer ----------
 const PI=t=>TABS.findIndex(x=>x[0]==t);
 const mmss=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
@@ -531,6 +604,7 @@ let lastPart=null,lastSl="",lastCnt="",rdT=0;
 function busyInput(){const a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
 function softDraw(){if(busyInput()){tabs();return}const y=scrollY;draw();scrollTo(0,y)}
 function liveStart(){
+ if(SCR){screenMode();return}
  const st=document.createElement("style");st.textContent=`.lvs{border:2px solid #FFD9C2}.lvTop{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.lvP{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:2px 0}.lvP .tm{color:var(--p,#EA580C)}.lvP .ov{color:#DC2626}.lvP .pl{font-size:18px;color:#71717A;font-weight:700}.lvR{display:flex;align-items:center;gap:14px}.lvN{border:0;border-radius:999px;background:#18181B;color:#fff;font:600 15px inherit;font-family:inherit;padding:16px 22px;cursor:pointer}.sm{font-size:13px}.lvc{display:flex;flex-direction:column;align-items:center;background:#FFF1E6;border-radius:16px;padding:8px 16px}.lvc b{font-size:26px}.lvc span{font-size:12px;color:#9A3412}.lvw{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.lvw span{background:#F4F4F5;border-radius:999px;padding:5px 12px;font-size:14px}.lvw span.late{background:#FEE2E2;color:#B91C1C;font-weight:600}.lvw span.ok{background:#DCFCE7;color:#166534}.lvw i{font-style:normal;opacity:.7}`;document.head.appendChild(st);
  if(QP.get("embed")){const tb=document.querySelector(".topb");if(tb)tb.style.display="none";document.body.style.background="transparent"}
  const dn=$("demoN");if(dn)dn.style.display="none";const rl=document.querySelector(".role");if(rl)rl.style.display="none";
@@ -543,6 +617,7 @@ function liveStart(){
   else if(sl!==lastSl||cn!==lastCnt){if(tab=="g")softDraw();else tabs()}
   lastSl=sl;lastCnt=cn};
  if(LT){
+  mirrorScr();
   firebase.auth().onAuthStateChanged(u=>{if(!u){$("app").innerHTML=`<div class="card"><h2>Please sign in</h2><p class="mut">Open the teacher page (IELTS Practice) and sign in, then open this lesson again from the Integrated tab.</p></div>`;return}
    db.ref("sessions/"+SID).on("value",onSess);
    db.ref("live/"+SID).on("value",s=>{LV=s.val()||{};const now=Date.now();if(now-rdT>1500){rdT=now;softDraw()}else{clearTimeout(liveStart.t);liveStart.t=setTimeout(()=>{rdT=Date.now();softDraw()},1500)}})});

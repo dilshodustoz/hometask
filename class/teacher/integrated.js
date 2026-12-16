@@ -16,7 +16,8 @@
     const box = $("igBox"); if (!box || box.dataset.ok) return; box.dataset.ok = 1;
     box.innerHTML = `<div id="igMain" class="muted">Loading…</div><div class="msg" id="igMsg"></div>`;
     box.addEventListener("click", e => {
-      const b = e.target.closest("button[data-start],button#igEnd"); if (!b) return;
+      const b = e.target.closest("button[data-start],button#igEnd,button#igScr"); if (!b) return;
+      if (b.id === "igScr") { const w = window.open(`${base}${cur.test || "l01"}.html?screen=1&s=${encodeURIComponent(cur.sid)}${CLS.emu}`, "lessonScreen", "popup,width=1280,height=760"); if (w) w.focus(); return; }
       if (b.id === "igEnd") endLesson(); else startLesson(b.dataset.start);
     });
   }
@@ -42,7 +43,7 @@
     const url = `${base}${cur.test || "l01"}.html?role=t&embed=1&s=${encodeURIComponent(cur.sid)}${CLS.emu}`;
     if ($("igFrame") && $("igFrame").dataset.sid === cur.sid) return;
     $("igMain").classList.remove("muted");
-    $("igMain").innerHTML = `<div class="ig-livebar"><span class="muted">${esc(gName())} · lesson is on</span><span style="flex:1"></span><a class="btn btn-secondary btn-sm" target="_blank" href="${url.replace("&embed=1", "")}">⧉ Open on another screen</a><button class="btn btn-secondary btn-sm" id="igEnd">■ End lesson</button></div>
+    $("igMain").innerHTML = `<div class="ig-livebar"><span class="muted">${esc(gName())} · lesson is on</span><span style="flex:1"></span><button class="btn btn-primary btn-sm" id="igScr">🖥 Open presentation window</button><a class="btn btn-secondary btn-sm" target="_blank" href="${url.replace("&embed=1", "")}">⧉ Teacher view in new tab</a><button class="btn btn-secondary btn-sm" id="igEnd">■ End lesson</button></div>
     <iframe id="igFrame" data-sid="${esc(cur.sid)}" src="${url}" title="Lesson"></iframe>`;
     fit();
   }
