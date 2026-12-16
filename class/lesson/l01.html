@@ -181,7 +181,7 @@ mark.dx{background:#FFE8A3;border-radius:3px;color:#16181D}b.ans{color:var(--ok)
 </head>
 <body>
 <header><div class="w">
-  <div class="topb"><div class="logo">1</div><div class="tt"><b>Online learning: Learning without walls</b><span>Week 1 · Education · Lesson 1 · 21 December</span></div>
+  <div class="topb"><div class="logo">1</div><div class="tt"><b>Online learning: Learning without walls</b><span>Week 1 · Education · Lesson 1</span></div>
   <div class="role"><button id="rS" class="on">Student</button><button id="rT">Teacher</button></div></div>
   <nav class="tabs" id="tabs"></nav>
 </div></header>
@@ -425,7 +425,7 @@ function listen(){const done=!!S.ld;return `<div class="card"><h2>Part 1: Online
 <div class="row"><button class="btn" id="lDone">Check</button></div>
 ${done?`<h3>Transcript</h3><div class="note" style="white-space:pre-line">${esc(LS).replace(/(twelve weeks|Tuesday|two hundred and ten pounds)/g,"<mark>$1</mark>")}</div><p class="mut">Yellow = distractors: said first, then corrected.</p>`:""}</div>`}
 function write(){const t=S.wr||"";const c1=/(^|[.!?]\s+)what\b[^.!?]*\bis\b/i.test(t),c2=/(^|[.!?]\s+)whether\b/i.test(t);const ws=kws(t);return `<div class="card"><h2>Write 2–3 sentences: Is online learning suitable for everyone?</h2>
-<p class="mut">Rules: one <b>What … is …</b> sentence, one <b>Whether …</b> sentence and at least 2 of today's words. Wednesday is the long writing day; today is short.</p>
+<p class="mut">Rules: one <b>What … is …</b> sentence, one <b>Whether …</b> sentence and at least 2 of today's words. The next lesson is the long writing day; today is short.</p>
 <textarea id="wr" placeholder="Write here…">${esc(t)}</textarea>
 <div class="chips"><span class="chip ${c1?"used":""}">What … is …</span><span class="chip ${c2?"used":""}">Whether …</span><span class="chip ${ws.length>=2?"used":""}">Words: ${ws.length}/2${ws.length?" ("+esc(ws.join(", "))+")":""}</span></div>
 <div class="row"><button class="btn" id="wrB">Check and send to the board</button></div>${S.wrS?`<div class="fb ${c1&&c2&&ws.length>=2?"ok":"bad"}">${c1&&c2&&ws.length>=2?"All rules done. Claude will check grammar this evening.":"Not all rules are done yet. Look at the chips that are not green."}</div>`:""}</div>`}
@@ -433,12 +433,12 @@ function speak(){const u=S.su||{};return `<div class="card"><h2>Speaking carouse
 <h3>Part 1</h3><ol>${SP.p1.map(q=>`<li>${esc(q)}</li>`).join("")}</ol><h3>Part 3</h3><ol>${SP.p3.map(q=>`<li>${esc(q)}</li>`).join("")}</ol>
 <h3>Your partner used (tap)</h3><div class="chips">${SP.w.concat(SP.s).map(x=>`<button class="chip ${u[x]?"used":""}" data-su="${esc(x)}">${esc(x)}</button>`).join("")}</div>
 <p class="mut">Ticked: ${Object.keys(u).filter(k=>u[k]).length}. Your teacher sees this result.</p></div>`}
-function home(){return `<div class="card"><h2>Homework (due 23 December)</h2><table><tr><th>Task</th><th>Time</th><th>Proof</th></tr>
+function home(){return `<div class="card"><h2>Homework (due before the next lesson)</h2><table><tr><th>Task</th><th>Time</th><th>Proof</th></tr>
 <tr><td>15 words for Lesson 2 (Vocabulary game): <b>University or vocational training</b></td><td>15 min</td><td>Game result + check at the start of class</td></tr>
 <tr><td>Personal Drill: from today's mistakes + what/whether sentence cards</td><td>20 min</td><td>Auto score; Claude checks free sentences</td></tr>
 <tr><td>Article (during the week): VOA Learning English, education</td><td>25 min</td><td>5-question quiz + 3-sentence summary + 3 words</td></tr>
 <tr><td>Podcast + shadowing (during the week)</td><td>25 min</td><td>Quiz + 60-second voice summary + 1-minute shadowing</td></tr></table>
-<p class="mut">The article and podcast links will appear in your kabinet on 21 December.</p></div>`}
+<p class="mut">The article and podcast links will appear in your kabinet after the lesson.</p></div>`}
 function board(){const sel=S.bs||[];return `<div class="card"><h2>Sentence board (anonymous)</h2><p class="mut">Students' sentences arrive here. The tag shows only whether the structure is there, not grammar accuracy. Pick 4–5 (2 good, 2–3 with mistakes) and show them on the screen.</p>
 <div class="row"><b>Selected: ${sel.length}</b><button class="btn" id="bShow" ${sel.length?"":"disabled"}>Show on screen</button><button class="btn g" id="bClr">Clear</button></div>
 <div class="board" style="margin-top:12px">${BRD().map((b,i)=>`<button class="sent ${sel.includes(i)?"on":""}" data-b="${i}"><span class="tag ${b[1]?"ok":"bad"}">${b[1]?"structure ✓":"check"}</span>${esc(b[0])}</button>`).join("")}${S.gown?`<button class="sent" disabled><span class="tag ok">you</span>${esc(S.gown)}</button>`:""}</div></div>`}
