@@ -448,6 +448,7 @@ $("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-t]"
 ["rS","rT"].forEach(id=>$(id).addEventListener("click",()=>{role=id=="rS"?"S":"T";$("rS").classList.toggle("on",role=="S");$("rT").classList.toggle("on",role=="T");draw()}));
 if(LT||/[?&]role=t/i.test(location.search)){role="T";$("rS").classList.remove("on");$("rT").classList.add("on")}
 $("app").addEventListener("click",e=>{const b=e.target.closest("button,[data-hs]");if(!b)return;const d=b.dataset;
+ if(b.id=="lvNext"){liveNext(b);return}
  if(d.sa!=null){if(L.rv[d.sa]||S["sa"+d.sa]!=null)return;S["sa"+d.sa]=+d.o;save();draw()}
  else if(d.bt!=null){const k="sb"+d.bt;if(S["sa"+d.bt]!=null)return;S[k]=(S[k]||[]).concat(+d.o);save();draw()}
  else if(d.bx!=null){const k="sb"+d.bx;if(S["sa"+d.bx]!=null||L.rv[d.bx])return;(S[k]||[]).splice(+d.n,1);save();draw()}
@@ -506,15 +507,17 @@ function curPart(){return SESS&&SESS.part||"v"}
 function partClock(){if(!SESS||!SESS.partAt)return "";const t=TABS[PI(curPart())],el=(CLS.now()-SESS.partAt)/1000,pl=(+t[2]||0)*60;return pl?`${mmss(el)} / ${mmss(pl)}`:mmss(el)}
 function lessonClock(){return SESS&&SESS.startAt?mmss((CLS.now()-SESS.startAt)/1000)+" / 120:00":""}
 function liveStrip(){if(!SESS)return `<div class="card"><b>Connecting…</b></div>`;
- const p=curPart(),t=TABS[PI(p)],st=studs(),on=st.filter(x=>x.on),dn=on.filter(x=>x.S.dn&&x.S.dn[p]);
- const over=SESS.partAt&&+t[2]&&(CLS.now()-SESS.partAt)/1000>+t[2]*60;
- const wait=on.filter(x=>!(x.S.dn&&x.S.dn[p]));
- return `<div class="card lvs"><div class="row" style="justify-content:space-between;margin:0;align-items:center"><div><div class="mut">Class is on</div><b style="font-size:20px">${t[1]}</b> <span class="mut">⏱ ${partClock()} · lesson ${lessonClock()}</span></div>
-<div class="lvc"><b>${dn.length}/${on.length}</b><span>done</span></div></div>
-${wait.length?`<div class="lvw">${wait.map(x=>`<span class="${over?"late":""}">${esc(x.n)}${x.part&&x.part!=p?` <i>(${esc((TABS[PI(x.part)]||[0,"?"])[1])})</i>`:""}</span>`).join("")}</div>`:on.length?`<div class="lvw"><span class="ok">Everyone is done ✓</span></div>`:`<p class="mut">No students yet. They join from their usual class link.</p>`}</div>`}
+ const p=curPart(),pi=PI(p),t=TABS[pi],st=studs(),on=st.filter(x=>x.on),dn=on.filter(x=>x.S.dn&&x.S.dn[p]);
+ const pl=(+t[2]||0)*60,el=SESS.partAt?(CLS.now()-SESS.partAt)/1000:0,over=pl&&el>pl;
+ const wait=on.filter(x=>!(x.S.dn&&x.S.dn[p]));const nx=TABS[pi+1];
+ const ti=PI(tab),away=ti>=0&&tab!=p;
+ const btn=away?`<button class="lvN" id="lvNext" data-go="${tab}">Move class to ${TABS[ti][1]} ▶</button>`:nx?`<button class="lvN" id="lvNext" data-go="${nx[0]}">Next part for all: ${nx[1]} ▶</button>`:"";
+ return `<div class="card lvs"><div class="lvTop"><div class="lvL"><div class="mut sm">🟢 LIVE · ${esc(SESS.title||"")}</div><div class="lvP">${t[1]} <span class="${over?"ov":"tm"}">${mmss(el)}</span>${pl?`<span class="pl"> / ${mmss(pl)}</span>`:""}</div><div class="mut sm">Lesson ${lessonClock()} · ${on.length} student${on.length==1?"":"s"} online</div></div>
+<div class="lvR"><div class="lvc"><b>${dn.length}/${on.length}</b><span>done</span></div>${btn}</div></div>
+${wait.length?`<div class="lvw">${wait.map(x=>`<span class="${over?"late":""}">${esc(x.n)}${over?` · ${Math.ceil((el-pl)/60)} min over`:""}${x.part&&x.part!=p?` <i>(${esc((TABS[PI(x.part)]||[0,"?"])[1])})</i>`:""}</span>`).join("")}</div>`:on.length?`<div class="lvw"><span class="ok">Everyone is done ✓</span></div>`:`<p class="mut sm" style="margin:10px 0 0">No students yet. They join with the usual class button.</p>`}</div>`}
 function progLive(){const st=studs(),pp=TABS.filter(x=>x[0]!="h");return `<div class="card"><h2>Who is where</h2><p class="mut">✓ = pressed "I'm done" for that part. Green dot = online now.</p><div class="scroll"><table><tr><th>Student</th><th>Now on</th>${pp.map(x=>`<th>${x[1]}</th>`).join("")}</tr>${st.map(x=>`<tr><td>${x.on?"🟢":"⚪"} ${esc(x.n)}</td><td>${esc((TABS[PI(x.part)]||[0,"—"])[1])}</td>${pp.map(t=>`<td>${x.S.dn&&x.S.dn[t[0]]?"✓":"<span class=mut>—</span>"}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="9" class="mut">No students yet.</td></tr>`}</table></div></div>`}
 function liveTabs(){const nb=$("nb"),B=$("nbB"),p=curPart(),pi=PI(p);delete B.dataset.go;delete B.dataset.next;nb.style.display="";
- if(LT){const ti=PI(tab);if(ti>=0&&tab!=p){$("nbT").textContent=`Class is on: ${TABS[pi][1]} · ⏱ ${partClock()}`;B.textContent=`Move class to ${TABS[ti][1]} ▶`;B.dataset.go=tab}
+ if(LT){nb.style.display="none";return;const ti=PI(tab);if(ti>=0&&tab!=p){$("nbT").textContent=`Class is on: ${TABS[pi][1]} · ⏱ ${partClock()}`;B.textContent=`Move class to ${TABS[ti][1]} ▶`;B.dataset.go=tab}
   else if(ti<0){$("nbT").textContent=`Class is on: ${TABS[pi][1]}`;B.textContent=`Back to ${TABS[pi][1]}`;B.dataset.back=p}
   else{delete B.dataset.back;$("nbT").textContent=`${TABS[pi][1]} · ⏱ ${partClock()}`;if(pi<TABS.length-1){B.textContent=`Next part for all: ${TABS[pi+1][1]} ▶`;B.dataset.go=TABS[pi+1][0]}else{nb.style.display="none"}}return}
  document.querySelectorAll("#tabs button[data-t]").forEach(b=>{const i=PI(b.dataset.t);if(i>pi){b.disabled=true;b.style.opacity=.35}});
@@ -528,7 +531,8 @@ let lastPart=null,lastSl="",lastCnt="",rdT=0;
 function busyInput(){const a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
 function softDraw(){if(busyInput()){tabs();return}const y=scrollY;draw();scrollTo(0,y)}
 function liveStart(){
- const st=document.createElement("style");st.textContent=`.lvs{border:2px solid var(--p,#EA580C)}.lvc{display:flex;flex-direction:column;align-items:center;background:#FFF1E6;border-radius:16px;padding:8px 16px}.lvc b{font-size:26px}.lvc span{font-size:12px;color:#9A3412}.lvw{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.lvw span{background:#F4F4F5;border-radius:999px;padding:5px 12px;font-size:14px}.lvw span.late{background:#FEE2E2;color:#B91C1C;font-weight:600}.lvw span.ok{background:#DCFCE7;color:#166534}.lvw i{font-style:normal;opacity:.7}`;document.head.appendChild(st);
+ const st=document.createElement("style");st.textContent=`.lvs{border:2px solid #FFD9C2}.lvTop{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.lvP{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:2px 0}.lvP .tm{color:var(--p,#EA580C)}.lvP .ov{color:#DC2626}.lvP .pl{font-size:18px;color:#71717A;font-weight:700}.lvR{display:flex;align-items:center;gap:14px}.lvN{border:0;border-radius:999px;background:#18181B;color:#fff;font:600 15px inherit;font-family:inherit;padding:16px 22px;cursor:pointer}.sm{font-size:13px}.lvc{display:flex;flex-direction:column;align-items:center;background:#FFF1E6;border-radius:16px;padding:8px 16px}.lvc b{font-size:26px}.lvc span{font-size:12px;color:#9A3412}.lvw{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.lvw span{background:#F4F4F5;border-radius:999px;padding:5px 12px;font-size:14px}.lvw span.late{background:#FEE2E2;color:#B91C1C;font-weight:600}.lvw span.ok{background:#DCFCE7;color:#166534}.lvw i{font-style:normal;opacity:.7}`;document.head.appendChild(st);
+ if(QP.get("embed")){const tb=document.querySelector(".topb");if(tb)tb.style.display="none";document.body.style.background="transparent"}
  const dn=$("demoN");if(dn)dn.style.display="none";const rl=document.querySelector(".role");if(rl)rl.style.display="none";
  const db=CLS.db;
  const onSess=s=>{SESS=s.val();if(!SESS){$("app").innerHTML=`<div class="card"><h2>This lesson is not open</h2></div>`;return}
@@ -542,7 +546,7 @@ function liveStart(){
   firebase.auth().onAuthStateChanged(u=>{if(!u){$("app").innerHTML=`<div class="card"><h2>Please sign in</h2><p class="mut">Open the teacher page (IELTS Practice) and sign in, then open this lesson again from the Integrated tab.</p></div>`;return}
    db.ref("sessions/"+SID).on("value",onSess);
    db.ref("live/"+SID).on("value",s=>{LV=s.val()||{};const now=Date.now();if(now-rdT>1500){rdT=now;softDraw()}else{clearTimeout(liveStart.t);liveStart.t=setTimeout(()=>{rdT=Date.now();softDraw()},1500)}})});
-  setInterval(()=>{if(SESS)tabs();const c=document.querySelector(".lvs .mut");if(c&&!busyInput()&&SESS)softDraw()},15000);
+  setInterval(()=>{const c=document.querySelector(".lvs");if(c&&SESS){const t=document.createElement("div");t.innerHTML=liveStrip();c.replaceWith(t.firstElementChild)}},1000);
   return}
  if(!/^[A-Za-z0-9_-]{6,20}$/.test(KK)){$("app").innerHTML=`<div class="card"><h2>⛔ Wrong link</h2><p class="mut">Enter again from your kabinet.</p></div>`;return}
  const me=db.ref("live/"+SID+"/"+KK);
