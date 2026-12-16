@@ -1613,5 +1613,45 @@ async function afterSubmit() {
 })();
 </script>
 
+<!-- CL_HLRES_ (11.12): darsdagi test natijasida (kabinet ?cls=) o'quvchining darsda qilgan highlightlari matnda ko'rinadi (Firebase live/<sid>/<k>/ans h1..h16) -->
+<script>
+(function () {
+  const P = new URLSearchParams(location.search), SID = P.get("cls") || "", K = P.get("k") || "";
+  if (!SID || !K || typeof renderPassage !== "function") return;
+  const DB = "https://dilshod-ielts-class-default-rtdb.europe-west1.firebasedatabase.app";
+  const norm = s => String(s || "").replace(/\s+/g, " ").trim();
+  const H = {};
+  function box() { return document.querySelector("#passage-container .passage-text"); }
+  function wrap(b, t, cut) {
+    const w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), nodes = []; let full = "";
+    while (w.nextNode()) { const nd = w.currentNode; if (nd.parentElement.closest('.dz, mark')) continue; nodes.push([nd, full.length]); full += nd.nodeValue; }
+    const tn = norm(t); if (!tn) return;
+    let nf = "", mp = [];
+    for (let k = 0; k < full.length; k++) { if (/\s/.test(full[k])) { if (nf && nf[nf.length - 1] !== " ") { nf += " "; mp.push(k); } } else { nf += full[k]; mp.push(k); } }
+    const j = nf.indexOf(tn); if (j < 0) return;
+    let i = mp[j], ie = mp[j + tn.length - 1];
+    if (cut) { const mm = /[.!?]["”’)]?(?=\s|$)/g; mm.lastIndex = ie + 1; const f = mm.exec(full); if (f && f.index - ie < 400) ie = f.index + f[0].length - 1; }
+    const at = pos => { for (let q = nodes.length - 1; q >= 0; q--) if (nodes[q][1] <= pos) return [nodes[q][0], pos - nodes[q][1]]; return null; };
+    const s = at(i), e = at(ie); if (!s || !e) return;
+    try {
+      const r = document.createRange(); r.setStart(s[0], s[1]); r.setEnd(e[0], e[1] + 1);
+      const m = document.createElement("mark"); m.className = "user-hl-yellow cl-hl"; m.title = "Darsda belgilagan joyingiz";
+      if (r.startContainer === r.endContainer) r.surroundContents(m); else { m.appendChild(r.extractContents()); r.insertNode(m); }
+    } catch (x) {}
+  }
+  const rp0 = renderPassage;
+  renderPassage = function (p) { const o = rp0.apply(this, arguments); try { const b = box(); if (b) (H[p] || []).forEach(h => wrap(b, h.t, h.cut)); } catch (e) {} return o; };
+  fetch(DB + "/live/" + encodeURIComponent(SID) + "/" + encodeURIComponent(K) + "/ans.json").then(r => r.ok ? r.json() : null).then(v => {
+    if (!v || typeof v !== "object") return;
+    let n = 0;
+    Object.keys(v).filter(k => /^h\d+$/.test(k)).sort((a, b) => a.slice(1) - b.slice(1)).forEach(k => {
+      const m = /^(\d)\|(.*)$/.exec(String(v[k])); if (!m) return;
+      (H[m[1]] = H[m[1]] || []).push({ t: m[2], cut: m[2].length >= 76 }); n++;
+    });
+    if (!n) return;
+    const b = box(); if (b && H[curPart]) H[curPart].forEach(h => wrap(b, h.t, h.cut));
+  }).catch(() => {});
+})();
+</script>
 </body>
 </html>

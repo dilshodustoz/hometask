@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Shaxsiy kabinet · Dilshod ustoz</title>
+<title>Student Cabinet · Teacher Dilshod</title>
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
@@ -237,61 +237,61 @@
 <body>
 <header>
   <div class="top">
-    <img class="brand" src="logo.png" alt="Dilshod ustoz">
-    <div class="nm"><div class="who" id="who">Yuklanmoqda…</div><div class="sub">Shaxsiy kabinet · Dilshod ustoz</div></div>
-    <a class="cls hide" id="cls" href="#" title="Onlayn darsdagi testga kirish">🎓 <span class="l">Darsga kirish</span><span class="s">Dars</span></a>
-    <button class="bell" id="sync" title="Yangilash">↻</button>
-    <button class="bell" id="bell" title="Xabarlar"><svg class="dm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M22 3 9.2 10.8"/><path d="M22 3 15 21l-5.8-10.2L2 7.5 22 3Z"/></svg><b id="bellN" class="hide">0</b></button>
-    <button class="bell hide" id="keyB" title="Kirish kodim">🔑</button>
-    <button class="out" id="out" title="Bu qurilmadan chiqish"><span class="l">Chiqish</span><span class="s">🚪</span></button>
+    <img class="brand" src="logo.png" alt="Teacher Dilshod">
+    <div class="nm"><div class="who" id="who">Loading…</div><div class="sub">Student Cabinet · Teacher Dilshod</div></div>
+    <a class="cls hide" id="cls" href="#" title="Join the in-class test">🎓 <span class="l">Join class</span><span class="s">Class</span></a>
+    <button class="bell" id="sync" title="Refresh">↻</button>
+    <button class="bell" id="bell" title="Messages"><svg class="dm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M22 3 9.2 10.8"/><path d="M22 3 15 21l-5.8-10.2L2 7.5 22 3Z"/></svg><b id="bellN" class="hide">0</b></button>
+    <button class="bell hide" id="keyB" title="My login code">🔑</button>
+    <button class="out" id="out" title="Log out of this device"><span class="l">Log out</span><span class="s">🚪</span></button>
   </div>
   <nav>
-    <button data-tab="tasks" class="on">📋 Vazifalar</button>
-    <button data-tab="res">📊 Natijalar</button>
-    <button data-tab="mat">📚 Materiallar</button>
-    <button data-tab="soz" class="hide" id="szTab">🧠 So'zlar</button>
-    <button class="thm" id="thm" type="button" title="Tungi rejim" aria-label="Tungi rejim">🌙</button>
+    <button data-tab="tasks" class="on">📋 Tasks</button>
+    <button data-tab="res">📊 Results</button>
+    <button data-tab="mat">📚 Materials</button>
+    <button data-tab="soz" class="hide" id="szTab">🧠 Words</button>
+    <button class="thm" id="thm" type="button" title="Dark mode" aria-label="Dark mode">🌙</button>
   </nav>
 </header>
 <main>
-  <div class="tvbar hide" id="tvBar">👁 <b>Ustoz ko'rinishi.</b> <span id="tvN"></span> kabinetini o'quvchi ko'rganidek ko'ryapsiz. Faqat ko'rish: xabarlar «o'qildi» bo'lmaydi, «Oxirgi kirish» o'zgarmaydi.</div>
-  <div class="onb hide" id="onb"><div class="oh"><img class="oi" src="icon-192.png" alt=""><div><b id="onbH">📲 Kabinetni ilova qilib o'rnating</b><div class="ot" id="onbT">Bitta tugma: kabinet telefoningiz ekraniga ilova bo'lib qo'shiladi va yangi vazifa, natija kelganda bildirishnoma keladi.</div></div></div>
-    <button class="ob" id="onbGo">📲 Ilova sifatida o'rnatish</button><button class="ol" id="onbNo">Allaqachon o'rnatganman</button></div>
+  <div class="tvbar hide" id="tvBar">👁 <b>Teacher view.</b> You are seeing <span id="tvN"></span>'s cabinet as the student sees it. View only: messages are not marked "read" and "Last login" does not change.</div>
+  <div class="onb hide" id="onb"><div class="oh"><img class="oi" src="icon-192.png" alt=""><div><b id="onbH">📲 Install the cabinet as an app</b><div class="ot" id="onbT">One tap: the cabinet is added to your phone's home screen as an app, and you get a notification when a new task or result arrives.</div></div></div>
+    <button class="ob" id="onbGo">📲 Install as an app</button><button class="ol" id="onbNo">I've already installed it</button></div>
   <div id="upd" class="upd hide"></div>
   <section id="tasks"></section>
   <section id="res" class="hide"></section>
   <section id="mat" class="hide"></section>
   <section id="soz" class="hide"></section>
-  <div class="pushc hide" id="push"><div class="pt"><b id="pushH">🔔 Telefonga bildirishnoma</b><span class="mt" id="pushT">Yangi vazifa, dars natijasi, feedback va eslatma kelganda telefoningiz ovoz bilan xabar beradi (kabinet yopiq bo'lsa ham).</span></div>
-    <div class="pb"><button class="btn" id="pushOn">🔔 Yoqish</button><button class="btn sec hide" id="pushTest">Sinab ko'rish</button><button class="btn sec hide" id="pushOff">O'chirish</button></div></div>
-  <div class="a2hs" id="a2hs"><span id="a2hsT">📱 Kabinetni telefon ekraniga qo'shib qo'ying: Android'da Chrome → ⋮ → <b>Bosh ekranga qo'shish</b> (yoki <b>Ilovani o'rnatish</b>), iPhone'da Safari → <b>Ulashish</b> → <b>Add to Home Screen</b>. Noutbukda manzil satridagi o'rnatish belgisini bosing yoki shunchaki saytni xatcho'pga qo'shing.</span>
-    <div><button class="btn inst hide" id="inst">📲 Ilova qilib o'rnatish</button></div></div>
-  <button class="setb hide" id="setB">⚙️ Sozlamalar</button>
+  <div class="pushc hide" id="push"><div class="pt"><b id="pushH">🔔 Phone notifications</b><span class="mt" id="pushT">Your phone will alert you with a sound when a new task, class result, feedback or reminder arrives (even when the cabinet is closed).</span></div>
+    <div class="pb"><button class="btn" id="pushOn">🔔 Turn on</button><button class="btn sec hide" id="pushTest">Send a test</button><button class="btn sec hide" id="pushOff">Turn off</button></div></div>
+  <div class="a2hs" id="a2hs"><span id="a2hsT">📱 Add the cabinet to your phone's home screen: on Android, Chrome → ⋮ → <b>Add to Home screen</b> (or <b>Install app</b>); on iPhone, Safari → <b>Share</b> → <b>Add to Home Screen</b>. On a laptop, click the install icon in the address bar or simply bookmark the site.</span>
+    <div><button class="btn inst hide" id="inst">📲 Install as an app</button></div></div>
+  <button class="setb hide" id="setB">⚙️ Settings</button>
 </main>
-<div id="drawer" class="hide"><div class="dbg" id="dBg"></div><div class="dp"><div class="dh"><b style="display:inline-flex;align-items:center;gap:8px"><svg class="dm" style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M22 3 9.2 10.8"/><path d="M22 3 15 21l-5.8-10.2L2 7.5 22 3Z"/></svg> Xabarlar</b><button class="btn sec" id="dX">✕</button></div><div class="db" id="notes"></div>
-  <form class="cmp hide" id="cmp"><textarea id="cmpT" rows="1" maxlength="1000" placeholder="Ustozga yozish…" aria-label="Ustozga xabar"></textarea><button class="btn" id="cmpGo" type="submit">Yuborish</button></form></div></div>
-<div id="modal" class="hide"><div class="bar"><b id="mT" style="flex:1">Feedback</b><button class="btn sec" id="mX">✕ Yopish</button></div><iframe id="mF" sandbox="allow-same-origin allow-popups"></iframe><iframe id="mP" class="hide" allow="fullscreen" title="Material"></iframe></div>
-<div id="cover"><div class="card"><h3 style="margin:0 0 6px;font-size:1.1rem;color:var(--ink);text-transform:none;letter-spacing:0" id="cT">⏳ Yuklanmoqda…</h3><div class="mt" id="cB">Bir soniya kuting.</div></div></div>
+<div id="drawer" class="hide"><div class="dbg" id="dBg"></div><div class="dp"><div class="dh"><b style="display:inline-flex;align-items:center;gap:8px"><svg class="dm" style="width:20px;height:20px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M22 3 9.2 10.8"/><path d="M22 3 15 21l-5.8-10.2L2 7.5 22 3Z"/></svg> Messages</b><button class="btn sec" id="dX">✕</button></div><div class="db" id="notes"></div>
+  <form class="cmp hide" id="cmp"><textarea id="cmpT" rows="1" maxlength="1000" placeholder="Write to the teacher…" aria-label="Message to the teacher"></textarea><button class="btn" id="cmpGo" type="submit">Send</button></form></div></div>
+<div id="modal" class="hide"><div class="bar"><b id="mT" style="flex:1">Feedback</b><button class="btn sec" id="mX">✕ Close</button></div><iframe id="mF" sandbox="allow-same-origin allow-popups"></iframe><iframe id="mP" class="hide" allow="fullscreen" title="Material"></iframe></div>
+<div id="cover"><div class="card"><h3 style="margin:0 0 6px;font-size:1.1rem;color:var(--ink);text-transform:none;letter-spacing:0" id="cT">⏳ Loading…</h3><div class="mt" id="cB">Just a second.</div></div></div>
 <div id="login" class="hide"><form class="card" id="lForm" autocomplete="off">
-  <img class="logo" src="logo.png" alt="Dilshod ustoz">
-  <h2>Shaxsiy kabinet</h2>
-  <div class="mt">Dilshod ustoz bergan kartochkadagi kodni kiriting.</div>
-  <div class="fld"><input id="lCode" type="password" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="12" placeholder="AB12345" aria-label="Kirish kodi">
+  <img class="logo" src="logo.png" alt="Teacher Dilshod">
+  <h2>Student Cabinet</h2>
+  <div class="mt">Enter the code from the card Teacher Dilshod gave you.</div>
+  <div class="fld"><input id="lCode" type="password" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="12" placeholder="AB12345" aria-label="Login code">
     <span id="lCnt"></span><span id="lPeek"></span>
-    <button type="button" class="eye" id="lEye" title="Kodni ko'rsatish">👁</button></div>
+    <button type="button" class="eye" id="lEye" title="Show code">👁</button></div>
   <div id="lErr"></div>
-  <button class="btn" id="lGo" type="submit">Kirish</button>
-  <div class="lhint">🔑 Kodni unutdingizmi? Telefoningizdagi kabinetni oching va yuqoridagi <b>🔑</b> tugmasini bosing: kodingiz o'sha yerda turadi.</div>
-  <div class="mt" style="margin-top:10px"><a href="../qollanma/" style="color:var(--primary);font-weight:700">📘 Kabinet qo'llanmasi</a>: yangi o'quvchilar uchun</div>
-  <div class="mt" style="margin-top:12px">Kodni hech kimga bermang. Telefoningizda ham kabinet yo'q bo'lsa, ustozdan so'rang.</div>
+  <button class="btn" id="lGo" type="submit">Log in</button>
+  <div class="lhint">🔑 Forgot your code? Open the cabinet on your phone and tap the <b>🔑</b> button at the top: your code is there.</div>
+  <div class="mt" style="margin-top:10px"><a href="../qollanma/" style="color:var(--primary);font-weight:700">📘 Cabinet guide</a>: for new students</div>
+  <div class="mt" style="margin-top:12px">Don't share your code with anyone. If the cabinet isn't on your phone either, ask the teacher.</div>
 </form></div>
-<div id="sheet" class="hide"><div class="sbg" id="shBg"></div><div class="sp2"><h3 id="shH">📲 Ilova qilib o'rnatish</h3><div class="mt" id="shS"></div><ol id="shL"></ol><div id="shX2"></div><button class="btn" id="shOk">Tushunarli</button></div></div>
+<div id="sheet" class="hide"><div class="sbg" id="shBg"></div><div class="sp2"><h3 id="shH">📲 Install as an app</h3><div class="mt" id="shS"></div><ol id="shL"></ol><div id="shX2"></div><button class="btn" id="shOk">Got it</button></div></div>
 <div id="keyM" class="hide"><div class="kbg" id="kBg"></div><div class="kp2" role="dialog" aria-labelledby="kH">
-  <h3 id="kH">🔑 Kirish kodim</h3><div class="mt" id="kN"></div>
+  <h3 id="kH">🔑 My login code</h3><div class="mt" id="kN"></div>
   <div class="kv mask" id="kV">•••••••</div>
-  <div class="kr"><button class="btn sec" id="kShow">👁 Ko'rsatish</button><button class="btn" id="kCopy">📋 Nusxa olish</button></div>
-  <div class="kt" id="kT">Shu kod bilan istalgan telefon yoki kompyuterdan (masalan, kompyuterxonada) kabinetingizga kirasiz. <b>Yozib oling</b> yoki skrinshot qilib qo'ying. Kodni boshqalarga bermang.</div>
-  <button class="btn sec kx" id="kX">Yopish</button></div></div>
+  <div class="kr"><button class="btn sec" id="kShow">👁 Show</button><button class="btn" id="kCopy">📋 Copy</button></div>
+  <div class="kt" id="kT">With this code you can log in to your cabinet from any phone or computer (for example, in the computer room). <b>Write it down</b> or take a screenshot. Don't share it with others.</div>
+  <button class="btn sec kx" id="kX">Close</button></div></div>
 <div class="arr hide" id="arr">⬇️</div>
 <div class="toast" id="toast"></div>
 <script src="../speaking/config.js"></script>
@@ -330,86 +330,97 @@
   } catch (e) { DEV = DEV || "x" + Date.now().toString(36); }
   const auth = () => TV ? { tv: TVK, secret: TV.s } : CODE ? { code: CODE, dv: DEV } : { k: KEY };   // "c" nomi Apps Script'da band, shuning uchun "code"
   const SK = { reading: ["📖", "Reading"], listening: ["🎧", "Listening"], speaking: ["🎙", "Speaking"], writing: ["✍️", "Writing"] };
-  const OY = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+  const OY = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   let D = null, tab = "tasks", audio = null;
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   // server xabarlari Telegram HTML'ida (b, i, code); boshqa teglarni olib tashlaymiz
   const safe = s => String(s || "").replace(/<(?!\/?(b|i|code)>)[^>]*>/g, "");
   function toast(t) { const e = $("toast"); e.textContent = t; e.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(() => e.style.display = "none", 2600); }
   // Tarmoq xatosida (Safari: "Load failed", Chrome: "Failed to fetch") bir marta qayta urinadi
-  const NETERR = "Server javob bermadi. Internetni tekshirib, qayta urinib ko'ring.";
+  const NETERR = "The server did not respond. Check your internet and try again.";
   const isNet = e => e instanceof TypeError || /load failed|failed to fetch|networkerror|network request failed/i.test(String(e && e.message));
   function api(q, again) {
     return fetch(API + "?" + new URLSearchParams(q), { redirect: "follow", cache: "no-store" }).then(r => r.json())
-      .catch(e => { if (!again && isNet(e)) return new Promise(ok => setTimeout(ok, 1500)).then(() => api(q, true)); throw isNet(e) ? new Error(NETERR) : e instanceof SyntaxError ? new Error("Server hozir band. Bir daqiqadan keyin qayta urinib ko'ring.") : e; });
+      .catch(e => { if (!again && isNet(e)) return new Promise(ok => setTimeout(ok, 1500)).then(() => api(q, true)); throw isNet(e) ? new Error(NETERR) : e instanceof SyntaxError ? new Error("The server is busy right now. Try again in a minute.") : e; });
   }
   function post(b) { return fetch(API, { method: "POST", body: JSON.stringify(b), headers: { "Content-Type": "text/plain;charset=utf-8" }, redirect: "follow" }).then(r => r.json()); }
   function when(iso) {
     if (!iso) return "";
     const d = new Date(iso), now = new Date(), m = Math.round((now - d) / 60000);
-    if (m < 1) return "hozirgina"; if (m < 60) return m + " daqiqa oldin";
-    if (m < 60 * 24 && d.getDate() === now.getDate()) return "bugun " + d.toTimeString().slice(0, 5);
-    return d.getDate() + "-" + OY[d.getMonth()] + ", " + d.toTimeString().slice(0, 5);
+    if (m < 1) return "just now"; if (m < 60) return m + " min ago";
+    if (m < 60 * 24 && d.getDate() === now.getDate()) return "today " + d.toTimeString().slice(0, 5);
+    return d.getDate() + " " + OY[d.getMonth()] + ", " + d.toTimeString().slice(0, 5);
   }
   function left(iso) {   // muddatgacha qolgan vaqt (har 30 soniyada qayta hisoblanadi)
     const ms = new Date(iso) - new Date();
     if (!(ms > 0)) return null;
     const m = Math.floor(ms / 60000), h = Math.floor(m / 60), dd = Math.floor(h / 24);
-    return dd >= 2 ? dd + " kun " + (h % 24) + " soat qoldi" : h >= 1 ? h + " soat " + (m % 60) + " daqiqa qoldi" : Math.max(1, m) + " daqiqa qoldi";
+    return dd >= 2 ? dd + " days " + (h % 24) + " h left" : h >= 1 ? h + " h " + (m % 60) + " min left" : Math.max(1, m) + " min left";
   }
   // vaqt lentasi: berilgan paytdan muddatgacha, qolgan qismi (yashil → to'q sariq → qizil)
   function tbar(from, to) {
     const a = new Date(from).getTime(), b = new Date(to).getTime(), now = Date.now();
     if (!(a < b) || !(b > now)) return "";
     const f = Math.max(0, Math.min(1, (b - now) / (b - a))), col = urgent(to) || f < .25 ? "var(--bad)" : f < .5 ? "#F59E0B" : "var(--ok)";
-    return `<div class="tbar" title="Qolgan vaqt"><i style="width:${(f * 100).toFixed(1)}%;background:${col}"></i></div><div class="tlab"><span>${dt(from)}</span><span>${Math.round(f * 100)}% vaqt qoldi</span><span>${dt(to)}</span></div>`;
+    return `<div class="tbar" title="Time left"><i style="width:${(f * 100).toFixed(1)}%;background:${col}"></i></div><div class="tlab"><span>${dt(from)}</span><span>${Math.round(f * 100)}% of time left</span><span>${dt(to)}</span></div>`;
   }
   const urgent = iso => { const ms = new Date(iso) - new Date(); return ms > 0 && ms < 24 * 3600000; };   // 24 soatdan kam: qizil
-  const dt = iso => { if (!iso) return ""; const d = new Date(iso); return d.getDate() + "-" + OY[d.getMonth()] + ", " + d.toTimeString().slice(0, 5); };
+  const dt = iso => { if (!iso) return ""; const d = new Date(iso); return d.getDate() + " " + OY[d.getMonth()] + ", " + d.toTimeString().slice(0, 5); };
   const skOf = x => x.mq ? ["🎯", "Personal Drill"] : x.skill === "speaking" ? (x.prep ? ["📝", "Speaking preparation"] : ["🎙", "Speaking mock"]) : SK[x.skill] || ["📄", x.skill];
   function state(x) {
-    if (x.mq && x.phase === "retry") return ["urg", "🔁 2-urinish ochiq"];
-    if (x.mq && (x.phase === "wait1" || x.phase === "wait2")) return ["part", "⏳ Ustoz tekshirmoqda"];
-    if (x.done) return ["ok", "✅ Topshirilgan"];
-    if (x.prep && x.draft != null && left(x.deadline)) return ["part", "📝 Yozilmoqda · " + x.draft + "%"];
-    if (x.skill === "speaking" && x.n) return ["part", "🎙 " + x.n + " / " + x.total + " javob"];
+    if (x.mq && x.phase === "retry") return ["urg", "🔁 2nd attempt open"];
+    if (x.mq && (x.phase === "wait1" || x.phase === "wait2")) return ["part", "⏳ Teacher is checking"];
+    if (x.done) return ["ok", "✅ Submitted"];
+    if (x.prep && x.draft != null && left(x.deadline)) return ["part", "📝 In progress · " + x.draft + "%"];
+    if (x.skill === "speaking" && x.n) return ["part", "🎙 " + x.n + " / " + x.total + " answers"];
     const l = left(x.deadline);
-    return l ? [urgent(x.deadline) ? "urg" : "todo", "⏳ " + l] : ["late", "⛔ Muddat o'tgan"];
+    return l ? [urgent(x.deadline) ? "urg" : "todo", "⏳ " + l] : ["late", "⛔ Deadline passed"];
   }
   function scoreHtml(x) {
     if (!x.done) return "";
     if (x.skill === "reading" || x.skill === "listening") return `<div class="score"><b>${esc(x.raw)}/40</b><span>Band ${esc(x.band)}</span></div>`;
-    if (x.prep) return `<div class="score"><b>${esc(x.pct)}%</b><span>to'liqlik</span></div>`;
-    if (x.mq) return x.phase === "done" ? `<div class="score"><b>${esc(x.pct)}%</b><span>natija</span></div>` : "";
+    if (x.prep) return `<div class="score"><b>${esc(x.pct)}%</b><span>complete</span></div>`;
+    if (x.mq) return x.phase === "done" ? `<div class="score"><b>${esc(x.pct)}%</b><span>score</span></div>` : "";
     if (x.skill === "speaking" && x.baho) return `<div class="score"><b>${esc(x.baho.band)}</b><span>Band</span></div>`;
-    if (x.skill === "writing") return `<div class="score"><b>${esc(x.words)}</b><span>so'z</span></div>`;
+    if (x.skill === "writing") return `<div class="score"><b>${esc(x.words)}</b><span>words</span></div>`;
     return "";
   }
   function open(url) { location.href = url; }
 
   function kkHtml(K) {
     if (!K) return "";
-    const rules = `<details><summary>📋 Qoidalar</summary><p>🟥 <b>Qizil:</b> vazifa umuman topshirilmasa.</p><p>🟨 <b>Sariq:</b> darsga sababsiz kelinmasa, vazifa kechikib yoki chala topshirilsa (error log yarmidan kam bo'lsa). 2 ta sariq = 1 ta qizil.</p><p>⚠️ 2 ta qizil: ogohlantirish. ⛔ 3 ta qizil: oxirgi ogohlantirish. 4 ta qizil: kursda qolish masalasi ustoz bilan ko'riladi.</p>${K.rule === "dars" ? `<p>✅ Ketma-ket ${K.need || 3} ta dars bitta ham kartochkasiz o'tsa (darsda bo'ldingiz, shu darsning vazifalari o'z vaqtida va to'liq topshirildi), 1 ta kartochka o'chadi: qizil bo'lsa qizil, bo'lmasa sariq. Yangi kartochka olinsa, hisob qaytadan boshlanadi. Sababli kelmagan dars hisobni buzmaydi.</p>` : `<p>✅ Bir hafta bitta ham kartochkasiz ishlasangiz, 1 ta qizil kartochka o'chadi.</p>`}<p>Hisob ${esc(K.from)}dan boshlanadi. Sababli kelmagan bo'lsangiz, ustozga ayting: kartochka bekor qilinadi.</p></details>`;
-    if (!K.started) return `<div class="kk"><div class="kh"><b>🟥 Qizil kartochkalar</b><span class="kc">0 / ${K.limit}</span></div><div class="kb ok">📅 Kartochkalar hisobi <b>${esc(K.from)}</b>dan boshlanadi. Hamma vazifani o'z vaqtida va to'liq topshiring.</div>${rules}</div>`;
+    const rules = `<details><summary>📋 Rules</summary><p>🟥 <b>Red:</b> a task is not submitted at all.</p><p>🟨 <b>Yellow:</b> missing class without a valid reason, or a task submitted late or incomplete (error log less than half done). 2 yellows = 1 red.</p><p>⚠️ 2 reds: warning. ⛔ 3 reds: final warning. 4 reds: your place on the course is discussed with the teacher.</p>${K.rule === "dars" ? `<p>✅ After ${K.need || 3} lessons in a row with no card (you attended, and that lesson's tasks were submitted on time and in full), 1 card is removed: a red if you have one, otherwise a yellow. A new card restarts the count. An excused absence does not break it.</p>` : `<p>✅ One full week with no cards removes 1 red card.</p>`}<p>Counting starts from ${esc(K.from)}. If you missed class for a valid reason, tell the teacher: the card will be cancelled.</p></details>`;
+    if (!K.started) return `<div class="kk"><div class="kh"><b>🟥 Red cards</b><span class="kc">0 / ${K.limit}</span></div><div class="kb ok">📅 Card counting starts from <b>${esc(K.from)}</b>. Submit every task on time and in full.</div>${rules}</div>`;
     const L = K.limit, sl = [];
     for (let i = 0; i < L; i++) sl.push(i < K.red ? '<div class="s r"></div>' : i === K.red && K.yel ? '<div class="s y"></div>' : `<div class="s${i === L - 1 ? " l" : ""}">${i === L - 1 ? L : ""}</div>`);
-    const msg = { ok: K.red ? "Hozircha yaxshi. Kartochkalar sonini oshirmang." : "✅ Kartochka yo'q. Shunday davom eting!", warn: "⚠️ Ehtiyot bo'ling: yana 1 ta qizilda oxirgi ogohlantirish.",
-      final: "⛔ <b>Oxirgi ogohlantirish.</b> Keyingi qizil kartochkada kursda qolishingiz masalasi ustoz bilan ko'riladi.", out: "⛔ <b>Kartochkalar chegaraga yetdi.</b> Kursda qolishingiz masalasi ustoz bilan ko'riladi." }[K.level];
+    const msg = { ok: K.red ? "So far so good. Don't let your cards grow." : "✅ No cards. Keep it up!", warn: "⚠️ Be careful: 1 more red means a final warning.",
+      final: "⛔ <b>Final warning.</b> With the next red card, your place on the course will be discussed with the teacher.", out: "⛔ <b>Card limit reached.</b> Your place on the course will be discussed with the teacher." }[K.level];
     const it = K.items.slice().reverse().map(x => `<li><i>${esc(x.d)}</i>${x.c === "r" ? "🟥" : "🟨"} ${esc(x.why)}</li>`).join("");
     // 2026-11-29: 30.11 dan har o'quvchi uchun alohida: ketma-ket 3 ta toza dars = 1 kartochka o'chadi (LC Panel K.rule === "dars")
-    const N = K.need || 3, cl = K.rule === "dars" ? ((K.red || K.yel) ? `<div class="mt" style="margin-top:8px">Kartochkani o'chirish: toza darslar <b>${K.clean || 0} / ${N}</b>${K.clean ? " 🔥" : ""}. Yana ${N - (K.clean || 0)} ta dars kartochkasiz o'tsa, 1 ta ${K.red ? "qizil" : "sariq"} o'chadi.</div>` : "")
-      : K.red ? `<div class="mt" style="margin-top:8px">Kartochkani o'chirish: bu hafta toza o'tsa, 1 ta qizil o'chadi</div>` : K.run ? `<div class="mt" style="margin-top:8px">Toza haftalar ketma-ket: <b>${K.run}</b> 🔥</div>` : "";
-    return `<div class="kk ${K.level === "final" || K.level === "out" ? "final" : ""}"><div class="kh"><b>🟥 Qizil kartochkalar</b><span class="kc ${K.level}">${K.red} / ${L}</span></div>
-      <div class="sl">${sl.join("")}</div>${K.yel ? `<div class="mt" style="margin-bottom:8px">🟨 ${K.yel} ta sariq bor. Yana bitta sariq = 1 qizil.</div>` : ""}<div class="kb ${K.level}">${msg}</div>
-      ${it ? `<ul>${it}</ul>` : ""}${cl}${K.demo ? '<div class="mt" style="margin-top:6px">🧪 Test kaliti: bu namuna.</div>' : ""}${K.at && !K.demo ? `<div class="mt" style="margin-top:6px">🔄 Oxirgi hisob: ${dt(K.at)}</div>` : ""}${rules}</div>`;
+    const N = K.need || 3, cl = K.rule === "dars" ? ((K.red || K.yel) ? `<div class="mt" style="margin-top:8px">Removing a card: clean lessons <b>${K.clean || 0} / ${N}</b>${K.clean ? " 🔥" : ""}. ${N - (K.clean || 0)} more lesson(s) with no card and 1 ${K.red ? "red" : "yellow"} is removed.</div>` : "")
+      : K.red ? `<div class="mt" style="margin-top:8px">Removing a card: a clean week removes 1 red</div>` : K.run ? `<div class="mt" style="margin-top:8px">Clean weeks in a row: <b>${K.run}</b> 🔥</div>` : "";
+    return `<div class="kk ${K.level === "final" || K.level === "out" ? "final" : ""}"><div class="kh"><b>🟥 Red cards</b><span class="kc ${K.level}">${K.red} / ${L}</span></div>
+      <div class="sl">${sl.join("")}</div>${K.yel ? `<div class="mt" style="margin-bottom:8px">🟨 You have ${K.yel} yellow. One more yellow = 1 red.</div>` : ""}<div class="kb ${K.level}">${msg}</div>
+      ${it ? `<ul>${it}</ul>` : ""}${cl}${K.demo ? '<div class="mt" style="margin-top:6px">🧪 Test key: this is a sample.</div>' : ""}${K.at && !K.demo ? `<div class="mt" style="margin-top:6px">🔄 Last updated: ${dt(K.at)}</div>` : ""}${rules}</div>`;
   }
   // 🧩 Self Study (27.11): ixtiyoriy umumiy mashqlar; hozircha 🎧 Auto Dictation —, alohida sahifa (dictation/). Ball va kartochka yo'q; natija ustozga boradi.
   function dictCard() {
     const DICT_ALL = true;   // 27.11: hammaga ochildi (false = faqat Test guruhi)
-    const dk = encodeURIComponent(D.k || ""), dcard = !(DICT_ALL || D.test) ? "" : `<h3>🧩 Self Study · ixtiyoriy</h3><div class="card"><div class="row"><div class="ic">🎧</div><div style="flex:1;min-width:0">
-      <div class="tt">Auto Dictation</div><span class="chip ok">🎧 ixtiyoriy · ball yo'q</span><div class="mt">Audio subtitr bilan ketadi, bo'sh joyga eshitgan so'zingizni yozasiz. 5 xil usul, quloqchin bilan.</div></div></div>
-      <div class="act"><a class="btn" href="../dictation/?k=${dk}${TV ? "&tv=1" : ""}">🎧 Ochish</a></div></div>`;
+    const dk = encodeURIComponent(D.k || ""), dcard = !(DICT_ALL || D.test) ? "" : `<h3>🧩 Self Study · optional</h3><div class="card"><div class="row"><div class="ic">🎧</div><div style="flex:1;min-width:0">
+      <div class="tt">Auto Dictation</div><span class="chip ok">🎧 optional · no score</span><div class="mt">The audio plays with subtitles and you type the words you hear into the gaps. 5 modes, use headphones.</div></div></div>
+      <div class="act"><a class="btn" href="../dictation/?k=${dk}${TV ? "&tv=1" : ""}">🎧 Open</a></div></div>`;
     return dcard;
+  }
+  // 📝 So'rovnoma (12.12): anonim Google Form, faqat muddatgacha ko'rinadi. Kim to'ldirgani bilinmaydi -> ball/kartochka yo'q.
+  const SURVEY = { id: "kurs1", title: "Your feedback on the course (anonymous survey)", url: "https://docs.google.com/forms/d/e/1FAIpQLSdXPzAEQ-C1fKy3l757mRepIjL8IqRIVJQC1Y0sdEMfP9C5pg/viewform",
+    at: "2026-12-12T10:40:00+05:00", deadline: "2026-12-13T20:00:00+05:00", deadline_text: "13 Dec (Sunday), 20:00" };
+  function surveyCard() {
+    if (!left(SURVEY.deadline)) return "";
+    const lk = "srv_" + SURVEY.id + "_" + (D.k || ""), seen = (() => { try { return localStorage.getItem(lk); } catch (e) { return null; } })();
+    return `<h3>📝 Survey</h3><div class="card"><div class="row"><div class="ic">📝</div><div style="flex:1;min-width:0">
+      <div class="tt">${esc(SURVEY.title)}</div><div class="mt">Anonymous: your name is not asked and nobody sees who wrote what. ~4 minutes.</div><div class="mt">⏰ Deadline: ${esc(SURVEY.deadline_text)}</div>
+      ${seen ? `<span class="chip ok">✅ Opened</span>` : `<span class="chip ${urgent(SURVEY.deadline) ? "urg" : "todo"}">⏳ ${left(SURVEY.deadline)}</span>`}</div></div>${seen ? "" : tbar(SURVEY.at, SURVEY.deadline)}
+      ${TV ? "" : `<div class="act"><a class="btn${seen ? " sec" : ""}" href="${esc(SURVEY.url)}" target="_blank" rel="noopener" onclick="try{localStorage.setItem('${lk}','1')}catch(e){}">${seen ? "📝 Open again" : "📝 Fill in the survey"}</a></div>`}</div>`;
   }
   function renderTasks() {
     // darsdagi test (🏫): natija bor, vazifa = error log (muddat ustoz belgilagan)
@@ -419,32 +430,32 @@
       if (x.klass && x.nolog) {
         const [ic, nm] = SK[x.skill] || ["📄", x.skill];
         return `<div class="card"><div class="row"><div class="ic ${x.skill}">${ic}</div><div style="flex:1;min-width:0">
-          <div class="tt">${esc(x.title)}</div><div class="mt">🏫 Dars: ${dt(x.at)} · ${nm}</div><span class="chip ok">✅ Topshirildi</span>
+          <div class="tt">${esc(x.title)}</div><div class="mt">🏫 Class: ${dt(x.at)} · ${nm}</div><span class="chip ok">✅ Submitted</span>
           </div>${scoreHtml(x)}</div>
-          <div class="act"><a class="btn sec" href="${esc(x.url)}">👁 Natijam</a></div></div>`;
+          <div class="act"><a class="btn sec" href="${esc(x.url)}">👁 My result</a></div></div>`;
       }
       if (x.klass) {
         const [ic, nm] = SK[x.skill] || ["📄", x.skill], l = left(x.deadline), ok = x.log >= 100;
         const cc = l ? (urgent(x.deadline) ? "urg" : "todo") : "late";
-        const chip = ok ? `<span class="chip ok">✍️ Error log ${x.log}%</span>` : x.log != null ? `<span class="chip ${cc}">✍️ Error log ${x.log}%${l ? " · ⏳ " + l : " · ⛔ muddat o'tgan"}</span>`
-          : `<span class="chip ${cc}">✍️ Error log yozilmagan${l ? " · ⏳ " + l : " · ⛔ muddat o'tgan"}</span>`;
+        const chip = ok ? `<span class="chip ok">✍️ Error log ${x.log}%</span>` : x.log != null ? `<span class="chip ${cc}">✍️ Error log ${x.log}%${l ? " · ⏳ " + l : " · ⛔ deadline passed"}</span>`
+          : `<span class="chip ${cc}">✍️ Error log not written${l ? " · ⏳ " + l : " · ⛔ deadline passed"}</span>`;
         return `<div class="card"><div class="row"><div class="ic ${x.skill}">${ic}</div><div style="flex:1;min-width:0">
-          <div class="tt">${esc(x.title)}</div><div class="mt">🏫 Dars: ${dt(x.at)} · ${nm}</div><div class="mt">✍️ Error log muddati: ${esc(x.deadline_text || "—")}</div>${chip}
+          <div class="tt">${esc(x.title)}</div><div class="mt">🏫 Class: ${dt(x.at)} · ${nm}</div><div class="mt">✍️ Error log deadline: ${esc(x.deadline_text || "—")}</div>${chip}
           </div>${scoreHtml(x)}</div>${ok ? "" : tbar(x.at, x.deadline)}
-          <div class="act"><a class="btn${ok ? " sec" : ""}" href="${esc(x.url)}">${ok ? "👁 Natija va kalit" : "✍️ Error log yozish"}</a></div></div>`;
+          <div class="act"><a class="btn${ok ? " sec" : ""}" href="${esc(x.url)}">${ok ? "👁 Result and key" : "✍️ Write error log"}</a></div></div>`;
       }
       const [ic, nm] = skOf(x), [cls, lab] = state(x);
-      const btn = x.mq ? (x.phase === "retry" ? "🔁 2-urinish" : x.done ? "👁 Natija" : "▶ Boshlash") : x.prep ? (x.done ? "👁 Workbook" : x.draft != null ? "▶ Davom ettirish" : "▶ Boshlash") : x.done ? (x.skill === "speaking" ? "👁 Ko'rish" : x.skill === "writing" ? "👁 Insho" : "👁 Natija va kalit") : (x.skill === "speaking" && x.n ? "▶ Davom ettirish" : "▶ Boshlash");
+      const btn = x.mq ? (x.phase === "retry" ? "🔁 2nd attempt" : x.done ? "👁 Result" : "▶ Start") : x.prep ? (x.done ? "👁 Workbook" : x.draft != null ? "▶ Continue" : "▶ Start") : x.done ? (x.skill === "speaking" ? "👁 View" : x.skill === "writing" ? "👁 Essay" : "👁 Result and key") : (x.skill === "speaking" && x.n ? "▶ Continue" : "▶ Start");
       const can = x.done || left(x.deadline) || D.test;
       return `<div class="card"><div class="row"><div class="ic ${x.skill}">${ic}</div><div style="flex:1;min-width:0">
-        <div class="tt">${esc(x.title)}</div><div class="mt">${nm}${x.at ? " · 📨 yuborildi: " + dt(x.at) : ""}</div><div class="mt">⏰ Muddat: ${esc(x.deadline_text || "—")}</div>
-        <span class="chip ${cls}">${lab}</span>${x.nolog ? "" : x.log != null && x.done ? ` <span class="chip ${x.log >= 100 ? "ok" : "todo"}">✍️ Error log ${x.log}%</span>` : (x.done && (x.skill === "reading" || x.skill === "listening") ? ' <span class="chip todo">✍️ Error log yozilmagan</span>' : "")}
+        <div class="tt">${esc(x.title)}</div><div class="mt">${nm}${x.at ? " · 📨 sent: " + dt(x.at) : ""}</div><div class="mt">⏰ Deadline: ${esc(x.deadline_text || "—")}</div>
+        <span class="chip ${cls}">${lab}</span>${x.nolog ? "" : x.log != null && x.done ? ` <span class="chip ${x.log >= 100 ? "ok" : "todo"}">✍️ Error log ${x.log}%</span>` : (x.done && (x.skill === "reading" || x.skill === "listening") ? ' <span class="chip todo">✍️ Error log not written</span>' : "")}
         </div>${scoreHtml(x)}</div>${x.done ? "" : tbar(x.at, x.deadline)}
         ${can && !(TV && !x.done) ? `<div class="act"><a class="btn${x.done ? " sec" : ""}" href="${esc(x.url)}">${btn}</a></div>` : ""}</div>`;
     };
     $("tasks").innerHTML =
-      `<div class="stats"><div class="stat"><b>${todo.length}</b><span>bajarilishi kerak</span></div><div class="stat"><b>${done.length}</b><span>topshirilgan</span></div><div class="stat"><b>${T.length ? Math.round(100 * done.length / T.length) : 0}%</b><span>bajarilish</span></div></div>` + kkHtml(D.kk) + dictCard() +
-      (T.length ? `<h3>Hamma vazifalar</h3>` + T.map(card).join("") : `<div class="empty">Hozircha vazifa yo'q. Ustoz yuborganda shu yerda chiqadi.</div>`);
+      `<div class="stats"><div class="stat"><b>${todo.length}</b><span>to do</span></div><div class="stat"><b>${done.length}</b><span>submitted</span></div><div class="stat"><b>${T.length ? Math.round(100 * done.length / T.length) : 0}%</b><span>completion</span></div></div>` + surveyCard() + kkHtml(D.kk) + dictCard() +
+      (T.length ? `<h3>All tasks</h3>` + T.map(card).join("") : `<div class="empty">No tasks yet. They will appear here when the teacher sends them.</div>`);
   }
   function renderNotes() {
     const N = D.notes.slice().reverse();   // eskisi tepada, yangisi pastda (suhbat kabi)
@@ -453,7 +464,7 @@
       ? `<div class="card note me"><div class="when">Siz · ${when(n.at)}</div><div class="tx">${safe(n.text)}</div></div>`
       : `<div class="card note${n.read ? "" : " new"}${n.kind === "elon" ? " elon" : ""}"><div class="when">${n.read ? "" : "🟠 "}${when(n.at)}</div>
       <div class="tx">${safe(n.text)}</div>${n.btn ? `<div class="act"><a class="btn" href="${esc(n.btn.url)}">${esc(n.btn.text)}</a></div>` : ""}</div>`).join("")
-      : `<div class="empty">Xabarlar yo'q. Ustozga savolingiz bo'lsa, pastda yozing.</div>`;
+      : `<div class="empty">No messages yet.</div>`;
     if (atEnd || renderNotes.jump) { box.scrollTop = box.scrollHeight; renderNotes.jump = 0; }
   }
   function renderRes() {
@@ -462,26 +473,26 @@
       const [ic, nm] = skOf(x);
       let body = "";
       if (x.prep) {
-        body = `<div class="act"><a class="btn sec" href="${esc(x.url)}">👁 Workbookni ko'rish</a></div>` + (x.long ? `<div class="mt" style="margin-top:6px">⚠️ ${esc(x.long)} ta joyda to'liq gap yozilgan (kalit so'z o'rniga).</div>` : "");
+        body = `<div class="act"><a class="btn sec" href="${esc(x.url)}">👁 View workbook</a></div>` + (x.long ? `<div class="mt" style="margin-top:6px">⚠️ ${esc(x.long)} place(s) have a full sentence written (instead of key words).</div>` : "");
       } else if (x.skill === "speaking") {
         const b = x.baho;
-        body = (b ? `<div class="bands"><span>FC ${esc(b.fc)}</span><span>LR ${esc(b.lr)}</span><span>GRA ${esc(b.gra)}</span><span>P ${esc(b.p)}</span></div>` : `<div class="mt" style="margin-top:6px">Ustoz hali baholamagan.</div>`) +
-          `<div style="margin-top:10px">` + (x.answers || []).map(a => `<div class="ans"><button class="play" data-t="${esc(x.t)}" data-i="${a.i}" ${a.audio ? "" : "disabled title='Ovoz topilmadi'"}>▶</button>
+        body = (b ? `<div class="bands"><span>FC ${esc(b.fc)}</span><span>LR ${esc(b.lr)}</span><span>GRA ${esc(b.gra)}</span><span>P ${esc(b.p)}</span></div>` : `<div class="mt" style="margin-top:6px">Not graded by the teacher yet.</div>`) +
+          `<div style="margin-top:10px">` + (x.answers || []).map(a => `<div class="ans"><button class="play" data-t="${esc(x.t)}" data-i="${a.i}" ${a.audio ? "" : "disabled title='Audio not found'"}>▶</button>
             <div class="q"><small>Part ${esc(a.part)} · Q${a.i + 1} · ${Math.floor(a.sec / 60)}:${String(a.sec % 60).padStart(2, "0")}</small>${esc(a.q)}</div></div>`).join("") + `</div>` +
           (b && b.fb ? `<div class="act"><button class="btn" data-fb="${esc(x.t)}" data-title="${esc(x.title)}">📄 Feedback</button></div>` : "");
       } else if (x.skill === "writing") {
-        body = `<div class="act"><a class="btn sec" href="${esc(x.url)}">👁 Insho</a>${x.fb ? `<button class="btn" data-fb="${esc(x.t)}" data-sk="writing" data-title="${esc(x.title)}">📄 Feedback</button>` : ""}</div>` +
-          (x.fb ? "" : `<div class="mt" style="margin-top:6px">Feedback hali tayyor emas.</div>`);
+        body = `<div class="act"><a class="btn sec" href="${esc(x.url)}">👁 Essay</a>${x.fb ? `<button class="btn" data-fb="${esc(x.t)}" data-sk="writing" data-title="${esc(x.title)}">📄 Feedback</button>` : ""}</div>` +
+          (x.fb ? "" : `<div class="mt" style="margin-top:6px">Feedback is not ready yet.</div>`);
       } else {
-        body = `<div class="act"><a class="btn sec" href="${esc(x.url)}">👁 Javoblarim, kalit va error log</a>${x.fb ? `<button class="btn" data-fb="${esc(x.t)}" data-sk="${esc(x.skill)}" data-title="${esc(x.title)}">📄 Feedback</button>` : ""}</div>`;
+        body = `<div class="act"><a class="btn sec" href="${esc(x.url)}">👁 My answers, key and error log</a>${x.fb ? `<button class="btn" data-fb="${esc(x.t)}" data-sk="${esc(x.skill)}" data-title="${esc(x.title)}">📄 Feedback</button>` : ""}</div>`;
       }
-      return `<div class="card"><div class="row"><div class="ic ${x.skill}">${ic}</div><div style="flex:1;min-width:0"><div class="tt">${esc(x.title)}</div><div class="mt">${x.klass ? "🏫 Dars: " + dt(x.at) + " · " : x.at ? "📨 " + dt(x.at) + " · " : ""}${nm}</div></div>${scoreHtml(x)}</div>${body}</div>`;
-    }).join("") : `<div class="empty">Natijalar topshirganingizdan keyin shu yerda chiqadi.</div>`;
+      return `<div class="card"><div class="row"><div class="ic ${x.skill}">${ic}</div><div style="flex:1;min-width:0"><div class="tt">${esc(x.title)}</div><div class="mt">${x.klass ? "🏫 Class: " + dt(x.at) + " · " : x.at ? "📨 " + dt(x.at) + " · " : ""}${nm}</div></div>${scoreHtml(x)}</div>${body}</div>`;
+    }).join("") : `<div class="empty">Results will appear here after you submit.</div>`;
   }
   function badge() {
     const n = D.notes.filter(x => !x.read).length;
     $("bellN").textContent = n; $("bellN").classList.toggle("hide", !n);
-    document.title = TV ? "👁 " + D.name + " · kabinet (ustoz ko'rinishi)" : (n ? "(" + n + ") " : "") + "Shaxsiy kabinet · Dilshod ustoz";
+    document.title = TV ? "👁 " + D.name + " · cabinet (teacher view)" : (n ? "(" + n + ") " : "") + "Student Cabinet · Teacher Dilshod";
     if (!TV) try { if (navigator.setAppBadge) (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); } catch (e) {}   // ekrandagi belgida raqam
   }
   function renderMat() {
@@ -489,12 +500,12 @@
     const sz = b => b > 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round((b || 0) / 1024)) + " KB";
     // 📘 Qo'llanma (2.12): yangi o'quvchilar uchun kabinet, vazifalar va kartochkalar haqida (../qollanma/)
     const guide = `<div class="card"><div class="row"><div class="ic">📘</div><div style="flex:1;min-width:0">
-      <div class="tt">Kabinet qo'llanmasi</div><div class="mt">Kabinet qanday ishlaydi, vazifa turlari, error log, natijalar va kartochkalar qoidasi.</div></div></div>
-      <div class="act"><a class="btn sec" href="../qollanma/">📘 Ochish</a></div></div>`;
-    $("mat").innerHTML = guide + (M.length ? `<h3>Dars materiallari</h3>` + M.map(m => `<div class="card"><div class="row"><div class="ic">📄</div><div style="flex:1;min-width:0">
+      <div class="tt">Cabinet guide</div><div class="mt">How the cabinet works, task types, error log, results and card rules.</div></div></div>
+      <div class="act"><a class="btn sec" href="../qollanma/">📘 Open</a></div></div>`;
+    $("mat").innerHTML = guide + (M.length ? `<h3>Lesson materials</h3>` + M.map(m => `<div class="card"><div class="row"><div class="ic">📄</div><div style="flex:1;min-width:0">
       <div class="tt">${esc(m.title)}</div><div class="mt">📨 ${dt(m.at)} · ${sz(m.size)}</div></div></div>
-      <div class="act"><button class="btn" data-pdf="${esc(m.url)}" data-title="${esc(m.title)}">📄 Ochish</button></div></div>`).join("")
-      : `<div class="empty">Hozircha material yo'q. Ustoz dars prezentatsiyasini yuborganda shu yerda chiqadi.</div>`);
+      <div class="act"><button class="btn" data-pdf="${esc(m.url)}" data-title="${esc(m.title)}">📄 Open</button></div></div>`).join("")
+      : `<div class="empty">No materials yet. They will appear here when the teacher sends a lesson presentation.</div>`);
   }
   function render() { renderTasks(); renderNotes(); renderRes(); renderMat(); badge(); sozTab(); }
   function show(t) {
@@ -511,7 +522,7 @@
     if (!sozOn()) return;
     const go = () => window.SOZ.mount({ el: $("soz"), key: D.k || CODE || KEY, toast });
     if (window.SOZ) return go();
-    loadJs("soz.js?v=1").then(go).catch(() => { $("soz").innerHTML = '<div class="empty">⚠️ So\'zlar bo\'limi yuklanmadi. Qayta urinib ko\'ring.</div>'; });
+    loadJs("soz.js?v=1").then(go).catch(() => { $("soz").innerHTML = '<div class="empty">⚠️ The Words section did not load. Please try again.</div>'; });
   }
   const isTouch = matchMedia("(pointer: coarse)").matches;
   function openNotes() {
@@ -531,17 +542,17 @@
     document.documentElement.setAttribute("data-theme", t);
     const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "dark" ? "#181B21" : "#FFFFFF";
     $("thm").textContent = t === "dark" ? "☀️" : "🌙";
-    $("thm").title = $("thm").ariaLabel = t === "dark" ? "Kunduzgi rejim" : "Tungi rejim";
+    $("thm").title = $("thm").ariaLabel = t === "dark" ? "Light mode" : "Dark mode";
     if (save) try { localStorage.setItem("kab_theme", t); } catch (e) {}
   }
   thmSet(document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light");
-  $("thm").onclick = () => { const t = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"; thmSet(t, true); toast(t === "dark" ? "🌙 Tungi rejim yoqildi" : "☀️ Kunduzgi rejim"); };
+  $("thm").onclick = () => { const t = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark"; thmSet(t, true); toast(t === "dark" ? "🌙 Dark mode on" : "☀️ Light mode"); };
   try {   // o'quvchi o'zi tanlamagan bo'lsa, telefon sozlamasi o'zgarganda ergashadi
     const mq = matchMedia("(prefers-color-scheme: dark)"), f = e => { if (!localStorage.getItem("kab_theme")) thmSet(e.matches ? "dark" : "light"); };
     mq.addEventListener ? mq.addEventListener("change", f) : mq.addListener(f);
   } catch (e) {}
   $("bell").onclick = openNotes;
-  $("sync").onclick = () => { if (D) load(false).then(() => toast("✓ Yangilandi")).catch(e => toast("⚠️ " + e.message)); };
+  $("sync").onclick = () => { if (D) load(false).then(() => toast("✓ Updated")).catch(e => toast("⚠️ " + e.message)); };
   $("cmpT").addEventListener("input", () => { const t = $("cmpT"); t.style.height = "auto"; t.style.height = Math.min(120, t.scrollHeight) + "px"; });
   $("cmpT").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !isTouch) { e.preventDefault(); $("cmp").requestSubmit ? $("cmp").requestSubmit() : $("cmpGo").click(); } });
   $("cmp").onsubmit = ev => {
@@ -549,12 +560,12 @@
     const t = $("cmpT").value.trim(); if (!t || !D) return;
     $("cmpGo").disabled = true; $("cmpGo").textContent = "…";
     post(Object.assign({ cab: "reply", text: t }, auth())).then(r => {
-      if (!r.ok) throw new Error(r.error || "Yuborilmadi");
+      if (!r.ok) throw new Error(r.error || "Not sent");
       $("cmpT").value = ""; $("cmpT").style.height = "";
       D.notes.unshift(r.note); renderNotes.jump = 1; renderNotes();
       try { localStorage.setItem(cacheKey(), JSON.stringify(D)); } catch (e) {}
-      toast("✓ Ustozga yuborildi");
-    }).catch(e => toast("⚠️ " + (isNet(e) ? NETERR : e.message))).finally(() => { $("cmpGo").disabled = false; $("cmpGo").textContent = "Yuborish"; });
+      toast("✓ Sent to the teacher");
+    }).catch(e => toast("⚠️ " + (isNet(e) ? NETERR : e.message))).finally(() => { $("cmpGo").disabled = false; $("cmpGo").textContent = "Send"; });
   };
   const closeNotes = () => { $("drawer").classList.add("hide"); document.body.style.overflow = ""; };
   $("dX").onclick = $("dBg").onclick = () => { if (history.state && history.state.layer) history.back(); else closeNotes(); };
@@ -586,7 +597,7 @@
         el.onplay = () => { if (audio && audio !== el) audio.pause(); audio = el; };
         p.replaceWith(el);
         el.play().catch(() => {});
-      } catch (err) { p.textContent = "▶"; p.disabled = false; toast("⚠️ " + (err.message || "Ovoz ochilmadi")); }
+      } catch (err) { p.textContent = "▶"; p.disabled = false; toast("⚠️ " + (err.message || "Audio could not be played")); }
       return;
     }
     const pd = e.target.closest("[data-pdf]");
@@ -627,20 +638,20 @@
   function load(first, lite) {
     $("sync").classList.add("busy");
     const ses = SES, full = !(lite && D);
-    if (full && D && !TV) upd("⏳ Vazifalar yangilanmoqda…");
+    if (full && D && !TV) upd("⏳ Updating tasks…");
     return api(Object.assign({ action: "cab" }, auth(), lite && D ? { lite: 1 } : {})).finally(() => $("sync").classList.remove("busy")).catch(e => {
-      if (full && ses === SES && D && !TV) upd("⚠️ Vazifalar yangilanmadi (internet yoki server band). Qayta urinish uchun shu yerni bosing.", true);
+      if (full && ses === SES && D && !TV) upd("⚠️ Tasks were not updated (no internet or the server is busy). Tap here to try again.", true);
       throw e;
     }).then(r => {
-      if (full && ses === SES && !TV) { if (r.ok) upd(""); else if (!r.auth && D) upd("⚠️ Vazifalar yangilanmadi: " + (r.error || "xato") + ". Qayta urinish uchun bosing.", true); }
+      if (full && ses === SES && !TV) { if (r.ok) upd(""); else if (!r.auth && D) upd("⚠️ Tasks were not updated: " + (r.error || "error") + ". Tap to try again.", true); }
       if (ses !== SES) { const e = new Error("chiqildi"); e.stale = true; throw e; }
-      if (!r.ok) { const e = new Error(r.error || "xato"); e.auth = !!r.auth; e.lock = !!r.lock; e.out = r.out || null; if (e.out) showOut(e.out); throw e; }
+      if (!r.ok) { const e = new Error(r.error || "error"); e.auth = !!r.auth; e.lock = !!r.lock; e.out = r.out || null; if (e.out) showOut(e.out); throw e; }
       if (r.lite) {   // yengil yangilash: faqat xabarlar va materiallar; yangi xabar kelsa vazifalarni ham to'liq yangilaymiz
         if (!D) return load(first);
         const seen = new Set(D.notes.map(x => x.id)), fresh = r.notes.some(x => !seen.has(x.id));
         const have = new Set((D.tasks || []).filter(x => !x.klass).map(x => x.skill + "_" + x.t)), newT = (r.ids || []).some(id => !have.has(id));
         r = Object.assign({}, D, { notes: r.notes, mats: r.mats, now: r.now });
-        if (newT) { toast("📚 Yangi vazifa keldi"); return load(false); }   // 8.12: yangi vazifa ro'yxatda yo'q bo'lsa darhol to'liq yangilaymiz
+        if (newT) { toast("📚 New task arrived"); return load(false); }   // 8.12: yangi vazifa ro'yxatda yo'q bo'lsa darhol to'liq yangilaymiz
         if (fresh) return load(false);
       }
       if (!TV) try { localStorage.setItem(cacheKey(), JSON.stringify(r)); } catch (e) {}
@@ -653,7 +664,7 @@
       else if (!pushInit.done) { pushInit.done = 1; try { pushInit(); } catch (e) {} try { onbInit(); } catch (e) {} }
       render();
       const now = D.notes.filter(x => !x.read).length;
-      if (!first && now > before) toast("✉️ Yangi xabar keldi");
+      if (!first && now > before) toast("✉️ New message arrived");
       $("cover").classList.add("hide"); $("login").classList.add("hide");
     });
   }
@@ -661,7 +672,7 @@
   function start() {
     if (fromCache()) {   // darhol ko'rsatamiz, keyin yangilaymiz
       tab0();
-      return load(false).catch(e => { if (e.auth || e.stale) throw e; toast("⚠️ Yangilab bo'lmadi: " + e.message); });
+      return load(false).catch(e => { if (e.auth || e.stale) throw e; toast("⚠️ Could not update: " + e.message); });
     }
     return load(true).then(tab0);
   }
@@ -699,11 +710,11 @@
     try { pushOff(true); } catch (e) {}
     const esc = t => String(t || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     $("login").classList.add("hide"); $("cover").classList.remove("hide"); $("cover").classList.add("outv");
-    $("cT").textContent = "⛔ " + (o.title || "Siz guruhdan chiqarildingiz");
+    $("cT").textContent = "⛔ " + (o.title || "You have been removed from the group");
     $("cB").innerHTML = '<div style="text-align:left;white-space:pre-wrap;line-height:1.5">' + esc(o.text) + "</div>" +
-      '<button type="button" id="outBye" style="margin-top:18px;padding:10px 22px;border:0;border-radius:10px;background:var(--bad,#c62828);color:#fff;font-weight:700;font-size:.95rem;cursor:pointer">🚪 Chiqish</button>';
+      '<button type="button" id="outBye" style="margin-top:18px;padding:10px 22px;border:0;border-radius:10px;background:var(--bad,#c62828);color:#fff;font-weight:700;font-size:.95rem;cursor:pointer">🚪 Log out</button>';
     // markaz kompyuterlarida (9.12): eslab qolingan kodni o'chirib, kirish oynasiga qaytish
-    $("outBye").onclick = () => { forget(); $("cover").classList.remove("outv"); $("cT").textContent = "⏳ Yuklanmoqda…"; $("cB").textContent = "Bir soniya kuting."; showLogin(""); };
+    $("outBye").onclick = () => { forget(); $("cover").classList.remove("outv"); $("cT").textContent = "⏳ Loading…"; $("cB").textContent = "Just a second."; showLogin(""); };
   }
   function showLogin(msg) {
     $("cover").classList.add("hide"); $("login").classList.remove("hide");
@@ -714,18 +725,18 @@
   $("lForm").onsubmit = ev => {
     ev.preventDefault();
     const c = $("lCode").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
-    if (!/^[A-Z]{2}\d{5}$/.test(c)) { $("lErr").textContent = "Kod 2 ta harf va 5 ta raqamdan iborat, masalan AB12345."; return; }
-    $("lGo").disabled = true; $("lGo").textContent = "Tekshirilmoqda…"; $("lErr").textContent = "";
+    if (!/^[A-Z]{2}\d{5}$/.test(c)) { $("lErr").textContent = "The code is 2 letters and 5 digits, for example AB12345."; return; }
+    $("lGo").disabled = true; $("lGo").textContent = "Checking…"; $("lErr").textContent = "";
     CODE = c; KEY = "";
     start().then(() => remember(c))
       .catch(e => { if (e.stale) return; if (e.out) { remember(c); return; } CODE = ""; $("lErr").textContent = e.message; $("lCode").select(); })
-      .finally(() => { $("lGo").disabled = false; $("lGo").textContent = "Kirish"; });
+      .finally(() => { $("lGo").disabled = false; $("lGo").textContent = "Log in"; });
   };
-  $("out").onclick = () => { if (!confirm("Bu qurilmadan chiqasizmi? Qayta kirish uchun kod kerak bo'ladi.")) return; pushOff(true); keyClose(); $("keyB").classList.add("hide"); forget(); pushInit.done = 0; $("push").classList.add("hide"); $("setB").classList.add("hide"); closeNotes(); showLogin(""); };
+  $("out").onclick = () => { if (!confirm("Log out of this device? You will need your code to log in again.")) return; pushOff(true); keyClose(); $("keyB").classList.add("hide"); forget(); pushInit.done = 0; $("push").classList.add("hide"); $("setB").classList.add("hide"); closeNotes(); showLogin(""); };
   // Ilova qilib o'rnatish: Android Chrome va noutbukdagi Chrome/Edge o'zi taklif qiladi; iPhone'da faqat qo'lda
-  if (isIOS) $("a2hsT").innerHTML = "📱 Telefon ekraniga qo'shib qo'ying: Safari → <b>Ulashish</b> (⬆︎) → <b>Add to Home Screen</b>. Shunda kabinet ilova kabi ochiladi.";
-  else if (isAnd) $("a2hsT").innerHTML = "📱 Telefon ekraniga qo'shib qo'ying: Chrome → <b>⋮</b> → <b>Bosh ekranga qo'shish</b> yoki <b>Ilovani o'rnatish</b>. Shunda kabinet ilova kabi ochiladi.";
-  else $("a2hsT").innerHTML = "💻 Noutbukda: manzil satridagi o'rnatish belgisini bosing yoki saytni xatcho'pga qo'shing (Ctrl+D). Telefonda ham shu kod bilan kirasiz.";
+  if (isIOS) $("a2hsT").innerHTML = "📱 Add it to your home screen: Safari → <b>Share</b> (⬆︎) → <b>Add to Home Screen</b>. Then the cabinet opens like an app.";
+  else if (isAnd) $("a2hsT").innerHTML = "📱 Add it to your home screen: Chrome → <b>⋮</b> → <b>Add to Home screen</b> or <b>Install app</b>. Then the cabinet opens like an app.";
+  else $("a2hsT").innerHTML = "💻 On a laptop: click the install icon in the address bar or bookmark the site (Ctrl+D). On your phone you log in with the same code.";
   let instEv = null;
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); instEv = e; lsS("kab_inst", ""); $("inst").classList.remove("hide"); if (D && isAnd && !TV) onbInit(); });
   $("inst").onclick = () => { if (!instEv) return; instEv.prompt(); instEv.userChoice.finally(() => { instEv = null; $("inst").classList.add("hide"); }); };
@@ -736,7 +747,7 @@
   const lsG = k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
   const lsS = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
   let fbMsg = null;
-  function loadJs(src) { return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("Fayl yuklanmadi")); document.head.appendChild(s); }); }
+  function loadJs(src) { return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("File did not load")); document.head.appendChild(s); }); }
   function fbReady() {
     if (fbMsg) return Promise.resolve(fbMsg);
     const base = "../class/fb/";
@@ -748,7 +759,7 @@
         fbMsg = firebase.messaging();
         fbMsg.onMessage(m => {   // kabinet ochiq turganda: ekranda xabar + yangilash
           const n = (m && m.notification) || {};
-          toast((n.title || "✉️ Yangi xabar") + (n.body ? " · " + n.body : ""));
+          toast((n.title || "✉️ New message") + (n.body ? " · " + n.body : ""));
           if (D) load(false).catch(() => {});
         });
         return fbMsg;
@@ -775,12 +786,12 @@
   function pushErr(e) {
     const m = String((e && (e.message || e.code)) || e || "");
     let why;
-    if (/permission|denied|blocked/i.test(m)) why = "Bildirishnomaga ruxsat berilmagan. Telefon <b>Sozlamalar → Ilovalar → Chrome → Bildirishnomalar</b>ni yoqing, keyin qayta urinib ko'ring.";
-    else if (ODD_BR) why = "Bu brauzer (" + ODD_BR.replace(/[\/;)]/g, "").trim() + ") telefonga bildirishnoma yubora olmaydi. Kabinetni <b>Google Chrome</b>'da oching va ilovani Chrome'dan o'rnating, keyin shu yerda «Yoqish»ni bosing.";
-    else if (/push service|registration failed|token-subscribe|AbortError|internal error|not available/i.test(m)) why = "Telefonning Google push xizmati javob bermadi (server emas). Odatda yordam beradi: 1) <b>Play Market</b>da <b>Google Chrome</b> va <b>Google Play xizmatlari</b>ni yangilang; 2) VPN / trafik tejash rejimini o'chiring; 3) Xiaomi'da: Sozlamalar → Ilovalar → Chrome → <b>Avtozapusk</b> va <b>Bildirishnomalar</b>ni yoqing, batareya tejashni «Cheklovsiz» qiling; 4) telefonni o'chirib-yoqib, qayta urinib ko'ring.";
-    else if (/fetch|load failed|network/i.test(m)) why = "Internet uzildi. Qayta urinib ko'ring.";
-    else why = "Qayta urinib ko'ring. Bo'lmasa, kabinetni Google Chrome'da oching.";
-    return why + '<br><span class="mt" style="opacity:.6">Xato: ' + safe(m).replace(/[<>]/g, "").slice(0, 160) + "</span>";
+    if (/permission|denied|blocked/i.test(m)) why = "Notification permission was not given. On your phone turn on <b>Settings → Apps → Chrome → Notifications</b>, then try again.";
+    else if (ODD_BR) why = "This browser (" + ODD_BR.replace(/[\/;)]/g, "").trim() + ") cannot send notifications to your phone. Open the cabinet in <b>Google Chrome</b>, install the app from Chrome, then tap \"Turn on\" here.";
+    else if (/push service|registration failed|token-subscribe|AbortError|internal error|not available/i.test(m)) why = "The phone's Google push service did not respond (not our server). This usually helps: 1) update <b>Google Chrome</b> and <b>Google Play services</b> in the <b>Play Store</b>; 2) turn off VPN / data saver; 3) on Xiaomi: Settings → Apps → Chrome → turn on <b>Autostart</b> and <b>Notifications</b>, and set battery saver to \"No restrictions\"; 4) restart the phone and try again.";
+    else if (/fetch|load failed|network/i.test(m)) why = "Internet connection lost. Please try again.";
+    else why = "Please try again. If it still fails, open the cabinet in Google Chrome.";
+    return why + '<br><span class="mt" style="opacity:.6">Error: ' + safe(m).replace(/[<>]/g, "").slice(0, 160) + "</span>";
   }
   let setOpen = false;
   function pushUI(state, msg) {
@@ -789,17 +800,17 @@
     // yoqilgandan keyin karta yashirinadi, pastdagi "⚙️ Sozlamalar" orqali ochiladi
     box.classList.toggle("hide", state === "on" && !setOpen);
     $("setB").classList.toggle("hide", state !== "on");
-    $("setB").textContent = setOpen ? "✕ Sozlamalarni yopish" : "⚙️ Sozlamalar";
+    $("setB").textContent = setOpen ? "✕ Close settings" : "⚙️ Settings";
     $("pushOn").classList.toggle("hide", state === "on" || state === "na" || state === "ios");
     $("pushTest").classList.toggle("hide", state !== "on");
     $("pushOff").classList.toggle("hide", state !== "on");
-    $("pushOn").disabled = false; $("pushOn").textContent = "🔔 Yoqish";
+    $("pushOn").disabled = false; $("pushOn").textContent = "🔔 Turn on";
     const T = {
-      off: "Yangi vazifa, dars natijasi, feedback va eslatma kelganda telefoningiz ovoz bilan xabar beradi (kabinet yopiq bo'lsa ham).",
-      on: "✅ Yoqilgan. Yangi vazifa, natija va eslatmalar shu qurilmaga keladi. Ovoz telefoningizning bildirishnoma ovozi bo'ladi.",
-      ios: "iPhone'da bildirishnoma faqat <b>bosh ekranga qo'shilgan</b> kabinetda ishlaydi: Safari → <b>Ulashish</b> (⬆︎) → <b>Add to Home Screen</b>, keyin ekrandagi «Kabinet» belgisidan kirib, shu yerda «Yoqish»ni bosing.",
-      na: "Bu brauzer bildirishnomani qo'llamaydi. Telefonda Chrome (Android) yoki bosh ekrandagi kabinetni (iPhone, iOS 16.4+) ishlating.",
-      denied: "Bildirishnoma bloklangan. Ruxsat bering: manzil satridagi 🔒 (yoki ⋮ → Sozlamalar → Sayt sozlamalari) → <b>Bildirishnomalar → Ruxsat</b>, keyin «Yoqish»ni bosing. iPhone'da: Sozlamalar → Bildirishnomalar → Kabinet."
+      off: "Your phone will alert you with a sound when a new task, class result, feedback or reminder arrives (even when the cabinet is closed).",
+      on: "✅ On. New tasks, results and reminders will come to this device with your phone's notification sound.",
+      ios: "On iPhone, notifications only work in a cabinet <b>added to the home screen</b>: Safari → <b>Share</b> (⬆︎) → <b>Add to Home Screen</b>, then open it from the \"Kabinet\" icon and tap \"Turn on\" here.",
+      na: "This browser does not support notifications. On your phone use Chrome (Android) or the home-screen cabinet (iPhone, iOS 16.4+).",
+      denied: "Notifications are blocked. Allow them: 🔒 in the address bar (or ⋮ → Settings → Site settings) → <b>Notifications → Allow</b>, then tap \"Turn on\". On iPhone: Settings → Notifications → Kabinet."
     };
     $("pushT").innerHTML = msg || T[state] || "";
   }
@@ -819,33 +830,33 @@
       return;
     }
     pushUI("off");
-    if (STANDALONE) { $("tasks").before($("push")); $("push").style.marginTop = "0"; $("push").style.marginBottom = "16px"; $("pushH").textContent = "🔔 Oxirgi qadam: bildirishnomani yoqing"; }
+    if (STANDALONE) { $("tasks").before($("push")); $("push").style.marginTop = "0"; $("push").style.marginBottom = "16px"; $("pushH").textContent = "🔔 Last step: turn on notifications"; }
   }
   $("pushOn").onclick = () => pushEnable();
   function pushEnable() {
     const b = $("pushOn");
     if (!PUSH_OK) return Promise.resolve(false);
-    b.disabled = true; b.textContent = "⏳ Yoqilmoqda…";
+    b.disabled = true; b.textContent = "⏳ Turning on…";
     // ruxsat so'rovi tugma bosilgan zahoti bo'lishi kerak (iPhone talabi)
     return Promise.resolve(Notification.requestPermission()).then(p => {
       if (p !== "granted") { pushUI(p === "denied" ? "denied" : "off"); return false; }
       return pushToken().then(t => {
-        if (!t) throw new Error("Qurilma tokeni olinmadi");
+        if (!t) throw new Error("Could not get a device token");
         return post(Object.assign({ cab: "push", token: t, on: true, test: true, ua: navigator.userAgent.slice(0, 120) }, auth())).then(r => {
-          if (!r.ok) throw new Error(r.error || "Server xatosi");
+          if (!r.ok) throw new Error(r.error || "Server error");
           lsS("kab_push", t); lsS("kab_push_who", D && D.k || ""); lsS("kab_push_at", String(Date.now()));
           setOpen = false; pushUI("on");
-          toast(r.test ? "✅ Yoqildi. Sinov xabari yuborildi." : "✅ Yoqildi. Ustoz serverni sozlagach xabarlar kela boshlaydi.");
+          toast(r.test ? "✅ Turned on. A test message was sent." : "✅ Turned on. Messages will start arriving once the teacher sets up the server.");
           return true;
         });
       });
-    }).catch(e => { pushUI("off", "⚠️ <b>Yoqib bo'lmadi.</b> " + pushErr(e)); $("pushOn").textContent = "🔁 Qayta urinish"; toast("⚠️ Yoqib bo'lmadi"); $("push").classList.remove("hide"); return false; });
+    }).catch(e => { pushUI("off", "⚠️ <b>Could not turn on.</b> " + pushErr(e)); $("pushOn").textContent = "🔁 Try again"; toast("⚠️ Could not turn on"); $("push").classList.remove("hide"); return false; });
   }
   $("pushTest").onclick = () => {
     const t = lsG("kab_push"); if (!t) return;
     $("pushTest").disabled = true;
     post(Object.assign({ cab: "push", token: t, on: true, test: true, ua: navigator.userAgent.slice(0, 120) }, auth()))
-      .then(r => toast(!r.ok ? "⚠️ " + (r.error || "xato") : r.test ? "📨 Sinov xabari yuborildi. Bir necha soniyada keladi." : "⚠️ Hozircha yuborilmadi (server hali sozlanmagan)."))
+      .then(r => toast(!r.ok ? "⚠️ " + (r.error || "error") : r.test ? "📨 Test message sent. It will arrive in a few seconds." : "⚠️ Not sent yet (the server is not set up yet)."))
       .catch(e => toast("⚠️ " + e.message)).finally(() => $("pushTest").disabled = false);
   };
   function pushOff(silent) {
@@ -854,7 +865,7 @@
     if (!t) return Promise.resolve();
     const p = post(Object.assign({ cab: "push", token: t, on: false }, auth())).catch(() => {});
     if (fbMsg) fbMsg.deleteToken().catch(() => {});
-    if (!silent) { pushUI("off"); toast("🔕 Bildirishnomalar o'chirildi"); }
+    if (!silent) { pushUI("off"); toast("🔕 Notifications turned off"); }
     return p;
   }
   $("pushOff").onclick = () => { setOpen = false; pushOff(false); };
@@ -884,39 +895,39 @@
   $("shOk").onclick = $("shBg").onclick = sheetClose;
   function onbDone(msg) {
     lsS("kab_inst", "1");
-    $("onbH").textContent = "✅ Ilova o'rnatildi";
-    $("onbT").innerHTML = msg || "Endi telefon ekraningizdagi <b>«Kabinet»</b> belgisidan oching. Kod qayta so'ralmaydi.";
+    $("onbH").textContent = "✅ App installed";
+    $("onbT").innerHTML = msg || "Now open it from the <b>\"Kabinet\"</b> icon on your home screen. You won't be asked for the code again.";
     $("onbGo").classList.add("hide"); $("onbNo").classList.add("hide");
     setTimeout(onbHide, 15000);
   }
-  $("onbNo").onclick = () => { lsS("kab_inst", "1"); onbHide(); toast("Yaxshi. Ekrandagi «Kabinet» belgisidan foydalaning."); };
+  $("onbNo").onclick = () => { lsS("kab_inst", "1"); onbHide(); toast("Great. Use the \"Kabinet\" icon on your home screen."); };
   $("onbGo").onclick = () => {
     if (instEv) {   // Android Chrome / Samsung: tizimning o'rnatish oynasi
       const ev = instEv; instEv = null;
       ev.prompt();
       ev.userChoice.then(c => {
         if (c && c.outcome === "accepted") { onbDone(); pushEnable(); }
-        else toast("Keyinroq ham shu tugmani bosib o'rnatishingiz mumkin.");
+        else toast("You can install it later with this same button.");
       }).catch(() => {});
       return;
     }
     if (isIOS) {
-      const share = '<span class="ui">' + SHARE_SVG + ' Ulashish</span>';
-      sheet("📲 iPhone'ga ilova qilib o'rnatish", IOS_SAFARI ? "Uch qadam, 10 soniya:" : "Avval shu sahifani <b>Safari</b>'da oching (iPhone'da ilova faqat Safari'dan yaxshi o'rnatiladi), keyin:",
-        [IOS_SAFARI ? "Pastdagi " + share + " tugmasini bosing (ko'rinmasa: pastdagi <span class=\"ui\">•••</span> → " + share + ")." : "Manzil satridagi " + share + " tugmasini bosing.",
-         "Ro'yxatni pastga suring va <span class=\"ui\">" + ADD_SVG + " Ekranga qo'shish</span> ni bosing <span class=\"mt\">(Add to Home Screen / На экран «Домой»)</span>.",
-         "O'ng yuqoridagi <span class=\"ui\">Qo'shish</span> (Add) ni bosing. So'ng ekrandagi <b>«Kabinet»</b> belgisidan oching va <b>🔔 Yoqish</b>ni bosing: bildirishnomalar yoqiladi."]);
+      const share = '<span class="ui">' + SHARE_SVG + ' Share</span>';
+      sheet("📲 Install on iPhone", IOS_SAFARI ? "Three steps, 10 seconds:" : "First open this page in <b>Safari</b> (on iPhone the app installs properly only from Safari), then:",
+        [IOS_SAFARI ? "Tap the " + share + " button at the bottom (if you don't see it: <span class=\"ui\">•••</span> at the bottom → " + share + ")." : "Tap the " + share + " button in the address bar.",
+         "Scroll down the list and tap <span class=\"ui\">" + ADD_SVG + " Add to Home Screen</span>.",
+         "Tap <span class=\"ui\">Add</span> at the top right. Then open it from the <b>\"Kabinet\"</b> icon and tap <b>🔔 Turn on</b> to enable notifications."]);
       return;
     }
     // Android, lekin brauzer o'rnatish oynasini bermadi: bildirishnomani shu yerning o'zida yoqamiz + qo'lda o'rnatish ko'rsatmasi
     if (!ODD_BR) pushEnable();
     const chromeUrl = "intent://" + location.host + location.pathname + (CODE ? "?q=" + CODE : "") + "#Intent;scheme=https;package=com.android.chrome;end";
-    if (ODD_BR) sheet("📲 Chrome'da oching", "Bu brauzer (" + esc(ODD_BR.replace(/[\/;)]/g, "").trim()) + ") ilova o'rnatish va bildirishnomani qo'llamaydi.",
-      ["Pastdagi tugma bilan kabinetni <b>Google Chrome</b>'da oching (kod qayta so'ralmaydi).", "Chrome'da yana <b>📲 Ilova sifatida o'rnatish</b> tugmasini bosing."],
-      '<a class="btn" style="text-decoration:none" href="' + esc(chromeUrl) + '">🌐 Chrome\'da ochish</a>');
-    else sheet("📲 Ilova qilib o'rnatish", "Brauzer o'rnatish oynasini o'zi chiqarmadi. Qo'lda 2 qadam:",
-      ["Yuqori o'ng burchakdagi <span class=\"ui\">⋮</span> menyuni oching <span class=\"mt\">(Samsung brauzerida pastdagi <span class=\"ui\">☰</span>)</span>.",
-       "<span class=\"ui\">Ilovani o'rnatish</span> yoki <span class=\"ui\">Bosh ekranga qo'shish</span> ni bosing → <b>O'rnatish</b>. So'ng ekrandagi <b>«Kabinet»</b> belgisidan oching."]);
+    if (ODD_BR) sheet("📲 Open in Chrome", "This browser (" + esc(ODD_BR.replace(/[\/;)]/g, "").trim()) + ") does not support installing apps or notifications.",
+      ["Use the button below to open the cabinet in <b>Google Chrome</b> (you won't be asked for the code again).", "In Chrome, tap <b>📲 Install as an app</b> again."],
+      '<a class="btn" style="text-decoration:none" href="' + esc(chromeUrl) + '">🌐 Open in Chrome</a>');
+    else sheet("📲 Install as an app", "The browser did not show its install window. 2 steps by hand:",
+      ["Open the <span class=\"ui\">⋮</span> menu at the top right <span class=\"mt\">(in Samsung Internet: <span class=\"ui\">☰</span> at the bottom)</span>.",
+       "Tap <span class=\"ui\">Install app</span> or <span class=\"ui\">Add to Home screen</span> → <b>Install</b>. Then open it from the <b>\"Kabinet\"</b> icon."]);
   };
   window.addEventListener("appinstalled", () => onbDone());
 
@@ -932,15 +943,15 @@
   function keyShow(on) {
     const v = $("kV"); clearTimeout(keyShow.h);
     v.classList.toggle("mask", !on); v.textContent = on ? CODE : "•••••••";
-    $("kShow").textContent = on ? "🙈 Yashirish" : "👁 Ko'rsatish";
+    $("kShow").textContent = on ? "🙈 Hide" : "👁 Show";
     if (on) keyShow.h = setTimeout(() => keyShow(false), 15000);
   }
   function keyOpen() {
     $("kN").textContent = D && D.name ? D.name : "";
     const has = CODE_RE.test(CODE);
     $("kV").classList.toggle("hide", !has); $("kShow").parentNode.classList.toggle("hide", !has);
-    $("kT").innerHTML = has ? "Shu kod bilan istalgan telefon yoki kompyuterdan (masalan, kompyuterxonada) kabinetingizga kirasiz. <b>Yozib oling</b> yoki skrinshot qilib qo'ying. Kodni boshqalarga bermang."
-      : "Bu qurilmada kabinet maxsus havola orqali ochilgan, shuning uchun kod bu yerda saqlanmagan. Kirish kodingizni ustozdan so'rang.";
+    $("kT").innerHTML = has ? "With this code you can log in to your cabinet from any phone or computer (for example, in the computer room). <b>Write it down</b> or take a screenshot. Don't share it with others."
+      : "On this device the cabinet was opened with a special link, so the code is not saved here. Ask the teacher for your login code.";
     keyShow(false); $("keyM").classList.remove("hide");
   }
   function keyClose() { keyShow(false); $("keyM").classList.add("hide"); }
@@ -948,7 +959,7 @@
   $("kX").onclick = $("kBg").onclick = keyClose;
   $("kShow").onclick = () => keyShow($("kV").classList.contains("mask"));
   $("kCopy").onclick = () => {
-    const ok = () => toast("📋 Kod nusxalandi"), bad = () => { keyShow(true); toast("Nusxalab bo'lmadi: kodni yozib oling"); };
+    const ok = () => toast("📋 Code copied"), bad = () => { keyShow(true); toast("Could not copy: please write the code down"); };
     try { if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(CODE).then(ok, bad); } catch (e) {}
     try { const t = document.createElement("textarea"); t.value = CODE; document.body.appendChild(t); t.select(); const r = document.execCommand("copy"); t.remove(); r ? ok() : bad(); } catch (e) { bad(); }
   };
@@ -961,24 +972,24 @@
       clearTimeout($("lPeek").h); $("lPeek").h = setTimeout(() => $("lPeek").classList.remove("on"), 900);
     }
   });
-  if (!API) { $("cT").textContent = "⛔ Sozlama topilmadi"; $("cB").textContent = "Sahifani keyinroq yangilang."; return; }
+  if (!API) { $("cT").textContent = "⛔ Settings not found"; $("cB").textContent = "Refresh the page later."; return; }
   if (STANDALONE) $("a2hs").classList.add("hide");
   function boot() {
     start().then(() => { if (CODE) remember(CODE); }).catch(e => {
       if (e.stale) return;
       if (e.out) { if (CODE) remember(CODE); return; }
-      if (e.auth) { forget(); showLogin(VIA_QR ? e.message + " Kartochkadagi QR eskirgan bo'lishi mumkin: ustozdan yangi kartochka so'rang yoki kodni kiriting." : e.message); return; }
-      $("cT").textContent = "⚠️ Kabinet ochilmadi"; $("cB").textContent = e.message;
+      if (e.auth) { forget(); showLogin(VIA_QR ? e.message + " The QR code on your card may be out of date: ask the teacher for a new card or enter your code." : e.message); return; }
+      $("cT").textContent = "⚠️ The cabinet did not open"; $("cB").textContent = e.message;
     });
   }
   if (TVK) {   // ustoz ko'rinishi: kirish oynasi, o'rnatish, bildirishnoma yo'q
     ["a2hs", "push", "setB", "onb", "cmp"].forEach(id => $(id).classList.add("hide"));
     $("tvBar").classList.remove("hide");
-    $("out").innerHTML = '<span class="l">✕ Yopish</span><span class="s">✕</span>'; $("out").title = "Ustoz ko'rinishini yopish";
+    $("out").innerHTML = '<span class="l">✕ Close</span><span class="s">✕</span>'; $("out").title = "Close teacher view";
     $("out").onclick = () => { try { sessionStorage.removeItem("kab_tv_" + TVK); } catch (e) {} window.close(); setTimeout(() => location.href = "../class/teacher/", 300); };
     if (TV && TV.api) API = TV.api;
-    if (!TV || !TV.s) { $("cT").textContent = "🔒 Ko'rish havolasi eskirgan"; $("cB").textContent = "Ustoz sahifasidagi O'quvchilar bo'limidan 👁 tugmasini qayta bosing."; }
-    else start().then(tab0).catch(e => { $("cT").textContent = "⚠️ Kabinet ochilmadi"; $("cB").textContent = e.message; });
+    if (!TV || !TV.s) { $("cT").textContent = "🔒 The view link has expired"; $("cB").textContent = "Press the 👁 button again in the Students section of the teacher page."; }
+    else start().then(tab0).catch(e => { $("cT").textContent = "⚠️ The cabinet did not open"; $("cB").textContent = e.message; });
   }
   else if (CODE || /^[A-Za-z0-9_-]{6,20}$/.test(KEY)) boot();
   else authLoad().then(c => { if (CODE_RE.test(c)) { CODE = c; boot(); } else showLogin(""); });

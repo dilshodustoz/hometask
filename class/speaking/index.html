@@ -1,77 +1,98 @@
 <!doctype html>
-<html lang="uz">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Speaking darsi · Dilshod ustoz</title>
+<title>Speaking class · Teacher Dilshod</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#F6F6F4;--card:#FFF;--ink:#16181D;--muted:#6B6F76;--line:#E4E4E0;--primary:#E8590C;--ok:#15803D;--ok-bg:#F0FDF4;--bad:#B91C1C;--bad-bg:#FEF2F2;--warn:#B45309;--warn-bg:#FFFBEB;--blue:#1D4ED8;--blue-bg:#EFF6FF}
+  /* 15.12 dizayn "Clean Cards": yorug' fon, rol rangi tepada (taymer bilan), katta tugmalar, to'liq inglizcha */
+  :root{--bg:#F5F3EF;--card:#FFF;--ink:#16181D;--muted:#7C818A;--line:#E5E2DC;--primary:#EA580C;--ok:#16A34A;--ok-bg:#F0FDF4;--bad:#DC2626;--bad-bg:#FEF2F2;--warn:#92400E;--warn-bg:#FEF3C7;--blue:#1D4ED8;--blue-bg:#EFF6FF}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;min-height:100vh}
-  header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line)}
-  header .who{font-weight:700}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'Plus Jakarta Sans',system-ui,sans-serif;min-height:100vh}
+  header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:12px 18px;background:var(--bg)}
+  header .who{font-weight:800;font-size:1rem}
   header .sp{flex:1}
-  header .step{color:var(--muted);font-size:.8rem;text-align:right}
-  main{max-width:640px;margin:0 auto;padding:14px 16px 40px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+  header .step{color:var(--muted);font-size:.8rem;font-weight:600;text-align:right}
+  main{max-width:560px;margin:0 auto;padding:2px 14px 40px}
+  .card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
   .center{text-align:center}
-  .role{display:flex;align-items:center;gap:10px;border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:700}
-  .role.ex{background:var(--blue-bg);color:var(--blue)}
-  .role.ca{background:#FFF1E6;color:var(--primary)}
-  .role.ob{background:#F1F1EE;color:var(--muted)}
-  .role .em{font-size:1.6rem}
-  .role small{display:block;font-weight:500;color:var(--muted);font-size:.85rem}
-  .timer{font:700 2.6rem 'JetBrains Mono',monospace;letter-spacing:-.02em;line-height:1}
-  .timer.low{color:var(--bad)}
-  .tline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
-  .tline .ph{font-weight:700;color:var(--muted);font-size:.9rem}
-  .tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--primary);margin-bottom:4px}
-  .q{font-size:1.25rem;font-weight:700;line-height:1.35}
+  .card.center{padding:26px 18px}.card.center h2{margin:0 0 8px;font-size:1.45rem}
+  .role{display:flex;align-items:center;gap:12px;border-radius:20px;padding:14px 16px;margin-bottom:12px;color:#fff}
+  .role.ex{background:linear-gradient(135deg,#2563EB,#1D4ED8)}
+  .role.ca{background:linear-gradient(135deg,#F97316,#EA580C)}
+  .role.ob{background:linear-gradient(135deg,#64748B,#475569)}
+  .role .em{width:44px;height:44px;flex:0 0 44px;border-radius:14px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:1.45rem}
+  .role b{display:block;font-size:1.15rem;line-height:1.2}
+  .role small{display:block;font-weight:600;opacity:.92;font-size:.8rem;margin-top:2px}
+  .role .rt{margin-left:auto;text-align:right}
+  .role .rt .ph{display:block;font-size:.72rem;font-weight:700;opacity:.9;text-transform:uppercase;letter-spacing:.05em}
+  .timer{font:700 1.9rem 'JetBrains Mono',monospace;letter-spacing:-.02em;line-height:1}
+  .timer.low{color:#FECACA}
+  .tag{display:block;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--primary);margin-bottom:4px}
+  .q{font-size:1.3rem;font-weight:800;line-height:1.3}
   .v{color:var(--muted);font-size:.88rem;margin-top:6px}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-  .chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font:600 .92rem 'Plus Jakarta Sans',sans-serif;color:var(--ink);cursor:pointer;text-align:left}
-  .chip small{display:block;font-weight:500;color:var(--muted);font-size:.72rem}
+  .lb{font-size:.72rem;font-weight:700;color:var(--muted);margin:14px 0 8px;text-transform:uppercase;letter-spacing:.06em}
+  .dots{display:flex;gap:6px;margin-top:10px}.dots i{width:22px;height:6px;border-radius:4px;background:var(--line)}.dots i.d{background:var(--ok)}.dots i.a{background:var(--blue)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:7px 11px;font:700 .92rem 'Plus Jakarta Sans',sans-serif;color:var(--ink);cursor:pointer;text-align:left}
+  .chip small{display:block;font-weight:500;color:var(--muted);font-size:.7rem}
   .chip.t{border-color:#FDBA74}
   .chip.on{background:var(--ok);border-color:var(--ok);color:#fff}
   .chip.on small{color:#DCFCE7}
   .hint{color:var(--muted);font-size:.85rem}
   .row{display:flex;gap:10px;flex-wrap:wrap}
-  .btn{flex:1;border:0;border-radius:12px;padding:14px 12px;font:700 1rem 'Plus Jakarta Sans',sans-serif;cursor:pointer;background:var(--ink);color:#fff;min-height:52px}
+  .btn{flex:1;border:0;border-radius:16px;padding:14px 12px;font:800 1rem 'Plus Jakarta Sans',sans-serif;cursor:pointer;background:var(--ink);color:#fff;min-height:52px}
   .btn.ok{background:var(--ok)}
   .btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
-  .btn.sm{flex:0 0 auto;padding:9px 12px;min-height:0;font-size:.85rem}
+  .btn.sm{flex:0 0 auto;padding:9px 12px;min-height:0;font-size:.85rem;font-weight:700;border-radius:12px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+  .tile{border-radius:18px;padding:14px 10px;text-align:center;font:800 1.05rem 'Plus Jakarta Sans',sans-serif;cursor:pointer;border:0}
+  .tile small{display:block;font-weight:600;font-size:.74rem;margin-top:3px;opacity:.85}
+  .tile.s{background:#fff;border:2px solid var(--line);color:var(--ink)}
+  .tile.f{background:var(--ok);color:#fff}
+  .tile:active{transform:scale(.98)}
   .cnt{display:flex;gap:8px;margin-top:12px}
-  .cnt button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 8px;font:600 .85rem 'Plus Jakarta Sans',sans-serif;cursor:pointer;color:var(--ink)}
-  .cnt b{font-family:'JetBrains Mono',monospace}
-  ul.cue{list-style:none;margin:10px 0 0;padding:0}
-  ul.cue li{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:6px;cursor:pointer;font-weight:600}
-  ul.cue li .bx{flex:0 0 22px;height:22px;border-radius:6px;border:2px solid #C9C9C3;display:flex;align-items:center;justify-content:center;font-size:.8rem;color:#fff}
+  .cnt button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:10px 8px;font:700 .85rem 'Plus Jakarta Sans',sans-serif;cursor:pointer;color:var(--ink)}
+  .cnt b{font-family:'JetBrains Mono',monospace;color:var(--primary)}
+  ul.cue{list-style:none;margin:8px 0 0;padding:0}
+  ul.cue li{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;margin-bottom:6px;cursor:pointer;font-weight:700}
+  ul.cue li .bx{flex:0 0 22px;height:22px;border-radius:7px;border:2px solid #CFCBC3;display:flex;align-items:center;justify-content:center;font-size:.8rem;color:#fff}
   ul.cue li.on{border-color:var(--ok);background:var(--ok-bg)}
   ul.cue li.on .bx{background:var(--ok);border-color:var(--ok)}
   ul.cue.ro li{cursor:default}
-  .help{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:10px 12px;font-size:.9rem;margin-top:10px}
-  .give{background:var(--primary);color:#fff;border-radius:14px;padding:14px;font-weight:700;margin-bottom:12px;text-align:center;font-size:1.05rem}
-  .over{position:fixed;inset:0;z-index:20;background:rgba(22,24,29,.88);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
-  .over h2{font-size:1.6rem;margin:0 0 8px}
-  .partner{font-size:1.6rem;font-weight:800;margin:6px 0}
+  .help{background:#FFF7ED;color:#9A3412;border-radius:16px;padding:12px 14px;font-size:.9rem;font-weight:600;margin-top:12px}
+  .stuck{width:100%;margin-top:12px;background:var(--warn-bg);border:2px dashed #F59E0B;color:var(--warn);border-radius:18px;padding:13px;text-align:center;font:800 1.05rem 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+  .stuck small{display:block;font-weight:600;font-size:.74rem;margin-top:2px}
+  .give{background:var(--primary);color:#fff;border-radius:18px;padding:14px;font-weight:800;margin-bottom:12px;text-align:center;font-size:1.05rem}
+  .over{position:fixed;inset:0;z-index:20;background:linear-gradient(160deg,#1D4ED8,#0F2A7A);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
+  .over.dark{background:rgba(22,24,29,.92)}
+  .over h2{font-size:1.7rem;margin:0 0 8px}
+  .over .pill{display:inline-block;background:rgba(255,255,255,.18);border-radius:999px;padding:7px 16px;font-weight:700;font-size:.9rem}
+  .over .av{width:96px;height:96px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:2.6rem;margin:18px auto 12px}
+  .over .lbl{opacity:.85;font-size:.95rem}
+  .partner{font-size:1.75rem;font-weight:800;margin:4px 0;line-height:1.25}
+  .over .mv{margin:14px 0 4px;font-size:1.02rem;opacity:.95}
+  .over .timer{font-size:3.6rem;margin-top:14px;color:#fff}
   .muted{color:var(--muted)}
+  .over .muted{color:rgba(255,255,255,.8)}
   .hide{display:none!important}
-  details.flag{margin-top:14px}
-  details.flag summary{color:var(--muted);font-size:.85rem;cursor:pointer}
-  .done{font-size:.85rem;color:var(--muted);margin-top:10px}
+  details.flag{margin-top:14px;text-align:center}
+  details.flag summary{color:var(--muted);font-size:.82rem;cursor:pointer}
+  .done{font-size:.82rem;color:var(--muted);margin-top:10px;text-align:center}
+  .done a{color:var(--blue)}
 </style>
 </head>
 <body>
 <header><span class="who" id="who">…</span><span class="sp"></span><span class="step" id="stepLbl"></span></header>
-<main id="main"><div class="card center"><h2>⏳ Yuklanmoqda…</h2></div></main>
+<main id="main"><div class="card center"><h2>⏳ Loading…</h2></div></main>
 <div class="over hide" id="over"></div>
 <script src="../fb/firebase-app-compat.js"></script>
 <script src="../fb/firebase-database-compat.js"></script>
 <script src="../fb/config.js"></script>
 <script src="../fb/cls.js"></script>
-<script src="sp.js"></script>
+<script src="sp.js?v=2"></script>
 <script>
 (function () {
   const $ = id => document.getElementById(id), esc = SP.esc;
@@ -84,7 +105,9 @@
 
   function page(h) { $("main").innerHTML = h; }
   function msg(t, b) { page(`<div class="card center"><h2>${t}</h2><div class="muted">${b || ""}</div></div>`); }
-  function over(h) { $("over").innerHTML = h ? `<div>${h}</div>` : ""; $("over").classList.toggle("hide", !h); }
+  function over(h, dark) { $("over").innerHTML = h ? `<div>${h}</div>` : ""; $("over").classList.toggle("hide", !h); $("over").classList.toggle("dark", !!dark); }
+  // 15.12: inglizcha qadam yozuvi
+  const lbl = step => { if (!step || !sess) return ""; const n = Math.max(...sess.plan.filter(x => x.b === step.b).map(x => x.br || 1)); return `${SP.BN[step.b]} · Round ${step.br}/${n}`; };
   const nm = p => p && sess.ppl && sess.ppl[p] ? sess.ppl[p].n : "?";
   const dev = p => p && sess.ppl && sess.ppl[p] ? sess.ppl[p].dev : "phone";
   const icon = p => ({ pc: "💻", phone: "📱", none: "🙋" })[dev(p)] || "📱";
@@ -105,18 +128,37 @@
 
   // ---------- chizish ----------
   function render() {
-    if (!sess || sess.state === "closed") { over(""); msg("Dars yakunlandi", "Rahmat! Natijalaringizni ustoz ko'radi."); $("stepLbl").textContent = ""; return; }
+    if (!sess || sess.state === "closed") { over(""); msg("🎉 Class finished", "Thank you! Your teacher will see your results."); $("stepLbl").textContent = ""; return; }
     if (!les) return;
     const cur = sess.cur, plan = sess.plan || [];
+    // 15.12: ustoz mockka chaqirdi - aylanmadan chiqib, ustoz oldiga boradi
+    const mk = (sess.mk || {})[my];
+    if (mk && mk.st === "on") {
+      over(""); $("stepLbl").textContent = "🎤 Mock";
+      // 15.12: Part 2 da cue card o'quvchining o'z telefonida chiqadi (ustoz boshqa xonada)
+      const card = mk.p === "p2" && mk.q && les.p2.find(c => c.id === mk.q.p2);
+      if (card) {
+        const z = SP.mkP2(mk, CLS.now());
+        if (z.k === "fu") { msg("✅ Well done!", "Listen to your teacher: 1–2 short questions about your card."); lastKey = ""; return; }
+        const ph = z.k === "prep" ? ["⏳ Prepare", z.left] : ["🎤 Speak now", z.left];
+        const k = "mk2|" + card.id + "|" + ph[0];
+        if (k !== lastKey) { lastKey = k; page(`<div class="card"><div class="tag">🎤 Mock · Part 2 · Cue card</div><div class="q">${esc(card.q)}</div><div class="v">You should say:</div><ul class="cue ro">${card.cue.map(b => `<li><span class="bx"></span>${esc(b)}</li>`).join("")}</ul><div class="center" style="margin-top:14px"><div class="muted" id="mkPh"></div><div class="timer" id="mkTm" style="font-size:2.6rem;font-weight:800"></div></div><div class="hint">1 minute to prepare (you can write key words on paper), then speak for 2 minutes.</div></div>`); }
+        $("mkPh").textContent = ph[0]; $("mkTm").textContent = SP.fmt(ph[1]);
+        return;
+      }
+      msg("🎤 Go to your teacher", mk.p === "p1" || !mk.p ? `Your teacher will take a short <b>mock test</b>: Part 1, Part 2 and Part 3.<br><br>Your Part 2 card will appear here too.<br><br><span class="hint">After the mock, come back: you will join a new pair in the next round.</span>` : `🎤 <b>Part 3</b>: your teacher asks the questions. Put the phone down and look at your teacher.`);
+      lastKey = ""; return;
+    }
     if (!cur || cur.i == null || cur.i < 0 || !plan[cur.i]) {
-      over(""); $("stepLbl").textContent = les.title;
-      msg(`Assalomu alaykum, ${esc(me.name)}!`, `🗣️ Speaking darsi: <b>${esc(les.title)}</b><br><br>Ustoz boshlashini kuting. Sahifani yopmang: hammasi o'zi ochiladi.<br><br><span class="hint">Qurilmangiz: ${DEV === "pc" ? "💻 noutbuk (joyingizda o'tirasiz)" : "📱 telefon"}</span>`);
+      over(""); $("stepLbl").textContent = "";
+      msg(`👋 Hello, ${esc(me.name)}!`, `🗣️ <b>${esc(les.title)}</b><br><br>Wait for your teacher to start. Keep this page open: everything opens by itself.<br><br><span class="hint">Your device: ${DEV === "pc" ? "💻 laptop (you stay in your seat)" : "📱 phone (you walk to your partner)"}</span>`);
       return;
     }
     const step = plan[cur.i], round = (sess.rounds || {})[step.r], gi = SP.findGroup(round, my);
-    $("stepLbl").textContent = SP.stepLabel(step);
+    $("stepLbl").textContent = lbl(step);
     if ((sess.gone || {})[my] || gi < 0) {
-      over(""); msg("⏳ Kuting", "Bu raund boshlanib bo'lgan. Ustoz keyingi raundda sizni juftlikka qo'shadi (yoki hozir qo'shib qo'yadi)."); lastKey = ""; return;
+      if (mk && mk.st === "done" && mk.end && CLS.now() - mk.end < 300000 && !(sess.gone || {})[my]) { over(""); msg("✅ Mock finished", "Well done! Go back to your seat. You will join a new pair in the next round."); lastKey = ""; return; }
+      over(""); msg("⏳ Please wait", "This round has already started. You will get a partner in the next round (or your teacher adds you now)."); lastKey = ""; return;
     }
     const g = round.g[gi], R = SP.roles(g, step.h), now = CLS.now(), ck = SP.clock(cur, step, now);
     const key = cur.i + "|" + g.join(",") + "|" + (cur.pz ? 1 : 0);
@@ -124,16 +166,17 @@
     if (ck.wait > 0) {
       const others = g.filter(x => x !== my);
       const anchor = g.find(x => dev(x) === "pc") || g.find(x => dev(x) === "phone") || g[0];
-      const mv = my === anchor ? `📍 Joyingizda qoling: ${others.map(nm).map(esc).join(" va ")} yoningizga keladi.` : `📍 <b>${esc(nm(anchor))}</b> ${icon(anchor)} ning yoniga boring.`;
-      over(`<div class="muted">${SP.stepLabel(step)}</div><div style="margin-top:10px">Sherigingiz:</div><div class="partner">${others.map(p => esc(nm(p)) + " " + icon(p)).join("<br>")}</div><div style="margin:12px 0">${mv}</div><div class="timer">${SP.fmt(ck.wait)}</div><div class="muted" style="margin-top:6px">dan keyin boshlanadi</div>`);
+      // 15.12: sherikning ism-familiyasi TO'LIQ (bir xil ismli o'quvchilar adashmasin)
+      const mv = my === anchor ? `📍 Stay in your seat: <b>${others.map(nm).map(esc).join("</b> and <b>")}</b> will come to you.` : `📍 Go to <b>${esc(nm(anchor))}</b> ${icon(anchor)}`;
+      over(`<span class="pill">${lbl(step)}</span><div class="av">${others.length > 1 ? "👥" : "🧑"}</div><div class="lbl">${others.length > 1 ? "Your partners" : "Your partner"}</div><div class="partner">${others.map(p => esc(nm(p)) + " " + icon(p)).join("<br>")}</div><div class="mv">${mv}</div><div class="timer">${SP.fmt(ck.wait)}</div><div class="muted" style="margin-top:4px">until start</div>`);
       lastKey = ""; return;
     }
     if (ck.over) {
       const nx = plan[cur.i + 1];
-      over(`<h2>⏱ Vaqt tugadi</h2><div>${!nx ? "Mashq yakunlandi. Ustozni tinglang." : nx.r === step.r ? "Rollar almashadi…" : "Ustoz keyingi raundni boshlaydi. Kuting."}</div>`);
+      over(`<h2>⏱ Time is up</h2><div>${!nx ? "Practice finished. Listen to your teacher." : nx.r === step.r ? "🔄 Swap roles…" : "Next round is coming. Wait."}</div>`, true);
       lastKey = ""; return;
     }
-    over(cur.pz ? `<h2>⏸ Pauza</h2><div>Ustoz to'xtatib turibdi.</div>` : "");
+    over(cur.pz ? `<h2>⏸ Paused</h2><div>Your teacher paused the class.</div>` : "", true);
     if (key !== lastKey) { lastKey = key; build(step, round, gi, g, R); }
     timerOnly(step, ck);
   }
@@ -143,9 +186,9 @@
     if (step.b === "p2") {
       const ph = SP.p2phase(step, ck.el);
       t.textContent = SP.fmt(ph.left); t.classList.toggle("low", ph.left <= 10);
-      const pe = $("ph"); if (pe) pe.textContent = ph.n;
+      const pe = $("ph"); if (pe) pe.textContent = ({ prep: "Prepare", talk: "Speaking", fu: "Question" })[ph.k] || ph.n;
       if (pe && pe.dataset.k !== ph.k) { pe.dataset.k = ph.k; lastKey = ""; }   // bosqich almashsa qayta chizamiz
-      const sw = $("sw"); if (sw) { const r = REC[String(sess.cur.i)]; sw.textContent = r && r.t != null ? "⏹ " + SP.fmt(r.t) + " gapirdi" : ph.k === "talk" ? "⏱ " + SP.fmt(ck.el - step.prep) : ""; }
+      const sw = $("sw"); if (sw) { const r = REC[String(sess.cur.i)]; sw.textContent = r && r.t != null ? "⏹ spoke for " + SP.fmt(r.t) : ph.k === "talk" ? "⏱ speaking for " + SP.fmt(ck.el - step.prep) : ""; }
     } else { t.textContent = SP.fmt(ck.left); t.classList.toggle("low", ck.left <= 10); }
   }
 
@@ -154,63 +197,68 @@
   }
   function flagHtml(g) {
     const o = g.filter(x => x !== my);
-    return `<details class="flag"><summary>Sherigim darsdan chiqib ketdi</summary><div class="row" style="margin-top:8px">${o.map(p => `<button class="btn ghost sm" data-gone="${p}">${esc(nm(p))} ketdi</button>`).join("")}</div></details>`;
+    return `<details class="flag"><summary>My partner left the class</summary><div class="row" style="margin-top:8px;justify-content:center">${o.map(p => `<button class="btn ghost sm" data-gone="${p}">${esc(nm(p))} left</button>`).join("")}</div></details>`;
   }
   const qById = id => { const b = id.split("_")[0]; return (les[b] || []).find(x => x.id === id); };
 
   function build(step, round, gi, g, R) {
     const i = sess.cur.i, isC = my === R.c, isE = my === R.e, eNone = dev(R.e) === "none";
     const card = step.b === "p2" ? les.p2.find(c => c.id === (round.card || {})[R.c]) || les.p2[0] : null;
-    const tl = `<div class="tline"><span class="ph" id="ph">${step.b === "p2" ? "" : SP.BN[step.b]}</span><span class="timer" id="tm">—</span></div>`;
+    // 15.12: rol paneli (rang + taymer bitta joyda), hamma ism to'liq
+    const band = (cls, em, t, sub) => `<div class="role ${cls}"><span class="em">${em}</span><div><b>${t}</b><small>${sub}</small></div><div class="rt"><span class="ph" id="ph">${step.b === "p2" ? "" : SP.BN[step.b]}</span><span class="timer" id="tm">—</span></div></div>`;
     // nomzod (o'zi gapiradi) — examiner qurilmasi bor bo'lsa
     if (isC && !eNone) {
-      let h = `<div class="role ca"><span class="em">🎤</span><div>Siz javob berasiz<small>Savol beradi: ${esc(nm(R.e))} ${icon(R.e)}</small></div></div><div class="card">${tl}`;
+      let h = band("ca", "🎤", "You answer", `${esc(nm(R.e))} ${icon(R.e)} asks you`) + `<div class="card">`;
       if (card) {
         const ph = SP.p2phase(step, SP.clock(sess.cur, step, CLS.now()).el).k;
-        h += `<div class="tag">Cue card</div><div class="q">${esc(card.q)}</div><div class="v">You should say:</div><ul class="cue ro">${card.cue.map(b => `<li><span class="bx"></span>${esc(b)}</li>`).join("")}</ul>`;
-        h += `<div class="help">${ph === "prep" ? "📝 1 daqiqa: qog'ozga 5–7 ta kalit so'z yozing. Uydagi prep yozuvlaringizni ochmang." : ph === "talk" ? "🎤 2 daqiqa gapiring. Barcha bandlarni qamrang." : "❓ Sherigingiz bitta qisqa savol beradi."}</div>`;
-      } else h += `<div class="hint">${step.b === "p1" ? "Part 1: 2–4 gap. Javob → sabab yoki misol → qisqa shaxsiy detal." : "Part 3 (AREA): Answer → Reason → Example → Alternative / cheklov."}</div>`;
-      page(h + `</div>` + flagHtml(g)); bindFlag(); return;
+        h += `<span class="tag">Cue card</span><div class="q">${esc(card.q)}</div><div class="v">You should say:</div><ul class="cue ro">${card.cue.map(b => `<li><span class="bx"></span>${esc(b)}</li>`).join("")}</ul>`;
+        h += `<div class="help">${ph === "prep" ? "📝 1 minute: write 5–7 key words on paper. Don't open your prep notes." : ph === "talk" ? "🎤 Speak for 2 minutes. Cover every point on the card." : "❓ Your partner asks you one short question."}</div>`;
+      } else if (step.b === "p1") h += `<span class="tag">How to answer · Part 1</span><div class="q">Answer → Reason → Example</div><div class="v">2–4 sentences. Add a small personal detail.</div><div class="help">💡 Try: “What I like most is… because…”<br>“For example, last summer…”</div>`;
+      else h += `<span class="tag">How to answer · Part 3</span><div class="q">Answer → Reason → Example → Alternative</div><div class="v">Give your opinion, explain why, give an example, then show the other side.</div><div class="help">💡 Try: “I'd say… mainly because…”<br>“On the other hand, some people…”</div>`;
+      page(h + `</div><div class="done">Look at your partner, not the phone 🙂</div>` + flagHtml(g)); bindFlag(); return;
     }
     // examiner yoki kuzatuvchi (yoki qurilmasiz examiner uchun nomzodning qurilmasi)
     const by = isC && eNone ? R.e : my, obs = !isE && !(isC && eNone);
     const r = rec(i, R.c, by);
-    let h = isC && eNone ? `<div class="give">📲 Qurilmani ${esc(nm(R.e))} ga bering: endi u sizga savol beradi</div>` : "";
-    h += obs ? `<div class="role ob"><span class="em">👀</span><div>Kuzatuvchi<small>${esc(nm(R.c))} javob beradi, ${esc(nm(R.e))} so'raydi. Siz ham iboralarni belgilang.</small></div></div>`
-             : `<div class="role ex"><span class="em">🧑‍⚖️</span><div>Siz EXAMINERsiz${isC && eNone ? ` (${esc(nm(R.e))})` : ""}<small>Javob beradi: ${esc(nm(R.c))} ${icon(R.c)}</small></div></div>`;
-    h += `<div class="card">${tl}`;
+    let h = isC && eNone ? `<div class="give">📲 Give this phone to ${esc(nm(R.e))}: now they ask you</div>` : "";
+    if (obs) h += band("ob", "👀", "You watch", `${esc(nm(R.c))} answers · ${esc(nm(R.e))} asks`);
+    else if (card) h += band("ex", "👂", "You listen", `${esc(nm(R.c))} ${icon(R.c)} is speaking`);
+    else h += band("ex", "❓", isC && eNone ? `${esc(nm(R.e))}, you ask` : "You ask", `${esc(nm(R.c))} ${icon(R.c)} answers`);
+    h += `<div class="card">`;
     if (card) {
       const el = SP.clock(sess.cur, step, CLS.now()).el, ph = SP.p2phase(step, el).k;
-      h += `<div class="tag">Cue card · ${esc(card.id)}</div><div class="q">${esc(card.q)}</div>`;
-      h += `<ul class="cue">${card.cue.map((b, j) => `<li class="${r.cv["b" + j] ? "on" : ""}" data-cv="b${j}"><span class="bx">✓</span>${esc(b)}</li>`).join("")}</ul><div class="hint">Gapirgan bandini bosing.</div>`;
-      if (ph === "prep") h += `<div class="help">⏳ ${esc(nm(R.c))} tayyorlanmoqda.${dev(R.c) === "none" ? " Kartani unga ko'rsating." : ""} Jim turing.</div>`;
+      h += `<span class="tag">Cue card · ${esc(card.id)}</span><div class="q" style="font-size:1.15rem">${esc(card.q)}</div><div class="lb">Tick what they cover</div>`;
+      h += `<ul class="cue">${card.cue.map((b, j) => `<li class="${r.cv["b" + j] ? "on" : ""}" data-cv="b${j}"><span class="bx">✓</span>${esc(b)}</li>`).join("")}</ul>`;
+      if (ph === "prep") h += `<div class="help">⏳ ${esc(nm(R.c))} is preparing.${dev(R.c) === "none" ? " Show them the card." : ""} Please stay quiet.</div>`;
       if (ph === "talk") {
         const miss = card.cue.filter((b, j) => !r.cv["b" + j]);
-        // 7.12: yordamchi savollar faqat "To'xtab qoldi" bosilgandan keyin chiqadi (shunda nutq vaqti albatta yoziladi)
-        if (r.t == null) h += `<div style="margin-top:12px"><button class="btn ok" id="stopBtn" style="width:100%;font-size:1.05rem;padding:14px">🤐 To'xtab qoldi → yordamchi savolni ko'rsat</button><div class="hint" id="sw" style="margin-top:6px"></div><div class="hint" style="margin-top:4px">${esc(nm(R.c))} 2 daqiqadan oldin jim qolsa, shu tugmani bosing.</div></div>`;
-        else h += `<div class="hint" id="sw" style="margin-top:12px"></div><div class="help">✅ ${SP.fmt(r.t)} da to'xtadi. Shu savollardan birini bering, vaqt tugaguncha gapirsin:<br>${miss.slice(0, 2).map(b => "• <i>Can you tell me more about " + esc(b.replace(/^(and |explain )/i, "")) + "?</i>").join("<br>")}${miss.length ? "<br>" : ""}• <i>Why was that important to you?</i><br>• <i>How did you feel about it?</i></div>`;
+        // 7.12: yordamchi savollar faqat "They stopped talking" bosilgandan keyin chiqadi (nutq vaqti yoziladi)
+        if (r.t == null) h += `<button class="stuck" id="stopBtn">✋ They stopped talking<small>Tap → you get a question to keep them going</small></button><div class="hint center" id="sw" style="margin-top:6px"></div>`;
+        else h += `<div class="hint" id="sw" style="margin-top:12px"></div><div class="help">✅ Stopped at ${SP.fmt(r.t)}. Ask one of these, let them talk until time is up:<br>${miss.slice(0, 2).map(b => "• <i>Can you tell me more about " + esc(b.replace(/^(and |explain )/i, "")) + "?</i>").join("<br>")}${miss.length ? "<br>" : ""}• <i>Why was that important to you?</i><br>• <i>How did you feel about it?</i></div>`;
       }
-      if (ph === "fu") h += `<div class="help">❓ Bitta qisqa savol bering, masalan: <i>"Would you like to … again?"</i> yoki <i>"Do many people in your country …?"</i></div><div class="hint" id="sw" style="margin-top:6px"></div>`;
-      h += chipsHtml(card.ch, r, card.id);
-      h += cntHtml(r) + `</div>`;
+      if (ph === "fu") h += `<div class="help">❓ Ask one short question, e.g. <i>“Would you like to … again?”</i> or <i>“Do many people in your country …?”</i></div><div class="hint" id="sw" style="margin-top:6px"></div>`;
+      h += `<div class="lb">Tap the phrases they use</div>` + chipsHtml(card.ch, r, card.id);
+      h += `</div>` + cntHtml(r);
       page(h + flagHtml(g)); bindCommon(i, r); bindP2(i, r, step); return;
     }
     // Part 1 / Part 3: savollar ro'yxati (ustoz sahifasi har nomzod uchun hali berilmaganlarini oldinga qo'yadi)
     const qs = (((round.q || {})[gi] || {})[step.h] || []).map(qById).filter(Boolean);
     const q = qs[r.pos];
     if (q) {
-      h += `<div class="tag">${esc(q.topic)} · ${r.pos + 1}-savol</div><div class="q">${esc(q.q)}</div>${q.v.length ? `<div class="v">yoki: ${q.v.map(esc).join(" / ")}</div>` : ""}`;
-      h += q.ch.length ? chipsHtml(q.ch, r, q.id) : `<div class="hint" style="margin-top:10px">Bu savolga maxsus ibora yo'q: javob uzunligi va misolga quloq soling.</div>`;
-      h += `<div class="hint" style="margin-top:14px">Javob tugagach bosing:</div><div class="row" style="margin-top:6px"><button class="btn ghost" data-ans="0">Qisqa javob</button><button class="btn ok" data-ans="1">Kengaytirdi ✓</button></div>`;
-    } else h += `<div class="q">Savollar tugadi 👏</div><div class="hint">Vaqt tugaguncha o'zingiz qo'shimcha savol bering: "Why?", "Can you give an example?"</div>`;
-    const n = Object.keys(r.a).length;
-    h += cntHtml(r) + `<div class="done">${esc(nm(R.c))}: ${n} ta savolga javob berdi${n ? ", " + Object.values(r.a).filter(x => x).length + " tasi kengaytirilgan" : ""}.${r.pos > 0 ? ` <a href="#" id="backQ">← oldingi savol</a>` : ""}</div></div>`;
+      const nd = Math.min(qs.length, 8);
+      h += `<span class="tag">${esc(q.topic)} · Question ${r.pos + 1}</span><div class="q">${esc(q.q)}</div>${q.v.length ? `<div class="v">or: ${q.v.map(esc).join(" / ")}</div>` : ""}<div class="dots">${Array.from({ length: nd }, (_, j) => `<i class="${j < r.pos ? "d" : j === r.pos ? "a" : ""}"></i>`).join("")}</div>`;
+      h += q.ch.length ? `<div class="lb">Tap the phrases they use</div>` + chipsHtml(q.ch, r, q.id) : `<div class="hint" style="margin-top:12px">No target phrases here: listen for length, reasons and examples.</div>`;
+      h += `</div>` + cntHtml(r);
+      h += `<div class="hint center" style="margin:12px 0 6px">When they finish, tap one:</div><div class="two"><button class="tile s" data-ans="0">Short answer<small>1 sentence, no reason</small></button><button class="tile f" data-ans="1">Full answer ✓<small>reason + example</small></button></div>`;
+    } else h += `<div class="q">No more questions 👏</div><div class="hint" style="margin-top:6px">Until time is up, ask your own follow-ups: “Why?”, “Can you give an example?”</div></div>` + cntHtml(r);
+    const n = Object.keys(r.a).length, nf = Object.values(r.a).filter(x => x).length;
+    h += `<div class="done">${esc(nm(R.c))}: ${n} answered${n ? `, ${nf} full` : ""}.${r.pos > 0 ? ` <a href="#" id="backQ">← previous question</a>` : ""}</div>`;
     page(h + flagHtml(g)); bindCommon(i, r);
     document.querySelectorAll("[data-ans]").forEach(b => b.onclick = () => { if (!q) return; r.a[q.id] = +b.dataset.ans; r.pos++; save(i); lastKey = ""; render(); });
     const bk = $("backQ"); if (bk) bk.onclick = e => { e.preventDefault(); r.pos = Math.max(0, r.pos - 1); save(i); lastKey = ""; render(); };
   }
   function cntHtml(r) {
-    return `<div class="cnt"><button data-cnt="pz">⏸ Uzoq jim qoldi <b>${r.pz || 0}</b></button><button data-cnt="uz">🇺🇿 O'zbekcha so'z <b>${r.uz || 0}</b></button></div>`;
+    return `<div class="cnt"><button data-cnt="pz">⏸ Long pause <b>${r.pz || 0}</b></button><button data-cnt="uz">🇺🇿 Used Uzbek <b>${r.uz || 0}</b></button></div>`;
   }
   function bindCommon(i, r) {
     document.querySelectorAll("[data-chip]").forEach(b => b.onclick = () => { const id = b.dataset.chip; if (r.u[id]) delete r.u[id]; else r.u[id] = 1; b.classList.toggle("on", !!r.u[id]); save(i); });
@@ -223,8 +271,8 @@
   }
   function bindFlag() {
     document.querySelectorAll("[data-gone]").forEach(b => b.onclick = () => {
-      if (!confirm(nm(b.dataset.gone) + " darsdan chiqib ketdimi? Ustozga xabar boradi va sizni boshqa juftlikka qo'shadi.")) return;
-      L.child("flag").set({ p: b.dataset.gone, at: CLS.TS }).catch(() => {}); b.disabled = true; b.textContent = "Yuborildi";
+      if (!confirm(nm(b.dataset.gone) + " left the class? Your teacher will be told and you will get a new partner.")) return;
+      L.child("flag").set({ p: b.dataset.gone, at: CLS.TS }).catch(() => {}); b.disabled = true; b.textContent = "Sent ✓";
     });
   }
   // Part 2: nutq vaqti tugmasi bosilmasa, vaqt tugaganda to'liq 2:00 deb yoziladi
@@ -237,10 +285,10 @@
   }
 
   // ---------- kirish ----------
-  if (!/^[A-Za-z0-9_-]{6,20}$/.test(K) || !SID) { msg("⛔ Havola noto'g'ri", "Kabinetingizdagi tugma orqali qayta kiring."); return; }
+  if (!/^[A-Za-z0-9_-]{6,20}$/.test(K) || !SID) { msg("⛔ Wrong link", "Open the class again from your cabinet."); return; }
   CLS.db.ref("roster/" + K).get().then(async r => {
     me = r.val();
-    if (!me) { msg("⛔ Havola noto'g'ri", "Bu havola ro'yxatda yo'q. Ustozga ayting."); return; }
+    if (!me) { msg("⛔ Wrong link", "This link is not on the list. Tell your teacher."); return; }
     $("who").textContent = me.name;
     my = await SP.pid(K, SID);
     const l = (await L.get()).val() || {};
@@ -252,7 +300,7 @@
     let conn = false;
     const netBar = document.createElement("div");
     netBar.style.cssText = "position:fixed;left:0;right:0;top:0;z-index:50;background:#B45309;color:#fff;text-align:center;font-weight:700;padding:8px 12px;font-size:.95rem;display:none";
-    netBar.textContent = "📶 Internet uzildi, ulanmoqda… Sahifani yangilamang.";
+    netBar.textContent = "📶 No internet, reconnecting… Don't refresh the page.";
     document.body.appendChild(netBar);
     let netT = null;
     setInterval(() => { if (conn) L.update({ seen: CLS.TS, online: true }).catch(() => {}); }, 15000);
@@ -268,7 +316,7 @@
     });
     S.on("value", async s => {
       sess = s.val();
-      if (sess && sess.test && !les) { try { les = await SP.lesson(sess.test); } catch (e) { msg("⚠️ Dars fayli yuklanmadi", "Sahifani yangilang."); return; } }
+      if (sess && sess.test && !les) { try { les = await SP.lesson(sess.test); } catch (e) { msg("⚠️ Lesson file did not load", "Refresh the page."); return; } }
       if (sess && sess.state === "closed") { const c = CLS.db.ref("current/" + me.group); c.get().then(x => { const v = x.val(); if (v && v.sid && v.sid !== SID) location.replace("../?k=" + encodeURIComponent(K) + CLS.emu); }); }
       lastKey = ""; render();
     });
@@ -276,7 +324,7 @@
     // ekran o'chmasin
     const wl = () => { try { navigator.wakeLock && navigator.wakeLock.request("screen").catch(() => {}); } catch (e) {} };
     wl(); document.addEventListener("visibilitychange", () => { if (!document.hidden) wl(); });
-  }).catch(() => msg("⚠️ Internet xatosi", "Ulanishni tekshirib, sahifani yangilang."));
+  }).catch(() => msg("⚠️ Internet error", "Check your connection and refresh the page."));
 })();
 </script>
 </body>

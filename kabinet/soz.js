@@ -167,23 +167,23 @@
     const st = streak(), due = dueList().length, td = (S.days[dayOf()] || 0) > 0;
     const learned = Object.keys(S.c).filter(id => ALL[id]).length, strong = Object.keys(S.c).filter(id => ALL[id] && S.c[id][0] >= 4).length;
     const wk = []; for (let i = 6; i >= 0; i--) { const d = addDay(dayOf(), -i); wk.push({ d, on: !!S.days[d], t: i === 0 }); }
-    const WD = ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"];
+    const WD = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
     el.innerHTML = `
       <div class="sz-hero card">
         <div class="sz-top"><div class="sz-fire${td ? " on" : ""}">🔥<b>${st}</b></div>
-          <div style="flex:1;min-width:0"><div class="tt">${st ? st + " kun ketma-ket" : "Bugun boshlang!"}</div>
-          <div class="mt">${td ? "✅ Bugungi maqsad bajarildi. Yana mashq qilsangiz, ball qo'shiladi." : "Bugun bitta mashq qiling, olov o'chmasin."}</div></div>
+          <div style="flex:1;min-width:0"><div class="tt">${st ? st + " days in a row" : "Start today!"}</div>
+          <div class="mt">${td ? "✅ Today's goal is done. Practise more to earn more points." : "Do one practice today to keep the fire burning."}</div></div>
           <div class="sz-xp">⭐ ${S.xp || 0}<span>ball</span></div></div>
         <div class="sz-wk">${wk.map(w => `<div class="${w.on ? "on" : ""}${w.t ? " t" : ""}"><i>${w.on ? "🔥" : ""}</i><span>${WD[new Date(w.d + "T00:00:00Z").getUTCDay()]}</span></div>`).join("")}</div>
-        <button class="btn sz-go" id="szGo">▶ ${due ? "Takrorlash · " + Math.min(due, PER) + " ta so'z" : "Yangi so'zlarni o'rganish"}</button>
-        <div class="sz-nums"><div><b>${due}</b><span>bugun takrorlash</span></div><div><b>${learned}</b><span>o'rganilgan</span></div><div><b>${strong}</b><span>mustahkam</span></div></div>
+        <button class="btn sz-go" id="szGo">▶ ${due ? "Review · " + Math.min(due, PER) + " words" : "Learn new words"}</button>
+        <div class="sz-nums"><div><b>${due}</b><span>to review today</span></div><div><b>${learned}</b><span>learned</span></div><div><b>${strong}</b><span>strong</span></div></div>
       </div>
-      <h3>To'plamlar</h3>
+      <h3>Decks</h3>
       ${DECKS.map(dk => { const s = deckStat(dk), p = Math.round(100 * s.l / Math.max(1, s.n)); return `
         <div class="card sz-dk" data-dk="${esc(dk.id)}"><div class="row"><div class="ic sz-ic">${dk.ic}</div><div style="flex:1;min-width:0">
-          <div class="tt">${esc(dk.t)}</div><div class="mt">${esc(dk.d)} · ${s.l}/${s.n} so'z${s.m ? " · 💪 " + s.m : ""}</div>
+          <div class="tt">${esc(dk.t)}</div><div class="mt">${esc(dk.d)} · ${s.l}/${s.n} words${s.m ? " · 💪 " + s.m : ""}</div>
           <div class="sz-bar"><i style="width:${p}%"></i></div></div><div class="sz-ar">›</div></div></div>`; }).join("")}
-      <div class="mt" style="text-align:center;margin:14px 0 4px">Qanday ishlaydi: xato topgan so'zingiz ertaga yana chiqadi, to'g'ri topganingiz 3, 7, 14, 30 kundan keyin qaytadi. Har kuni bitta mashq: 🔥 olov yonib turadi.</div>`;
+      <div class="mt" style="text-align:center;margin:14px 0 4px">How it works: words you get wrong come back tomorrow; words you get right return after 3, 7, 14 and 30 days. One practice a day keeps the 🔥 fire burning.</div>`;
     $("szGo").onclick = () => start(null);
     el.querySelectorAll(".sz-dk").forEach(c => c.onclick = () => start(c.dataset.dk));
   }
@@ -268,7 +268,7 @@
   function start(dkId) {
     unlock();
     const q = build(dkId);
-    if (!q.length) { CTX.toast("🎉 Bugungi hamma so'z takrorlangan. Ertaga qayting!"); return; }
+    if (!q.length) { CTX.toast("🎉 All of today's words are reviewed. Come back tomorrow!"); return; }
     G = { q, i: 0, ok: 0, bad: 0, xp: 0, combo: 0, best: 0, err: {}, left: {}, total: q.filter(x => !x.intro).length, done: 0 };
     q.forEach(x => { if (!x.intro && !x.pairs) G.left[x.c.id] = (G.left[x.c.id] || 0) + 1; });
     let ov = $("szG");
@@ -283,8 +283,8 @@
   function askQuit() {   // tasdiq oynasi o'rniga pastki panel
     const F = $("szF"), keep = F.innerHTML, kc = F.className;
     F.className = "sz-ft bad";
-    F.innerHTML = `<div class="sz-fb"><div class="sz-fh">Mashqni to'xtatasizmi?</div><div class="sz-fn">Hozirgacha topganlaringiz saqlanadi, lekin bugungi 🔥 seriya faqat mashq oxirigacha borsangiz hisoblanadi.</div></div>
-      <div class="sz-two"><button class="btn sz-chk sz-alt" id="szQ1">Davom etaman</button><button class="btn sz-chk" id="szQ2">Chiqish</button></div>`;
+    F.innerHTML = `<div class="sz-fb"><div class="sz-fh">Stop the practice?</div><div class="sz-fn">Your answers so far are saved, but today's 🔥 streak counts only if you finish the practice.</div></div>
+      <div class="sz-two"><button class="btn sz-chk sz-alt" id="szQ1">Keep going</button><button class="btn sz-chk" id="szQ2">Quit</button></div>`;
     $("szQ1").onclick = () => { F.className = kc; F.innerHTML = keep; step(true); };
     $("szQ2").onclick = leave;
   }
@@ -316,22 +316,22 @@
     if (it.intro) return intro(it);
     if (it.pairs) return pairs(it);
     const t = it.t, ei = it.ei || 0, e = exs(c)[ei];
-    const spk = `<button class="sz-spk" id="szS" title="Eshitish">🔊</button>`;
+    const spk = `<button class="sz-spk" id="szS" title="Listen">🔊</button>`;
     let h = "", opts = null, ans = null, type = false;
-    if (t === "mcqUz") { h = `<div class="sz-q">Bu ibora nimani anglatadi?</div><div class="sz-w">${spk}<span>${esc(c.w)}</span></div>`; ans = c.uz; opts = shuf([c.uz].concat(pick(sameKind(c).map(x => x.uz), 3, [c.uz]))); }
-    else if (t === "mcqEn") { h = `<div class="sz-q">Inglizchasini tanlang</div><div class="sz-w uz"><span>${esc(c.uz)}</span></div>`; ans = c.w; opts = shuf([c.w].concat(pick(sameKind(c).map(x => x.w), 3, [c.w]))); }
-    else if (t === "mcqDef") { h = `<div class="sz-q">Qaysi ibora shu ma'noda?</div><div class="sz-w uz en"><span>“${esc(c.en || c.uz)}”</span></div>`; ans = c.w; opts = shuf([c.w].concat(pick(sameKind(c).map(x => x.w), 3, [c.w]))); }
-    else if (t === "gapMcq") { ans = formOf(c, ei); h = `<div class="sz-q">Bo'sh joyga mosini tanlang</div><div class="sz-ex">${gap(e)}</div>`; opts = shuf([ans].concat(others(c, ans))); }
-    else if (t === "listenGap") { ans = formOf(c, ei); h = `<div class="sz-q">Gapni eshiting va bo'sh joyni toping</div><div class="sz-ex"><button class="sz-spk sm" id="szS">🔊</button> ${gap(e)}</div>`; opts = shuf([ans].concat(others(c, ans))); }
-    else if (t === "gapType") { ans = formOf(c, ei); h = `<div class="sz-q">Bo'sh joyni yozing</div><div class="sz-ex">${gap(e)}</div><div class="mt sz-h">💡 ${esc(c.uz)} · <b>${esc(ans[0])}…</b> (${ans.split(" ").length} so'z)</div>`; type = true; }
-    else if (t === "typeUz") { ans = c.w; h = `<div class="sz-q">Inglizcha yozing</div><div class="sz-w uz"><span>${esc(c.uz)}</span></div><div class="mt sz-h">💡 <b>${esc(ans[0])}…</b> (${ans.split(" ").length} so'z)</div>`; type = true; }
-    else if (t === "listen") { ans = c.w; h = `<div class="sz-q">Eshiting va yozing</div><div class="sz-lis"><button class="sz-big" id="szS">🔊</button><button class="sz-slow" id="szSl">🐢 sekin</button></div>`; type = true; }
-    else if (t === "fixType") { ans = c.w; h = `<div class="sz-q">${c.k === "sp" ? "Imlo xatosi. To'g'ri yozing" : "Tabiiyroq variantni yozing"}</div><div class="sz-w bad"><s>${esc(c.bad)}</s></div><div class="mt sz-h">💡 <b>${esc(ans[0])}…</b> (${c.k === "sp" ? ans.length + " harf" : ans.split(" ").length + " so'z"})</div>`; type = true; }
-    else if (t === "choose2") { h = `<div class="sz-q">Qaysi biri to'g'ri va tabiiy?</div>`; ans = c.w; opts = shuf([c.w, c.bad]); }
-    B.innerHTML = `<div class="sz-card">${it.fresh && t === "mcqUz" ? '<div class="sz-new">✨ Yangi so\'z</div>' : it.again ? '<div class="sz-new re">🔁 Yana bir marta</div>' : ""}${h}
+    if (t === "mcqUz") { h = `<div class="sz-q">What does this phrase mean?</div><div class="sz-w">${spk}<span>${esc(c.w)}</span></div>`; ans = c.uz; opts = shuf([c.uz].concat(pick(sameKind(c).map(x => x.uz), 3, [c.uz]))); }
+    else if (t === "mcqEn") { h = `<div class="sz-q">Choose the English</div><div class="sz-w uz"><span>${esc(c.uz)}</span></div>`; ans = c.w; opts = shuf([c.w].concat(pick(sameKind(c).map(x => x.w), 3, [c.w]))); }
+    else if (t === "mcqDef") { h = `<div class="sz-q">Which phrase has this meaning?</div><div class="sz-w uz en"><span>“${esc(c.en || c.uz)}”</span></div>`; ans = c.w; opts = shuf([c.w].concat(pick(sameKind(c).map(x => x.w), 3, [c.w]))); }
+    else if (t === "gapMcq") { ans = formOf(c, ei); h = `<div class="sz-q">Choose the word for the gap</div><div class="sz-ex">${gap(e)}</div>`; opts = shuf([ans].concat(others(c, ans))); }
+    else if (t === "listenGap") { ans = formOf(c, ei); h = `<div class="sz-q">Listen and fill the gap</div><div class="sz-ex"><button class="sz-spk sm" id="szS">🔊</button> ${gap(e)}</div>`; opts = shuf([ans].concat(others(c, ans))); }
+    else if (t === "gapType") { ans = formOf(c, ei); h = `<div class="sz-q">Type the missing word(s)</div><div class="sz-ex">${gap(e)}</div><div class="mt sz-h">💡 ${esc(c.uz)} · <b>${esc(ans[0])}…</b> (${ans.split(" ").length} word(s))</div>`; type = true; }
+    else if (t === "typeUz") { ans = c.w; h = `<div class="sz-q">Type it in English</div><div class="sz-w uz"><span>${esc(c.uz)}</span></div><div class="mt sz-h">💡 <b>${esc(ans[0])}…</b> (${ans.split(" ").length} word(s))</div>`; type = true; }
+    else if (t === "listen") { ans = c.w; h = `<div class="sz-q">Listen and type</div><div class="sz-lis"><button class="sz-big" id="szS">🔊</button><button class="sz-slow" id="szSl">🐢 slow</button></div>`; type = true; }
+    else if (t === "fixType") { ans = c.w; h = `<div class="sz-q">${c.k === "sp" ? "Spelling mistake. Type it correctly" : "Type the more natural version"}</div><div class="sz-w bad"><s>${esc(c.bad)}</s></div><div class="mt sz-h">💡 <b>${esc(ans[0])}…</b> (${c.k === "sp" ? ans.length + " letters" : ans.split(" ").length + " word(s)"})</div>`; type = true; }
+    else if (t === "choose2") { h = `<div class="sz-q">Which one is correct and natural?</div>`; ans = c.w; opts = shuf([c.w, c.bad]); }
+    B.innerHTML = `<div class="sz-card">${it.fresh && t === "mcqUz" ? '<div class="sz-new">✨ New word</div>' : it.again ? '<div class="sz-new re">🔁 One more time</div>' : ""}${h}
       ${opts ? `<div class="sz-opts">${opts.map((o, k) => `<button class="sz-o" data-v="${esc(o)}"><kbd>${k + 1}</kbd><span>${esc(o)}</span></button>`).join("")}</div>` : ""}
-      ${type ? `<input class="sz-in" id="szI" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Shu yerga yozing…">` : ""}</div>`;
-    F.innerHTML = `<button class="btn sz-chk" id="szK" disabled>Tekshirish</button>`;
+      ${type ? `<input class="sz-in" id="szI" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Type here…">` : ""}</div>`;
+    F.innerHTML = `<button class="btn sz-chk" id="szK" disabled>Check</button>`;
     const sp = $("szS");
     if (sp) sp.onclick = () => t === "listenGap" ? sayE(c, ei) : sayW(c);
     if ($("szSl")) $("szSl").onclick = () => sayW(c, true);
@@ -362,9 +362,9 @@
     const c = it.c, B = $("szB"), F = $("szF"), k = kindOf(c), e = exs(c)[0];
     let h;
     if (k === "sp") h = `<div class="sz-w big"><button class="sz-spk" id="szS">🔊</button><span>${esc(c.w)}</span></div><div class="sz-uz">${esc(c.uz)}</div>${c.en ? `<div class="sz-uz sm">“${esc(c.en)}”</div>` : ""}${e ? `<div class="sz-ex sm"><button class="sz-spk sm" id="szSE">🔊</button> ${bold(e)}</div>` : ""}`;
-    else h = `<div class="sz-q" style="text-align:center">Sizning xatoingiz</div><div class="sz-w bad big"><s>${esc(c.bad)}</s></div><div class="sz-w big ok"><button class="sz-spk" id="szS">🔊</button><span>${esc(c.w)}</span></div>${noteOk(c) ? `<div class="sz-uz sm">${esc(c.uz)}</div>` : ""}`;
-    B.innerHTML = `<div class="sz-card sz-intro"><div class="sz-new">✨ Yangi so'z</div>${h}</div>`;
-    F.innerHTML = `<button class="btn sz-chk" id="szK">Tushundim →</button>`;
+    else h = `<div class="sz-q" style="text-align:center">Your mistake</div><div class="sz-w bad big"><s>${esc(c.bad)}</s></div><div class="sz-w big ok"><button class="sz-spk" id="szS">🔊</button><span>${esc(c.w)}</span></div>${noteOk(c) ? `<div class="sz-uz sm">${esc(c.uz)}</div>` : ""}`;
+    B.innerHTML = `<div class="sz-card sz-intro"><div class="sz-new">✨ New word</div>${h}</div>`;
+    F.innerHTML = `<button class="btn sz-chk" id="szK">Got it →</button>`;
     $("szS").onclick = () => sayW(c);
     if ($("szSE")) $("szSE").onclick = () => sayE(c, 0);
     setTimeout(() => sayW(c), 250);
@@ -375,10 +375,10 @@
   function pairs(it) {
     const B = $("szB"), F = $("szF"), P = it.pairs;
     const L = shuf(P), R = shuf(P);
-    B.innerHTML = `<div class="sz-card"><div class="sz-q">Juftini toping</div><div class="sz-pr">
+    B.innerHTML = `<div class="sz-card"><div class="sz-q">Match the pairs</div><div class="sz-pr">
       <div>${L.map(c => `<button class="sz-p" data-s="L" data-id="${esc(c.id)}">${esc(c.w)}</button>`).join("")}</div>
       <div>${R.map(c => `<button class="sz-p uz" data-s="R" data-id="${esc(c.id)}">${esc(c.uz)}</button>`).join("")}</div></div></div>`;
-    F.innerHTML = `<button class="btn sz-chk" id="szK" disabled>Tekshirish</button>`;
+    F.innerHTML = `<button class="btn sz-chk" id="szK" disabled>Check</button>`;
     let sel = null, left = P.length, miss = 0;
     B.querySelectorAll(".sz-p").forEach(b => b.onclick = () => {
       if (b.classList.contains("done")) return;
@@ -392,7 +392,7 @@
           G.done++; prog();
           const ok = !miss; if (ok) { G.combo++; G.xp += 10; }
           F.className = "sz-ft ok";
-          F.innerHTML = `<div class="sz-fb"><div class="sz-fh">✅ ${miss ? "Hammasi topildi" : "Barakalla, birinchi urinishda!"}</div></div><button class="btn sz-chk" id="szN">Davom etish</button>`;
+          F.innerHTML = `<div class="sz-fb"><div class="sz-fh">✅ ${miss ? "All matched" : "Well done, first try!"}</div></div><button class="btn sz-chk" id="szN">Continue</button>`;
           G.key = ev => { if (ev.key === "Enter") $("szN").click(); };
           $("szN").onclick = () => { G.i++; step(); };
         }, 450);
@@ -422,14 +422,14 @@
     if (G.left[c.id] <= 0) srs(c);
     G.done++;
     save(); fx(ok ? "ok" : "bad"); prog();
-    const praise = ["Zo'r!", "Barakalla!", "To'g'ri!", "Ajoyib!", "Qoyil!"][rnd(5)];
+    const praise = ["Great!", "Well done!", "Correct!", "Excellent!", "Brilliant!"][rnd(5)];
     const isGap = /gap/i.test(it.t) && exs(c)[it.ei || 0];
     F.className = "sz-ft " + (ok ? "ok" : "bad");
-    F.innerHTML = `<div class="sz-fb"><div class="sz-fh">${ok ? (near ? "👍 Deyarli to'g'ri" : "✅ " + praise + (G.combo >= 5 && G.combo % 5 === 0 ? ` · 🔥 ${G.combo} ta ketma-ket!` : "")) : "❌ To'g'ri javob:"}</div>
+    F.innerHTML = `<div class="sz-fb"><div class="sz-fh">${ok ? (near ? "👍 Almost right" : "✅ " + praise + (G.combo >= 5 && G.combo % 5 === 0 ? ` · 🔥 ${G.combo} in a row!` : "")) : "❌ Correct answer:"}</div>
       ${!ok || near ? `<div class="sz-fa"><button class="sz-spk sm" id="szS2">🔊</button> ${esc(ans)}</div>` : ""}
       ${isGap ? `<div class="sz-fn">${bold(exs(c)[it.ei || 0])}</div>` : ""}
-      ${!ok ? `<div class="sz-fn">${c.bad ? (noteOk(c) ? esc(c.uz) + " · " : "") : esc(ans !== c.uz ? c.w + " = " + c.uz : c.w) + " · "}${it.again ? "ertaga yana takrorlanadi" : "bu so'z mashq oxirida yana chiqadi"}</div>` : ""}</div>
-      <button class="btn sz-chk" id="szN">Davom etish</button>`;
+      ${!ok ? `<div class="sz-fn">${c.bad ? (noteOk(c) ? esc(c.uz) + " · " : "") : esc(ans !== c.uz ? c.w + " = " + c.uz : c.w) + " · "}${it.again ? "you'll review it again tomorrow" : "this word comes back at the end of the practice"}</div>` : ""}</div>
+      <button class="btn sz-chk" id="szN">Continue</button>`;
     if ($("szS2")) $("szS2").onclick = () => sayW(c);
     setTimeout(() => isGap ? sayE(c, it.ei || 0) : sayW(c), ok ? 450 : 700);   // effektdan keyin: gap yoki ibora
     G.key = ev => { if (ev.key === "Enter") $("szN").click(); };
@@ -444,12 +444,12 @@
     const st = streak(), acc = Math.round(100 * G.ok / Math.max(1, G.ok + G.bad));
     $("szP").style.width = "100%"; $("szC").innerHTML = "";
     $("szB").innerHTML = `<div class="sz-card sz-end"><div class="sz-trophy">${acc >= 80 ? "🏆" : acc >= 50 ? "🎉" : "💪"}</div>
-      <h2>${acc >= 80 ? "Ajoyib mashq!" : acc >= 50 ? "Yaxshi mashq!" : "Mashq tugadi!"}</h2>
-      <div class="sz-res"><div><b>⭐ +${xp}</b><span>ball</span></div><div><b>🎯 ${acc}%</b><span>aniqlik</span></div><div><b>🔥 ${st}</b><span>kun ketma-ket</span></div></div>
-      ${!had ? `<div class="sz-stk">🔥 ${st > 1 ? st + " kunlik seriya davom etmoqda!" : "Seriya boshlandi! Ertaga ham kiring."}</div>` : ""}
-      ${G.best >= 5 ? `<div class="mt">Eng uzun to'g'ri javoblar qatori: ${G.best}</div>` : ""}</div>`;
+      <h2>${acc >= 80 ? "Excellent practice!" : acc >= 50 ? "Good practice!" : "Practice finished!"}</h2>
+      <div class="sz-res"><div><b>⭐ +${xp}</b><span>points</span></div><div><b>🎯 ${acc}%</b><span>accuracy</span></div><div><b>🔥 ${st}</b><span>day streak</span></div></div>
+      ${!had ? `<div class="sz-stk">🔥 ${st > 1 ? st + "-day streak going!" : "Streak started! Come back tomorrow."}</div>` : ""}
+      ${G.best >= 5 ? `<div class="mt">Longest run of correct answers: ${G.best}</div>` : ""}</div>`;
     $("szF").className = "sz-ft";
-    $("szF").innerHTML = `<button class="btn sz-chk" id="szE">Tugatish</button>`;
+    $("szF").innerHTML = `<button class="btn sz-chk" id="szE">Finish</button>`;
     G.key = ev => { if (ev.key === "Enter") $("szE").click(); };
     $("szE").onclick = leave;
     fx("end");
@@ -463,18 +463,18 @@
       CTX = ctx;
       if (first) {
         S = loadLocal();
-        ctx.el.innerHTML = `<div class="empty">⏳ So'zlar yuklanmoqda…</div>`;
+        ctx.el.innerHTML = `<div class="empty">⏳ Loading words…</div>`;
         const v = "?v=" + dayOf();
         return Promise.all([
           fetch("soz/decks.json" + v).then(r => r.json()),
           fetch("soz/my/" + encodeURIComponent(ctx.key) + ".json" + v).then(r => r.ok ? r.json() : null).catch(() => null)
         ]).then(([d, my]) => {
           DECKS = []; ALL = {};
-          if (my && my.c && my.c.length) DECKS.push({ id: "my", t: "Mening xatolarim", d: "Writing'dagi o'z xatolaringiz", ic: "✍️", my: 1, c: my.c });
+          if (my && my.c && my.c.length) DECKS.push({ id: "my", t: "My mistakes", d: "Your own mistakes from Writing", ic: "✍️", my: 1, c: my.c });
           DECKS = DECKS.concat(d.decks);
           DECKS.forEach(dk => dk.c.forEach(c => { c.dk = dk.id; ALL[c.id] = c; }));
           home(); fbInit();
-        }).catch(() => { ctx.el.innerHTML = `<div class="empty">⚠️ So'zlar yuklanmadi. Internetni tekshirib, qayta oching.</div>`; });
+        }).catch(() => { ctx.el.innerHTML = `<div class="empty">⚠️ Words did not load. Check your internet and open again.</div>`; });
       }
       home();
       return Promise.resolve();

@@ -1,10 +1,10 @@
 // Telefon (<=760px) uchun pastki menyu: 4 asosiy bo'lim + "More" (qolganlari pastdan chiqadigan oynada).
 // Faqat ko'rinish: asl .tab-btn tugmalarini bosadi, server/auth bilan ishi yo'q. Kompyuter/iPad'da o'zgarish yo'q.
 (function () {
-  const T = { home: ["📈", "Dashboard"], listening: ["🎧", "Listening"], reading: ["📖", "Reading"], writing: ["✍️", "Writing"], speaking: ["🗣️", "Speaking"],
+  const T = { home: ["📈", "Dashboard"], listening: ["🎧", "Listening"], reading: ["📖", "Reading"], writing: ["✍️", "Writing"], speaking: ["🗣️", "Speaking"], integrated: ["🔗", "Integrated"],
     hw: ["🏠", "Home task"], self: ["🧩", "Self Study"], attend: ["📅", "Attendance"], grades: ["📊", "Grades"], students: ["👥", "Students"], setup: ["⚙️", "Settings"] };
-  const MAIN = ["home", "hw", "attend", "grades"];
-  const MORE = [["Lessons", ["listening", "reading", "writing", "speaking"]], ["Other", ["self", "students", "setup"]]];
+  const MAIN = ["home", "hw", "students", "grades"];   // 11.12: Attendance Students ichida
+  const MORE = [["Lessons", ["listening", "reading", "writing", "speaking", "integrated"]], ["Other", ["self", "setup"]]];
   const tabs = document.getElementById("tabs"); if (!tabs) return;
   const mq = matchMedia("(max-width:760px)");
   const st = document.createElement("style");
