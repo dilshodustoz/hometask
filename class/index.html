@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="uz">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sinf testi · Dilshod ustoz</title>
+<title>Class test · Teacher Dilshod</title>
 <style>
   body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f172a;font:16px/1.5 system-ui,sans-serif;padding:16px;box-sizing:border-box}
   .card{background:#fff;color:#0f172a;max-width:440px;width:100%;border-radius:14px;padding:24px;text-align:center}
@@ -12,7 +12,7 @@
 </style>
 </head>
 <body>
-<div class="card"><h2 id="t">⏳ Yuklanmoqda…</h2><div id="b" class="muted"></div></div>
+<div class="card"><h2 id="t">⏳ Loading…</h2><div id="b" class="muted"></div></div>
 <script src="fb/firebase-app-compat.js"></script>
 <script src="fb/firebase-database-compat.js"></script>
 <script src="fb/config.js"></script>
@@ -23,11 +23,11 @@
   const K = CLS.P.get("k") || "";
   const t = document.getElementById("t"), b = document.getElementById("b");
   function say(title, body) { t.innerHTML = title; b.innerHTML = body || ""; }
-  if (!/^[A-Za-z0-9_-]{6,20}$/.test(K)) { say("⛔ Havola noto'g'ri", "Kabinetingizdagi tugma orqali qayta kiring."); return; }
+  if (!/^[A-Za-z0-9_-]{6,20}$/.test(K)) { say("⛔ Invalid link", "Please enter again using the button in your cabinet."); return; }
   CLS.db.ref("roster/" + K).get().then(s => {
     const me = s.val();
-    if (!me) { say("⛔ Havola noto'g'ri", "Bu havola ro'yxatda yo'q. Ustozga ayting."); return; }
-    say(`Assalomu alaykum, ${CLS.esc(me.name)}!`, "Ustoz testni ochishini kuting. Sahifani yopmang: test ochilganda o'zi o'tadi.");
+    if (!me) { say("⛔ Invalid link", "This link is not on the list. Please tell your teacher."); return; }
+    say(`Hello, ${CLS.esc(me.name)}!`, "Wait for the teacher to open the test. Don't close this page: it will move on by itself when the test opens.");
     CLS.db.ref("current/" + me.group).on("value", c => {
       const cur = c.val();
       if (!cur || !cur.sid) return;

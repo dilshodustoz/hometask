@@ -6,7 +6,7 @@ window.SP = (function () {
   const base = (document.currentScript && document.currentScript.src || location.href).replace(/[^/]*$/, "");
   const cache = {};
   function lesson(id) {
-    if (!cache[id]) cache[id] = fetch(base + "lessons/" + id + ".json?v=4").then(r => { if (!r.ok) throw new Error("Dars fayli topilmadi: " + id); return r.json(); });
+    if (!cache[id]) cache[id] = fetch(base + "lessons/" + id + ".json?v=4").then(r => { if (!r.ok) throw new Error("Lesson file not found: " + id); return r.json(); });
     return cache[id];
   }
   function lessons() { return fetch(base + "lessons/index.json?v=4").then(r => r.json()); }
@@ -16,7 +16,7 @@ window.SP = (function () {
   }
 
   const DEF = { p1: { r: 6, s: 120 }, p2: { r: 3, prep: 60, talk: 120, fu: 0 }, p3: { r: 5, s: 150 } };
-  const ATT = { 1: "1-urinish: eslatma bilan", 2: "2-urinish: eslatmasiz", 3: "3-urinish: imtihon sharoitida" };
+  const ATT = { 1: "Attempt 1: with notes", 2: "Attempt 2: without notes", 3: "Attempt 3: exam conditions" };
   // reja: har qadam = bitta yarim raund (h=0: 1-kishi javob beradi, h=1: rollar almashadi)
   function plan(c) {
     c = c || DEF;
@@ -40,9 +40,9 @@ window.SP = (function () {
   }
   // Part 2 ichki bosqichi
   function p2phase(step, el) {
-    if (el < step.prep) return { k: "prep", n: "Tayyorlanish", left: step.prep - el };
-    if (el < step.prep + step.talk) return { k: "talk", n: "Gapirish", left: step.prep + step.talk - el };
-    return { k: "fu", n: "Qo'shimcha savol", left: Math.max(0, step.dur - el) };
+    if (el < step.prep) return { k: "prep", n: "Preparation", left: step.prep - el };
+    if (el < step.prep + step.talk) return { k: "talk", n: "Speaking", left: step.prep + step.talk - el };
+    return { k: "fu", n: "Follow-up question", left: Math.max(0, step.dur - el) };
   }
   // guruh ichidagi rollar: h-yarimda nomzod = g[h % n], examiner = g[(h+1) % n], qolganlar kuzatuvchi
   function roles(g, h) {

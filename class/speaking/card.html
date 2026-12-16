@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="uz">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -31,7 +31,7 @@
 </style>
 </head>
 <body>
-<div id="m"><div class="idle">Yuklanmoqda…</div></div>
+<div id="m"><div class="idle">Loading…</div></div>
 <script src="../fb/firebase-app-compat.js"></script>
 <script src="../fb/firebase-database-compat.js"></script>
 <script src="../fb/config.js"></script>
@@ -53,23 +53,23 @@
     off = () => r.off("value", f);
   }
   function draw() {
-    if (!sid || !sess || sess.state === "closed") { idle("🗣️ Karta ekrani", "Speaking darsi ochilganda shu yerda mock kartasi chiqadi.<br>Sahifani yopmang."); return; }
+    if (!sid || !sess || sess.state === "closed") { idle("🗣️ Card screen", "The mock card will appear here when the Speaking class opens.<br>Don't close this page."); return; }
     if (!les) return;
     const mk = sess.mk || {}, p = Object.keys(mk).find(x => mk[x] && mk[x].st === "on"), m = p && mk[p];
     const name = p && sess.ppl && sess.ppl[p] ? sess.ppl[p].n : "";
-    if (!m) { idle("🎤 Mock kutilmoqda", "Ustoz o'quvchini chaqirganda karta shu yerda chiqadi."); return; }
+    if (!m) { idle("🎤 Waiting for mock", "The card will appear here when the teacher calls a student."); return; }
     const card = m.p === "p2" && m.q && les.p2.find(c => c.id === m.q.p2);
-    if (!card) { idle(`🎤 ${esc(SP.short(name))}`, m.p === "p3" ? "Part 3: ustoz savol beradi." : "Part 1: ustoz savol beradi.<br>Part 2 da karta shu yerda chiqadi."); return; }
+    if (!card) { idle(`🎤 ${esc(SP.short(name))}`, m.p === "p3" ? "Part 3: the teacher asks questions." : "Part 1: the teacher asks questions.<br>In Part 2 the card will appear here."); return; }
     const z = SP.mkP2(m, CLS.now());
-    if (z.k === "fu") { idle("✅ Rahmat!", "Ustozni tinglang: kartangiz bo'yicha 1–2 ta qisqa savol."); return; }
+    if (z.k === "fu") { idle("✅ Thank you!", "Listen to the teacher: 1–2 short questions about your card."); return; }
     show("card|" + p + "|" + card.id, `<div class="c"><div class="tag">Part 2 · Cue card</div><div class="q">${esc(card.q)}</div><div class="v">You should say:</div><ul>${card.cue.map(b => `<li>${esc(b)}</li>`).join("")}</ul>
       <div class="tb"><div class="ph" id="ph"></div><div class="tm" id="tm"></div></div></div>`);
-    const [ph, left] = z.k === "prep" ? ["⏳ Tayyorlaning (1 daqiqa)", z.left] : ["🎤 Gapiring (2 daqiqa)", z.left];
+    const [ph, left] = z.k === "prep" ? ["⏳ Prepare (1 minute)", z.left] : ["🎤 Speak (2 minutes)", z.left];
     $("ph").textContent = ph; $("tm").textContent = SP.fmt(left); $("tm").classList.toggle("low", z.k === "talk" && left <= 10);
   }
   if (G) CLS.db.ref("current/" + G).on("value", s => { const c = s.val(); attach(c && c.sid && c.skill === "speaking" ? c.sid : null); });
   else if (S0) attach(S0);
-  else idle("Havola noto'g'ri", "");
+  else idle("Invalid link", "");
   setInterval(draw, 250);
   // ekran o'chib qolmasin
   const wl = () => { try { navigator.wakeLock && navigator.wakeLock.request("screen").catch(() => {}); } catch (e) {} };

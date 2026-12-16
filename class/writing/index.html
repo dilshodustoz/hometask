@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="uz">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Writing darsi · Dilshod ustoz</title>
+<title>Writing class · Teacher Dilshod</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
 <style>
@@ -62,7 +62,7 @@
 </head>
 <body>
 <header>
-  <div><div class="who" id="who">Yuklanmoqda…</div><div class="ttl" id="ttl"></div></div>
+  <div><div class="who" id="who">Loading…</div><div class="ttl" id="ttl"></div></div>
   <div class="sp"></div>
   <div class="tabs" id="tabs"></div>
 </header>
@@ -73,18 +73,18 @@
   </section>
   <section>
     <div class="card">
-      <textarea id="ed" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="Shu qismni yozing…"></textarea>
+      <textarea id="ed" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="Write this part…"></textarea>
       <div class="foot">
-        <span class="pill" id="wc">0 so'z</span>
+        <span class="pill" id="wc">0 words</span>
         <div class="msg" id="msg">Matningiz avtomatik saqlanadi.</div>
-        <button class="btn" id="btnCheck">Tekshirish</button>
+        <button class="btn" id="btnCheck">Check</button>
       </div>
     </div>
     <div class="card res hide" id="res"></div>
-    <div class="card hide" id="model"><div class="tag">📘 Ustozning model javobi</div><div class="corr" id="modelText" style="font-style:normal"></div><div class="hint" style="margin-top:8px">O'z matningiz bilan solishtiring: qaysi asosiy xususiyat va iboralarni ishlatmagansiz?</div></div>
+    <div class="card hide" id="model"><div class="tag">📘 Teacher's model answer</div><div class="corr" id="modelText" style="font-style:normal"></div><div class="hint" style="margin-top:8px">Compare it with your own text: which key features and phrases did you not use?</div></div>
   </section>
 </main>
-<div id="cover"><div class="box" id="box"><h3>Yuklanmoqda…</h3><div>Bir soniya kuting.</div></div></div>
+<div id="cover"><div class="box" id="box"><h3>Loading…</h3><div>One moment, please.</div></div></div>
 <div id="zoom" class="hide"><img id="zoomImg" alt=""></div>
 <div class="toast" id="toast"></div>
 <script src="../fb/firebase-app-compat.js"></script>
@@ -138,7 +138,7 @@
   }
   function drawChecks() {
     const st = step(), t = ed.value, n = words(t), w = st.w;
-    $("wc").textContent = n + (w ? ` / ${w[0]}–${w[1]}` : "") + " so'z";
+    $("wc").textContent = n + (w ? ` / ${w[0]}–${w[1]}` : "") + " words";
     $("wc").classList.toggle("low", !!w && n > 0 && (n < w[0] || n > w[1] * 1.25));
     $("chk").innerHTML = (st.c || []).map(c => {
       let hit = false; try { hit = new RegExp(c.re, "im").test(t); } catch (e) {}
@@ -151,22 +151,22 @@
     const run = sess && sess.state === "run", l = left();
     ed.readOnly = !run;
     $("btnCheck").disabled = !run || busy || !l;
-    $("btnCheck").textContent = busy ? "⏳ Tekshirilmoqda…" : l ? `Tekshirish (${l} ta urinish)` : "Urinishlar tugadi";
+    $("btnCheck").textContent = busy ? "⏳ Checking…" : l ? `Check (${l} tries left)` : "No tries left";
   }
   function drawRes() {
     const w = W[cur] || {}, r = w.res;
     $("res").classList.toggle("hide", !r);
     if (!r) return;
     const crit = r.criteria || {}, task1 = tpl().task === 1;
-    $("res").innerHTML = `<h4>🤖 AI tekshiruvi <span class="badge b-mut">Band ${esc(r.band || "?")}</span>
+    $("res").innerHTML = `<h4>🤖 AI check <span class="badge b-mut">Band ${esc(r.band || "?")}</span>
         <span class="badge ${r.formula_ok === false ? "b-bad" : "b-ok"}">formula ${r.formula_ok === false ? "✗" : "✓"}</span>
-        ${r.position_ok === false ? '<span class="badge b-warn">⚠️ pozitsiya / javob</span>' : ""}</h4>` +
+        ${r.position_ok === false ? '<span class="badge b-warn">⚠️ position / answer</span>' : ""}</h4>` +
       (r.formula ? `<div class="sec">📐 ${esc(r.formula)}</div>` : "") +
       ["TR", "CC", "LR", "GRA"].filter(k => crit[k]).map(k => `<div class="sec"><b>${k === "TR" && task1 ? "TA" : k}:</b> ${esc(crit[k])}</div>`).join("") +
-      ((r.mistakes || []).length ? `<div class="sec"><b>❌ Xatolar</b>${r.mistakes.slice(0, 4).map(m => `<div>• <s>${esc(m.wrong)}</s> → <span class="fix">${esc(m.right)}</span> <span class="hint">(${esc(m.why)})</span></div>`).join("")}</div>` : "") +
-      (r.corrected ? `<div class="sec"><b>✍️ Tuzatilgan variant</b><div class="corr">${esc(r.corrected)}</div></div>` : "") +
-      (r.advice ? `<div class="sec">💡 <b>Maslahat:</b> ${esc(r.advice)}</div>` : "") +
-      `<div class="old">Tekshirilgan matn (${w.n || 1}-urinish): ${esc(w.text || "")}</div>`;
+      ((r.mistakes || []).length ? `<div class="sec"><b>❌ Mistakes</b>${r.mistakes.slice(0, 4).map(m => `<div>• <s>${esc(m.wrong)}</s> → <span class="fix">${esc(m.right)}</span> <span class="hint">(${esc(m.why)})</span></div>`).join("")}</div>` : "") +
+      (r.corrected ? `<div class="sec"><b>✍️ Corrected version</b><div class="corr">${esc(r.corrected)}</div></div>` : "") +
+      (r.advice ? `<div class="sec">💡 <b>Advice:</b> ${esc(r.advice)}</div>` : "") +
+      `<div class="old">Checked text (attempt ${w.n || 1}): ${esc(w.text || "")}</div>`;
   }
   function saveDraft() {
     if (!cur || ed.readOnly) return;
@@ -177,7 +177,7 @@
   setInterval(saveDraft, 3000);
   window.addEventListener("beforeunload", saveDraft);
   ["paste", "drop"].forEach(ev => ed.addEventListener(ev, e => {
-    e.preventDefault(); pastes++; L.child("pastes").set(pastes).catch(() => {}); toast("📋 Nusxa ko'chirib qo'yish mumkin emas. O'zingiz yozing.");
+    e.preventDefault(); pastes++; L.child("pastes").set(pastes).catch(() => {}); toast("📋 Copy-paste is not allowed. Write it yourself.");
   }));
   ed.addEventListener("beforeinput", e => { if (e.inputType === "insertFromPaste" || e.inputType === "insertFromDrop") e.preventDefault(); });
   $("img").onclick = () => { $("zoomImg").src = $("img").src; $("zoom").classList.remove("hide"); };
@@ -185,19 +185,19 @@
 
   function check(tryN) {
     const s = cur, text = ed.value.trim();
-    if (words(text) < 5) { toast("Avval shu qismni yozing."); return; }
+    if (words(text) < 5) { toast("Write this part first."); return; }
     busy = true; drawBtn(); saveDraft(); clearTimeout(retryT);
-    $("msg").textContent = "⏳ AI tekshirmoqda (10–30 soniya)…";
+    $("msg").textContent = "⏳ AI is checking (10–30 seconds)…";
     fetch(sess.api, { method: "POST", body: JSON.stringify({ cls: "wcheck", k: K, sid: SID, step: s, text: text }),
       headers: { "Content-Type": "text/plain;charset=utf-8" }, redirect: "follow" }).then(r => r.json()).then(r => {
       if (r.busy && (tryN || 0) < 8) {
         const sec = 15 + Math.round(Math.random() * 20);
-        $("msg").textContent = `⏳ AI navbatda (ko'p o'quvchi bir vaqtda). ${sec} soniyadan keyin o'zi qayta urinadi…`;
+        $("msg").textContent = `⏳ AI queue is busy (many students at once). Retrying automatically in ${sec} seconds…`;
         retryT = setTimeout(() => { busy = false; if (cur !== s) select(s); check((tryN || 0) + 1); }, sec * 1000);
         return;
       }
       busy = false;
-      if (!r.ok) { $("msg").innerHTML = `<b style="color:var(--bad)">⚠️ ${esc(r.error || "Xato")}</b>`; if (r.left === 0) { W[s] = Object.assign({}, W[s], { n: sess.tries || 3 }); } drawBtn(); return; }
+      if (!r.ok) { $("msg").innerHTML = `<b style="color:var(--bad)">⚠️ ${esc(r.error || "Error")}</b>`; if (r.left === 0) { W[s] = Object.assign({}, W[s], { n: sess.tries || 3 }); } drawBtn(); return; }
       const w = { text: text, d: text, res: r.res, n: r.n, at: CLS.TS };
       W[s] = Object.assign({}, W[s], w, { at: Date.now() });
       L.child("w/" + s).update(w).catch(() => {});
@@ -210,24 +210,24 @@
 
   function render() {
     const st = sess ? sess.state : null;
-    if (!st || st === "closed") { cover("Dars yakunlangan", "Bu Writing darsi yopilgan. Natijalar kabinetingizga keladi."); return; }
+    if (!st || st === "closed") { cover("Class finished", "This Writing class is closed. Results will come to your cabinet."); return; }
     $("task").textContent = (tpl().task ? "Writing Task " + tpl().task + " · " : "") + (tpl().name || "");
-    $("prompt").textContent = sess.prompt || "Savolni ustoz ekranda ko'rsatadi.";
+    $("prompt").textContent = sess.prompt || "The teacher will show the question on the screen.";
     if (sess.img) { $("img").src = sess.img; $("img").classList.remove("hide"); } else $("img").classList.add("hide");
-    if (st === "wait") { cover(`Assalomu alaykum, ${esc(me.name)}!`, `${esc(sess.title || "")}<br><br>⏳ Ustoz <b>Boshlash</b> ni bosishini kuting. Sahifani yopmang.`); return; }
+    if (st === "wait") { cover(`Hello, ${esc(me.name)}!`, `${esc(sess.title || "")}<br><br>⏳ Wait for the teacher to press <b>Start</b>. Don't close this page.`); return; }
     uncover();
     const os = openSteps();
     if (sess.focus && sess.focus !== focus && os.includes(sess.focus)) { focus = sess.focus; select(sess.focus); }
     else if (!os.includes(cur)) { if (os.length) select(os.includes(sess.focus) ? sess.focus : os[0]); }
     else { drawTabs(); drawBtn(); drawModel(); }
-    if (!os.length) cover("⏳ Kuting", "Ustoz yozish qismini hali ochmadi.");
-    if (st === "stopped") $("msg").textContent = "Ustoz tekshiruvni yakunladi. Natijalar kabinetingizga keladi.";
+    if (!os.length) cover("⏳ Please wait", "The teacher hasn't opened the writing part yet.");
+    if (st === "stopped") $("msg").textContent = "The teacher has finished checking. Results will come to your cabinet.";
   }
 
-  if (!/^[A-Za-z0-9_-]{6,20}$/.test(K) || !SID) { cover("⛔ Havola noto'g'ri", "Kabinetingizdagi tugma orqali qayta kiring."); return; }
+  if (!/^[A-Za-z0-9_-]{6,20}$/.test(K) || !SID) { cover("⛔ Invalid link", "Please enter again using the button in your cabinet."); return; }
   CLS.db.ref("roster/" + K).get().then(r => {
     me = r.val();
-    if (!me) { cover("⛔ Havola noto'g'ri", "Bu havola ro'yxatda yo'q. Ustozga ayting."); return; }
+    if (!me) { cover("⛔ Invalid link", "This link is not on the list. Please tell your teacher."); return; }
     $("who").textContent = me.name;
     return L.get().then(l => {
       const v = l.val() || {};

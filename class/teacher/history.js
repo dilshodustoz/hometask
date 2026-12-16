@@ -4,8 +4,8 @@
 (function () {
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  const OY = ["yan", "fev", "mar", "apr", "may", "iyun", "iyul", "avg", "sen", "okt", "noy", "dek"];
-  const HAF = ["Yak", "Dush", "Sesh", "Chor", "Pay", "Jum", "Shan"];
+  const OY = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const HAF = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const SK = { reading: { sel: "rdTest", card: "rdOpen", p: "rd" }, listening: { sel: "lsTest", card: "lsOpen", p: "ls" } };
   // Firebase'dan oldingi (Mac panel / qog'oz) darslar: Course ASSESSMENT ustunlaridan, ikkala guruh uchun.
   // Sanasi jadvaldagi ustun sanasi (taxminiy bo'lishi mumkin). Noto'g'risini ✕ bilan yashirish mumkin.
@@ -14,8 +14,8 @@
     ["reading", "c12t8", "2026-09-28"], ["reading", "c13t2", "2026-10-14"], ["reading", "c13t3", "2026-10-23"],
     ["listening", "c12t6", "2026-08-26"], ["listening", "c12t8", "2026-09-16"], ["listening", "c13t1", "2026-09-23"],
     ["listening", "c13t2", "2026-09-23"], ["listening", "c13t4", "2026-10-02"], ["listening", "c14t1", "2026-10-12"],
-    ["listening", "c14t2", "2026-10-13"], ["listening", "c14t3", "2026-10-20", "uy vazifasi"], ["listening", "c14t4", "2026-10-21"],
-    ["listening", "c15t1", "2026-10-29", "uy vazifasi"], ["listening", "c15t2", "2026-10-30"]
+    ["listening", "c14t2", "2026-10-13"], ["listening", "c14t3", "2026-10-20", "homework"], ["listening", "c14t4", "2026-10-21"],
+    ["listening", "c15t1", "2026-10-29", "homework"], ["listening", "c15t2", "2026-10-30"]
   ];
   let db = null, sessions = {}, hist = {}, hw = null, hwBusy = false, ready = 0, showAll = { reading: false, listening: false }, openChips = {}, chDate = {}, listOpen = false;
   try { listOpen = localStorage.getItem("cls_hist_open") === "1"; } catch (e) {}
@@ -44,7 +44,7 @@
   const curGroup = () => (window.CLS_TP ? CLS_TP.group() : "test");
   const dayKey = t => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
   const fromKey = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d, 12).getTime(); };
-  const fmtD = t => { const d = new Date(t); return d.getDate() + "-" + OY[d.getMonth()]; };
+  const fmtD = t => { const d = new Date(t); return d.getDate() + " " + OY[d.getMonth()]; };
   const fmtDW = t => fmtD(t) + ", " + HAF[new Date(t).getDay()];
   const titleOf = (sk, key) => {
     const t = (window.CLASS_TESTS || []).find(x => x.skill === sk && x.key === key);
@@ -65,7 +65,7 @@
     SEED.forEach(([sk, t, d, note]) => ["morning", "afternoon"].forEach(g => {
       const id = "seed_" + sk + "_" + t + "_" + g;
       if ((hist[id] && hist[id].hide) || real.has(sk + "/" + t + "/" + g)) return;
-      out.push({ id, skill: sk, test: t, group: g, at: fromKey(d), started: true, seed: true, note: note || "Course jadvalidan" });
+      out.push({ id, skill: sk, test: t, group: g, at: fromKey(d), started: true, seed: true, note: note || "from the Course sheet" });
     }));
     Object.entries(hw || {}).forEach(([lid, h]) => {   // Home task'da berilganlar (Drive hw_log.json)
       const sk = h && (h.skill || "reading");
@@ -73,12 +73,12 @@
       Object.entries(h.chats).forEach(([chat, c]) => {
         const g = CLS.groupOfChat(chat), at = c && c.at ? Date.parse(c.at) : 0, id = "hw_" + lid + "_" + g;
         if (!g || !at || (hist[id] && hist[id].hide)) return;
-        out.push({ id, skill: sk, test: h.t, group: g, at, started: true, hw: true, note: "Home task'da berilgan" });
+        out.push({ id, skill: sk, test: h.t, group: g, at, started: true, hw: true, note: "given as Home task" });
       });
     });
     Object.entries(hist).forEach(([id, h]) => {
       if (!h || h.hide || !h.manual || !SK[h.skill]) return;
-      out.push({ id, skill: h.skill, test: h.test, group: h.group, at: fromKey(h.date), started: true, manual: true, note: h.note || "qo'lda qo'shilgan" });
+      out.push({ id, skill: h.skill, test: h.test, group: h.group, at: fromKey(h.date), started: true, manual: true, note: h.note || "added manually" });
     });
     return out.sort((a, b) => b.at - a.at);
   }
@@ -118,9 +118,9 @@
     const all = entries(), g = curGroup(), t = $(SK[sk].sel).value, w = $(SK[sk].p + "HistWarn");
     if (!w) return;
     const mine = doneMap(all, sk, g)[t];
-    w.innerHTML = mine ? `<span class="ch-w">⚠️ Bu test ${esc(gName(g))} guruhida ${fmtDW(mine)} kuni o'tilgan.</span><button class="btn btn-secondary btn-sm" data-chun="1">✕ O'tilmagan deb belgilash</button>`
-      : `<button class="btn btn-secondary btn-sm" data-chmk="1">✓ O'tilgan deb belgilash</button>`;
-    w.insertAdjacentHTML("beforeend", `<button class="btn btn-secondary btn-sm" data-chtog="1">📚 O'tilganlar ro'yxati ${listOpen ? "▴" : "▾"}</button>`);
+    w.innerHTML = mine ? `<span class="ch-w">⚠️ This test was done in the ${esc(gName(g))} group on ${fmtDW(mine)}.</span><button class="btn btn-secondary btn-sm" data-chun="1">✕ Mark as not done</button>`
+      : `<button class="btn btn-secondary btn-sm" data-chmk="1">✓ Mark as done</button>`;
+    w.insertAdjacentHTML("beforeend", `<button class="btn btn-secondary btn-sm" data-chtog="1">📚 Done list ${listOpen ? "▴" : "▾"}</button>`);
     w.querySelector("[data-chun],[data-chmk]").onclick = () => (mine ? unmark : mark)(sk, t, all);
     w.querySelector("[data-chtog]").onclick = () => setOpen(!listOpen);
   }
@@ -154,9 +154,9 @@
     if (e.hw) return `<span class="badge b-blue">${esc(e.note)}</span>`;
     if (e.seed) return `<span class="badge b-mut">${esc(e.note)}</span>`;
     if (e.manual) return `<span class="badge b-mut">${esc(e.note)}</span>`;
-    if (!e.started) return `<span class="badge b-mut">ochildi, boshlanmadi</span>`;
-    if (e.state === "run" || e.state === "paused" || e.state === "wait") return `<span class="badge b-blue">hozir ochiq</span>`;
-    return e.graded ? `<span class="badge b-ok">natija yuborildi</span>` : `<span class="badge b-warn">natija yuborilmagan</span>`;
+    if (!e.started) return `<span class="badge b-mut">opened, not started</span>`;
+    if (e.state === "run" || e.state === "paused" || e.state === "wait") return `<span class="badge b-blue">open now</span>`;
+    return e.graded ? `<span class="badge b-ok">results sent</span>` : `<span class="badge b-warn">results not sent</span>`;
   }
 
   function draw() {
@@ -172,30 +172,30 @@
       const nx = nextUndone(sk, all);
       const otherAt = (e) => {   // boshqa guruhda ham o'tilganmi
         const o = ["morning", "afternoon"].find(x => x !== e.group && doneMap(all, sk, x)[e.test]);
-        return o ? `${gName(o)}: ${fmtD(doneMap(all, sk, o)[e.test])}` : (e.group !== "test" && g !== "test" ? `${gName(["morning", "afternoon"].find(x => x !== e.group))} guruhida hali o'tilmagan` : "");
+        return o ? `${gName(o)}: ${fmtD(doneMap(all, sk, o)[e.test])}` : (e.group !== "test" && g !== "test" ? `not done yet in the ${gName(["morning", "afternoon"].find(x => x !== e.group))} group` : "");
       };
       const lim = showAll[sk] ? mine.length : 8;
       const rows = mine.slice(0, lim).map(e => `<div class="ch-row${e.started ? "" : " dim"}">
           <div class="ch-d">${fmtDW(e.at)}</div>
           <div class="ch-t"><b>${esc(titleOf(sk, e.test))}</b><small>${esc(otherAt(e))}</small></div>
           <span class="ch-b">${stateBadge(e)}</span>
-          <button class="ch-x" data-chx="${esc(e.id)}" title="Ro'yxatdan olib tashlash">✕</button></div>`).join("");
+          <button class="ch-x" data-chx="${esc(e.id)}" title="Remove from the list">✕</button></div>`).join("");
       const dm = doneMap(all, sk, g);
-      const chips = total.map(t => `<button class="ch-chip${dm[t.key] ? " on" : ""}" data-chip="${t.key}" title="${dm[t.key] ? "O'tilgan: " + fmtD(dm[t.key]) + ". Bosilsa o'tilmagan bo'ladi" : "Bosilsa o'tilgan deb belgilanadi"}">${dm[t.key] ? "✓ " : ""}${esc(titleOf(sk, t.key).replace("Cambridge ", "C").replace(" Test ", " T"))}</button>`).join("");
+      const chips = total.map(t => `<button class="ch-chip${dm[t.key] ? " on" : ""}" data-chip="${t.key}" title="${dm[t.key] ? "Done: " + fmtD(dm[t.key]) + ". Click to mark as not done" : "Click to mark as done"}">${dm[t.key] ? "✓ " : ""}${esc(titleOf(sk, t.key).replace("Cambridge ", "C").replace(" Test ", " T"))}</button>`).join("");
       $(c.p + "Hist").innerHTML = `
-        <div class="card-header"><h3 class="card-title">📚 Darsda o'tilganlar · ${esc(gName(g))}</h3><span style="display:flex;gap:8px;align-items:center"><span class="badge b-mut">${done.size} ta o'tilgan · ${left} ta qoldi</span><button class="ch-x" data-chclose="1" title="Yopish">✕</button></span></div>
-        ${nx ? `<div class="ch-next">Keyingi o'tilmagan: <b>${esc(titleOf(sk, nx.key))}</b><button class="btn btn-secondary btn-sm" data-chpick="${nx.key}">Tanlash</button><button class="btn btn-secondary btn-sm" data-chskip="${nx.key}" title="Bu test aslida o'tilgan bo'lsa">✓ Bu o'tilgan</button></div>` : `<div class="ch-next">Ro'yxatdagi hamma testlar o'tilgan.</div>`}
-        ${rows || `<div class="muted">Bu guruhda hali ${sk === "reading" ? "Reading" : "Listening"} darsi o'tilmagan.</div>`}
-        ${mine.length > 8 ? `<button class="ch-more" data-chmore="1">${showAll[sk] ? "Kamroq ko'rsatish" : `Hammasini ko'rsatish (${mine.length})`}</button>` : ""}
-        <details style="margin-top:10px"${openChips[sk] ? " open" : ""} data-chdet="1"><summary class="muted" style="cursor:pointer">☑ Hamma testlar: bosib o'tilgan / o'tilmagan deb belgilash</summary>
-          <div class="ch-add"><label><span class="field-label">Belgilanadigan sana</span><input class="field" type="date" data-chd value="${chDate[sk] || dayKey(Date.now())}"></label></div>
+        <div class="card-header"><h3 class="card-title">📚 Done in class · ${esc(gName(g))}</h3><span style="display:flex;gap:8px;align-items:center"><span class="badge b-mut">${done.size} done · ${left} left</span><button class="ch-x" data-chclose="1" title="Close">✕</button></span></div>
+        ${nx ? `<div class="ch-next">Next not done: <b>${esc(titleOf(sk, nx.key))}</b><button class="btn btn-secondary btn-sm" data-chpick="${nx.key}">Choose</button><button class="btn btn-secondary btn-sm" data-chskip="${nx.key}" title="If this test was actually done">✓ Already done</button></div>` : `<div class="ch-next">All tests on the list are done.</div>`}
+        ${rows || `<div class="muted">No ${sk === "reading" ? "Reading" : "Listening"} class has been done in this group yet.</div>`}
+        ${mine.length > 8 ? `<button class="ch-more" data-chmore="1">${showAll[sk] ? "Show less" : `Show all (${mine.length})`}</button>` : ""}
+        <details style="margin-top:10px"${openChips[sk] ? " open" : ""} data-chdet="1"><summary class="muted" style="cursor:pointer">☑ All tests: click to mark as done / not done</summary>
+          <div class="ch-add"><label><span class="field-label">Date to mark</span><input class="field" type="date" data-chd value="${chDate[sk] || dayKey(Date.now())}"></label></div>
           <div class="ch-chips">${chips}</div></details>`;
       const box = $(c.p + "Hist");
       box.classList.toggle("hide", !listOpen);
       box.querySelector("[data-chclose]").onclick = () => setOpen(false);
       box.querySelectorAll("[data-chx]").forEach(b => b.onclick = () => {
         const id = b.dataset.chx, e = mine.find(x => x.id === id);
-        if (!confirm(`${titleOf(sk, e.test)} (${fmtD(e.at)}) ro'yxatdan olib tashlansinmi? (Natijalar o'chmaydi, faqat bu ro'yxatdan.)`)) return;
+        if (!confirm(`Remove ${titleOf(sk, e.test)} (${fmtD(e.at)}) from the list? (Results are not deleted, only removed from this list.)`)) return;
         db.ref("admin/classHist/" + id).set(e.manual ? null : { hide: true }).catch(er => alert(er.message));
       });
       const pk = box.querySelector("[data-chpick]");
