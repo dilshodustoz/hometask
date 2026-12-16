@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lesson</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#F3F3F0;font:16px/1.5 system-ui,sans-serif}</style></head>
+<body><p id="t">⏳ Loading the lesson…</p>
+<script src="../fb/firebase-app-compat.js"></script>
+<script src="../fb/firebase-database-compat.js"></script>
+<script src="../fb/config.js"></script>
+<script src="../fb/cls.js"></script>
+<script>
+// Student entry from the class link: finds which lesson the session runs and opens its page.
+(function () {
+  const s = CLS.P.get("s") || "", k = CLS.P.get("k") || "";
+  CLS.db.ref("sessions/" + s + "/test").get().then(t => {
+    const id = t.val();
+    if (!/^l\d{2}$/.test(id || "")) { document.getElementById("t").textContent = "⛔ This lesson is not open."; return; }
+    location.replace(`${id}.html?k=${encodeURIComponent(k)}&s=${encodeURIComponent(s)}${CLS.emu}`);
+  }).catch(() => { document.getElementById("t").textContent = "⚠️ No internet. Reload the page."; });
+})();
+</script></body></html>

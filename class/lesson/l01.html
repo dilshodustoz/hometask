@@ -188,9 +188,17 @@ mark.dx{background:#FFE8A3;border-radius:3px;color:#16181D}b.ans{color:var(--ok)
 <main><div class="w" id="app"></div></main>
 <div class="nextbar" id="nb"><div class="w"><span id="nbT"></span><button class="nbB" id="nbB">Next step →</button></div></div>
 <div class="screen" id="scr"><div class="w"><div class="row" style="justify-content:space-between"><b style="font-size:22px">Screen</b><button class="btn g" id="scrX">Close</button></div><div id="scrB" class="big"></div><ol id="scrL"></ol></div></div>
-<p class="w mut" style="padding:0 16px 30px">Demo: the student list and board sentences are mock data. Answers are saved only in this browser. Listening audio: Phonon (local TTS).</p>
+<p class="w mut" id="demoN" style="padding:0 16px 30px">Demo: the student list and board sentences are mock data. Answers are saved only in this browser. Listening audio: Phonon (local TTS).</p>
+<script src="../fb/firebase-app-compat.js"></script>
+<script src="../fb/firebase-auth-compat.js"></script>
+<script src="../fb/firebase-database-compat.js"></script>
+<script src="../fb/config.js"></script>
+<script src="../fb/cls.js"></script>
 <script>
 {
+// Live class mode (site): ?k=<student key>&s=<session id>  or  ?role=t&s=<session id> (teacher)
+const QP=new URLSearchParams(location.search),SID=QP.get("s")||"",KK=QP.get("k")||"",LIVE=!!(SID&&window.CLS),LT=LIVE&&/^t$/i.test(QP.get("role")||"");
+let LV={},SESS=null,NAME="",LPC={};
 const W=[
 ["remote learning","masofaviy ta'lim","Remote learning became normal for millions of students in 2020."],
 ["at one's own pace","o'z tezligida","Recorded lectures let you study at your own pace."],
@@ -268,7 +276,7 @@ const SL=[
 {"k": "build", "q": "Say it in English. One tile is extra.", "s": "🇺🇿 Bu kurs qancha turishini bilmayman.", "o": ["how much", "costs", "does", "I don't know", "this course"], "a": "I don't know how much this course costs", "m": [12, 12], "e": "✂️ No <i>does</i>: how much <b>this course costs</b>.", "t": "Quick check"},
 {t:"Summary",v:`<div class="tiles"><div class="tile"><div class="ic">🎯</div><b>What … is …</b><span>Key idea at the end.</span></div><div class="tile"><div class="ic">⚖️</div><b>Whether … + verb</b><span>Yes or no? Not "If".</span></div><div class="tile"><div class="ic">🚚</div><b>It is clear that …</b><span>Heavy at the back.</span></div><div class="tile"><div class="ic">🔄</div><b>… where the library is</b><span>No question order.</span></div></div>`,b:["📱 Now practise on your phone."]}];
 const LKEY="b2d1_live";let L={i:0,rv:{}};try{L=Object.assign(L,JSON.parse(localStorage.getItem(LKEY)||"{}"))}catch(e){}
-const setL=()=>{try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}};
+const setL=()=>{if(LIVE){if(LT)CLS.db.ref("sessions/"+SID+"/sl").set(L);return}try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}};
 addEventListener("storage",e=>{if(e.key==LKEY){try{L=Object.assign({i:0,rv:{}},JSON.parse(e.newValue||"{}"))}catch(x){}if(tab=="g"||tab=="d")draw()}if(e.key=="b2d1"){try{S=JSON.parse(e.newValue||"{}")}catch(x){}if(tab=="d")draw()}});
 const lastI=SL.length-1;
 function slideHTML(i,teacher){const sl=SL[i];const rv=!!L.rv[i];const my=S["sa"+i];
@@ -278,8 +286,8 @@ const KL={tap:"🎯 Tap",mc:"💬 Reply",build:"🧩 Say it",gap:"✍️ Fill th
 function qOK(sl,v){return sl.k=="build"?v===sl.a:v===sl.a}
 function qHTML(i,sl,teacher,rv,my){
  const ans=my!=null;const ok=ans&&qOK(sl,my);
- const cnt=sl.m.slice();if(!teacher&&ans){if(sl.k=="build")cnt[ok?0:1]++;else cnt[my]++}const tot=cnt.reduce((a,b)=>a+b,0);
- const pc=j=>Math.round(cnt[j]/tot*100);
+ const cnt=LIVE?liveCnt(i,sl,teacher):sl.m.slice();if(!LIVE&&!teacher&&ans){if(sl.k=="build")cnt[ok?0:1]++;else cnt[my]++}const tot=cnt.reduce((a,b)=>a+b,0);
+ const pc=j=>tot?Math.round(cnt[j]/tot*100):0;
  const showC=teacher||rv;
  const poll=sl.k=="poll";const st=j=>{let c="";if(!teacher&&my===j)c="on";if(poll)return c;if(rv&&j===sl.a)c="r";else if(rv&&my===j)c="x";return c};
  const dlg=sl.d?`<div class="dlg">${sl.d.map(x=>`<div class="bub"><span class="who">${x[0]}</span>${esc(x[1])}</div>`).join("")}<div class="bub me">${ans&&!teacher?esc(sl.k=="mc"?sl.o[my]:my):"…"}</div></div>`:"";
@@ -299,29 +307,31 @@ function qHTML(i,sl,teacher,rv,my){
   ${showC?`<div class="qbar"><span class="ok">✔ ${cnt[0]}</span><span class="bar"><div style="width:${pc(0)}%"></div></span><span class="bad">✘ ${cnt[1]}</span></div>${rv&&teacher?`<p><b>${esc(sl.a)}</b></p>`:""}`:""}`}
  else{body=`${sl.s?`<div class="qs big">“${esc(sl.s)}”</div>`:""}<div class="qopts">${sl.o.map((o,j)=>`<button class="qt wide ${st(j)}" ${dis} data-sa="${i}" data-o="${j}"><b class="lt">${"ABC"[j]}</b>${esc(o)}${cn(j)}</button>`).join("")}</div>`}
  if(poll){const say=`<div class="qfb say"><span class="h">🗣️ Now say it to your partner</span>"${esc(sl.f.replace("___",ans&&!teacher?sl.o[my]:"…").replace("….","…"))}" + <b>because…</b> (one reason)</div>`;
-  const pf=teacher?`<p class="mut">Answered: ${tot} / ${tot+2} · no right answer, class opinion</p>${say}`:(ans?say:"");
+  const pf=teacher?`<p class="mut">Answered: ${tot} / ${LIVE?nOn():tot+2} · no right answer, class opinion</p>${say}`:(ans?say:"");
   return `<div class="slide qslide"><div class="mut">${i+1} / ${SL.length}</div><div class="qk">${KL[sl.k]}</div><h2>${esc(sl.q)}</h2>${body}${pf}</div>`}
- const foot=teacher?`<p class="mut">Answered: ${tot} / ${tot+2} · ${rv?"answer shown":"students can't see the answer yet"}</p>${rv?`<div class="qfb ok"><div>💡 ${sl.e}</div></div>`:""}`
+ const foot=teacher?`<p class="mut">Answered: ${tot} / ${LIVE?nOn():tot+2} · ${rv?"answer shown":"students can't see the answer yet"}</p>${rv?`<div class="qfb ok"><div>💡 ${sl.e}</div></div>`:""}`
   :(rv?`<div class="qfb ${ok?"ok":"bad"}"><span class="h">${ok?"🎉 Correct!":ans?"Not quite.":"Time's up."}</span><div>💡 ${sl.e}</div></div>`:`<p class="qwait">${ans?"✅ Your answer is in. Wait for your teacher.":""}</p>`);
  return `<div class="slide qslide"><div class="mut">${i+1} / ${SL.length}</div><div class="qk">${KL[sl.k]}</div>${dlg}<h2>${esc(sl.q)}</h2>${body}${foot}</div>`}
 function pres(){return `<div class="card"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0">Presentation: noun clauses</h2><div class="row" style="margin:0"><button class="btn g" id="pPrev">◀</button><button class="btn" id="pNext">${L.i<lastI?"Next ▶":"Finished"}</button>${SL[L.i].q?`<button class="btn g" id="pRv">${L.rv[L.i]?"Hide answer":"Show answer"}</button>`:""}<button class="btn g" id="pFull">⛶ Screen</button></div></div>
-<p class="mut">When you change the slide, it changes on every student's phone too. To test: open this page in a second window and choose "Student".</p>
+<p class="mut">When you change the slide, it changes on every student's phone too.${LIVE?"":" To test: open this page in a second window and choose \"Student\"."}</p>
 ${slideHTML(L.i,true)}<div class="dots">${SL.map((x,j)=>`<button class="dot ${j==L.i?"on":""} ${x.q?"q":""}" data-go="${j}" aria-label="${j+1}-slayd"></button>`).join("")}</div></div>`}
 const ST=["Mashhura","Javohir T.","Oygul","Sevinch S.","Islombek","Shoxsanam","Namozbek","Ruxsora"];
 const TABS=[["v","Vocabulary","10"],["g","Grammar","20"],["r","Reading","30"],["l","Listening","10"],["w","Writing","10"],["s","Speaking","20"],["h","Homework",""]];
-let role="S",tab="v",S={};try{S=JSON.parse(localStorage.getItem("b2d1")||"{}")}catch(e){}
-const save=()=>{try{localStorage.setItem("b2d1",JSON.stringify(S))}catch(e){}};
+const SKEY=LIVE?"b2d1_"+SID+"_"+KK:"b2d1";
+let role=LT?"T":"S",tab="v",S={};try{S=JSON.parse(localStorage.getItem(SKEY)||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}if(LIVE&&!LT&&KK){clearTimeout(save.t);save.t=setTimeout(()=>CLS.db.ref("live/"+SID+"/"+KK+"/ls").set(JSON.stringify(S)).catch(()=>{}),400)}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const norm=s=>s.trim().replace(/[’‘]/g,"'").replace(/\s+/g," ");
 const $=id=>document.getElementById(id);
-function tabs(){const t=role=="T"?TABS.concat([["b","Board",""],["p","Progress",""]]):TABS;if(!t.some(x=>x[0]==tab))tab=t[0][0];const ci=t.findIndex(x=>x[0]==tab);
+function tabs(){tabs0();if(LIVE)liveTabs()}
+function tabs0(){const t=role=="T"?TABS.concat([["b","Board",""],["p","Progress",""]]):TABS;if(!t.some(x=>x[0]==tab))tab=t[0][0];const ci=t.findIndex(x=>x[0]==tab);
  $("tabs").innerHTML=t.map((x,i)=>`<button data-t="${x[0]}" class="${i==ci?"on":i<ci?"done":""}"><i></i><span>${x[1]}${x[2]?` · ${x[2]} min`:""}</span></button>`).join("");
  const nb=$("nb");nb.style.display=ci<t.length-1&&t[ci][0]!="h"?"":"none";$("nbT").textContent=`${ci+1} / ${t.length} · ${t[ci][1]}`;$("nbB").dataset.next=ci<t.length-1?t[ci+1][0]:""}
-function draw(){tabs();const f=(role=="T"?{v:tVocab,g:pres,r:tRead,l:tListen,w:tWrite,s:tSpeak,h:home,b:board,p:prog}:{v:vocab,g:gram,r:reading,l:listen,w:write,s:speak,h:home})[tab];$("app").innerHTML=f();if(role=="S"&&tab=="r"&&(S.rs||0)==1)rT();if(role=="T"&&T.scroll){const m=document.querySelector("#app mark.pf");if(m)m.scrollIntoView({block:"center",behavior:"smooth"});T.scroll=0}}
+function draw(){tabs();const f=(role=="T"?{v:tVocab,g:pres,r:tRead,l:tListen,w:tWrite,s:tSpeak,h:home,b:board,p:prog}:{v:vocab,g:gram,r:reading,l:listen,w:write,s:speak,h:home})[tab];$("app").innerHTML=(LT?liveStrip():"")+f();if(role=="S"&&tab=="r"&&(S.rs||0)==1)rT();if(role=="T"&&T.scroll){const m=document.querySelector("#app mark.pf");if(m)m.scrollIntoView({block:"center",behavior:"smooth"});T.scroll=0}}
 let T={rs:0,pf:0,ans:{},ex:{},ua:{},hs:-1,va:0};try{T=Object.assign(T,JSON.parse(localStorage.getItem("b2d1_t")||"{}"))}catch(e){}
 const saveT=()=>{try{localStorage.setItem("b2d1_t",JSON.stringify(T))}catch(e){}};
 const MOCK_TF=[55,85,40,62,70,48,90,52,45];
-function tfDist(i){const c=MOCK_TF[i],o=["TRUE","FALSE","NOT GIVEN"],r=100-c,a=TF[i][1];const others=o.filter(x=>x!=a);const d={};d[a]=c;d[others[0]]=Math.round(r*.65);d[others[1]]=r-d[others[0]];return o.map(x=>[x,d[x]])}
+function tfDist(i){if(LIVE){const o=["TRUE","FALSE","NOT GIVEN"],v=studs().map(x=>x.S["tf"+i]).filter(Boolean),n=v.length||1;return o.map(x=>[x,Math.round(v.filter(y=>y==x).length/n*100)])}const c=MOCK_TF[i],o=["TRUE","FALSE","NOT GIVEN"],r=100-c,a=TF[i][1];const others=o.filter(x=>x!=a);const d={};d[a]=c;d[others[0]]=Math.round(r*.65);d[others[1]]=r-d[others[0]];return o.map(x=>[x,d[x]])}
 function proofText(n){const m=P.map(p=>p[1]).join(" ").match(new RegExp("\\["+n+"\\]([\\s\\S]*?)\\[/"+n+"\\]"));return m?m[1]:""}
 function tPara(p){return p[1].replace(/\[(\d)\]([\s\S]*?)\[\/\1\]/g,(m,n,t)=>T.pf==n?`<mark class="pf">${t}</mark>`:t)}
 function tRsteps(){return `<div class="rsteps">${["1 · Unpack the sentence","2 · Text + TFNG","3 · Treasure hunt"].map((t,i)=>`<button class="${i==T.rs?"on":""}" data-trs="${i}">${t}</button>`).join("")}</div>`}
@@ -431,12 +441,12 @@ function home(){return `<div class="card"><h2>Homework (due 23 December)</h2><ta
 <p class="mut">The article and podcast links will appear in your kabinet on 21 December.</p></div>`}
 function board(){const sel=S.bs||[];return `<div class="card"><h2>Sentence board (anonymous)</h2><p class="mut">Students' sentences arrive here. The tag shows only whether the structure is there, not grammar accuracy. Pick 4–5 (2 good, 2–3 with mistakes) and show them on the screen.</p>
 <div class="row"><b>Selected: ${sel.length}</b><button class="btn" id="bShow" ${sel.length?"":"disabled"}>Show on screen</button><button class="btn g" id="bClr">Clear</button></div>
-<div class="board" style="margin-top:12px">${BOARD.map((b,i)=>`<button class="sent ${sel.includes(i)?"on":""}" data-b="${i}"><span class="tag ${b[1]?"ok":"bad"}">${b[1]?"structure ✓":"check"}</span>${esc(b[0])}</button>`).join("")}${S.gown?`<button class="sent" disabled><span class="tag ok">you</span>${esc(S.gown)}</button>`:""}</div></div>`}
-function prog(){const st=["Vocab","Gram","Read","List","Writ","Speak"];return `<div class="card"><h2>Who is where</h2><p class="mut">Which part each student has finished, with results.</p><div class="scroll"><table><tr><th>Student</th>${st.map(s=>`<th>${s}</th>`).join("")}</tr>${ST.map((n,i)=>`<tr><td>${esc(n)}</td>${st.map((s,j)=>{const v=(i*7+j*3)%10;return `<td>${j>i%6+1?"<span class=mut>—</span>":j==2?(4+v%5)+"/9":j==0?(3+v%4)+"/6":"✓"}</td>`}).join("")}</tr>`).join("")}</table></div></div>`}
+<div class="board" style="margin-top:12px">${BRD().map((b,i)=>`<button class="sent ${sel.includes(i)?"on":""}" data-b="${i}"><span class="tag ${b[1]?"ok":"bad"}">${b[1]?"structure ✓":"check"}</span>${esc(b[0])}</button>`).join("")}${S.gown?`<button class="sent" disabled><span class="tag ok">you</span>${esc(S.gown)}</button>`:""}</div></div>`}
+function prog(){if(LIVE)return progLive();const st=["Vocab","Gram","Read","List","Writ","Speak"];return `<div class="card"><h2>Who is where</h2><p class="mut">Which part each student has finished, with results.</p><div class="scroll"><table><tr><th>Student</th>${st.map(s=>`<th>${s}</th>`).join("")}</tr>${ST.map((n,i)=>`<tr><td>${esc(n)}</td>${st.map((s,j)=>{const v=(i*7+j*3)%10;return `<td>${j>i%6+1?"<span class=mut>—</span>":j==2?(4+v%5)+"/9":j==0?(3+v%4)+"/6":"✓"}</td>`}).join("")}</tr>`).join("")}</table></div></div>`}
 function keys(){return `<div class="card"><h2>Answer keys</h2><h3>Reading</h3><table>${TF.map((q,i)=>`<tr><td>${i+1}</td><td><b>${q[1]}</b></td><td class="mut">${esc(q[2])}</td></tr>`).join("")}</table><h3>Listening</h3><table>${LF.map((f,i)=>`<tr><td>${i+1}</td><td><b>${esc(f[1])}</b></td><td class="mut">${esc(f[0])}</td></tr>`).join("")}</table><h3>Grammar</h3><table>${G.items.map((g,i)=>`<tr><td>${i+1}</td><td>${esc(g.m)}</td></tr>`).join("")}</table></div>`}
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(!b)return;tab=b.dataset.t;draw();scrollTo(0,0)});
 ["rS","rT"].forEach(id=>$(id).addEventListener("click",()=>{role=id=="rS"?"S":"T";$("rS").classList.toggle("on",role=="S");$("rT").classList.toggle("on",role=="T");draw()}));
-if(/[?&]role=t/i.test(location.search)){role="T";$("rS").classList.remove("on");$("rT").classList.add("on")}
+if(LT||/[?&]role=t/i.test(location.search)){role="T";$("rS").classList.remove("on");$("rT").classList.add("on")}
 $("app").addEventListener("click",e=>{const b=e.target.closest("button,[data-hs]");if(!b)return;const d=b.dataset;
  if(d.sa!=null){if(L.rv[d.sa]||S["sa"+d.sa]!=null)return;S["sa"+d.sa]=+d.o;save();draw()}
  else if(d.bt!=null){const k="sb"+d.bt;if(S["sa"+d.bt]!=null)return;S[k]=(S[k]||[]).concat(+d.o);save();draw()}
@@ -444,7 +454,7 @@ $("app").addEventListener("click",e=>{const b=e.target.closest("button,[data-hs]
  else if(d.bc!=null){const i=+d.bc;if(L.rv[i])return;S["sa"+i]=(S["sb"+i]||[]).map(j=>SL[i].o[j]).join(" ");save();draw()}
  else if(b.id=="pNext"){if(L.i<lastI){L.i++;setL();draw()}}
  else if(b.id=="pPrev"){if(L.i>0){L.i--;setL();draw()}}
- else if(b.id=="pRv"){L.rv[L.i]=!L.rv[L.i];setL();draw()}
+ else if(b.id=="pRv"){L.rv[L.i]=!L.rv[L.i];if(LT&&L.rv[L.i])CLS.db.ref("sessions/"+SID+"/cnt/"+L.i).set(liveCnt(L.i,SL[L.i],1));setL();draw()}
  else if(d.go!=null){L.i=+d.go;setL();draw()}
  else if(b.id=="pFull"){$("scrL").innerHTML="";$("scrB").innerHTML=slideHTML(L.i,true);$("scr").classList.add("on")}
  else if(d.vq!=null){S["vq"+d.vq]=$("vq"+d.vq).value;save();$("vf"+d.vq).innerHTML=fbV(+d.vq)}
@@ -477,10 +487,76 @@ $("app").addEventListener("click",e=>{const b=e.target.closest("button,[data-hs]
  else if(d.su){S.su=S.su||{};S.su[d.su]=!S.su[d.su];save();draw()}
  else if(d.b!=null){const i=+d.b;S.bs=S.bs||[];S.bs=S.bs.includes(i)?S.bs.filter(x=>x!=i):S.bs.concat(i);save();draw()}
  else if(b.id=="bClr"){S.bs=[];save();draw()}
- else if(b.id=="bShow"){$("scrB").innerHTML="";$("scrL").innerHTML=(S.bs||[]).map(i=>`<li>${esc(BOARD[i][0])}</li>`).join("");$("scr").classList.add("on")}});
+ else if(b.id=="bShow"){$("scrB").innerHTML="";$("scrL").innerHTML=(S.bs||[]).map(i=>`<li>${esc(BRD()[i][0])}</li>`).join("");$("scr").classList.add("on")}});
 $("app").addEventListener("input",e=>{if(e.target.id=="wr"){S.wr=e.target.value;save()}if(e.target.id=="own"){S.own=e.target.value;save();const c=chk(S.own);$("ownSt").innerHTML=ownSt(c);$("ownB").disabled=!(c.st&&c.ws.length)}});
-$("nbB").addEventListener("click",e=>{const n=e.currentTarget.dataset.next;if(n){tab=n;draw();scrollTo(0,0)}});
+$("nbB").addEventListener("click",e=>{if(LIVE){liveNext(e.currentTarget);return}const n=e.currentTarget.dataset.next;if(n){tab=n;draw();scrollTo(0,0)}});
 $("scrX").addEventListener("click",()=>$("scr").classList.remove("on"));
+// ---------- live class layer ----------
+const PI=t=>TABS.findIndex(x=>x[0]==t);
+const mmss=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+function pS(v){if(!v||!v.ls)return{};if(LPC[v.ls]===undefined){try{LPC[v.ls]=JSON.parse(v.ls)}catch(e){LPC[v.ls]={}}}return LPC[v.ls]}
+function isOn(v){return !!v&&(v.online||(window.CLS&&CLS.now()-(v.seen||0)<60000))}
+function studs(){return Object.keys(LV).map(k=>({k,n:LV[k].name||k,on:isOn(LV[k]),part:LV[k].part,S:pS(LV[k])})).sort((a,b)=>a.n.localeCompare(b.n))}
+function nOn(){return studs().filter(x=>x.on).length}
+function liveCnt(i,sl,teacher){const n=sl.k=="build"?2:sl.o.length;
+ if(!LT){const c=SESS&&SESS.cnt&&SESS.cnt[i];return Array.from({length:n},(x,j)=>c&&c[j]||0)}
+ const c=Array(n).fill(0);studs().forEach(x=>{const v=x.S["sa"+i];if(v==null)return;if(sl.k=="build")c[v===sl.a?0:1]++;else if(c[v]!=null)c[v]++});return c}
+function BRD(){return LIVE?studs().flatMap(x=>[x.S.gown,x.S.own]).filter(Boolean).map(t=>[t,chk(t).st?1:0]):BOARD}
+function curPart(){return SESS&&SESS.part||"v"}
+function partClock(){if(!SESS||!SESS.partAt)return "";const t=TABS[PI(curPart())],el=(CLS.now()-SESS.partAt)/1000,pl=(+t[2]||0)*60;return pl?`${mmss(el)} / ${mmss(pl)}`:mmss(el)}
+function lessonClock(){return SESS&&SESS.startAt?mmss((CLS.now()-SESS.startAt)/1000)+" / 120:00":""}
+function liveStrip(){if(!SESS)return `<div class="card"><b>Connecting…</b></div>`;
+ const p=curPart(),t=TABS[PI(p)],st=studs(),on=st.filter(x=>x.on),dn=on.filter(x=>x.S.dn&&x.S.dn[p]);
+ const over=SESS.partAt&&+t[2]&&(CLS.now()-SESS.partAt)/1000>+t[2]*60;
+ const wait=on.filter(x=>!(x.S.dn&&x.S.dn[p]));
+ return `<div class="card lvs"><div class="row" style="justify-content:space-between;margin:0;align-items:center"><div><div class="mut">Class is on</div><b style="font-size:20px">${t[1]}</b> <span class="mut">⏱ ${partClock()} · lesson ${lessonClock()}</span></div>
+<div class="lvc"><b>${dn.length}/${on.length}</b><span>done</span></div></div>
+${wait.length?`<div class="lvw">${wait.map(x=>`<span class="${over?"late":""}">${esc(x.n)}${x.part&&x.part!=p?` <i>(${esc((TABS[PI(x.part)]||[0,"?"])[1])})</i>`:""}</span>`).join("")}</div>`:on.length?`<div class="lvw"><span class="ok">Everyone is done ✓</span></div>`:`<p class="mut">No students yet. They join from their usual class link.</p>`}</div>`}
+function progLive(){const st=studs(),pp=TABS.filter(x=>x[0]!="h");return `<div class="card"><h2>Who is where</h2><p class="mut">✓ = pressed "I'm done" for that part. Green dot = online now.</p><div class="scroll"><table><tr><th>Student</th><th>Now on</th>${pp.map(x=>`<th>${x[1]}</th>`).join("")}</tr>${st.map(x=>`<tr><td>${x.on?"🟢":"⚪"} ${esc(x.n)}</td><td>${esc((TABS[PI(x.part)]||[0,"—"])[1])}</td>${pp.map(t=>`<td>${x.S.dn&&x.S.dn[t[0]]?"✓":"<span class=mut>—</span>"}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="9" class="mut">No students yet.</td></tr>`}</table></div></div>`}
+function liveTabs(){const nb=$("nb"),B=$("nbB"),p=curPart(),pi=PI(p);delete B.dataset.go;delete B.dataset.next;nb.style.display="";
+ if(LT){const ti=PI(tab);if(ti>=0&&tab!=p){$("nbT").textContent=`Class is on: ${TABS[pi][1]} · ⏱ ${partClock()}`;B.textContent=`Move class to ${TABS[ti][1]} ▶`;B.dataset.go=tab}
+  else if(ti<0){$("nbT").textContent=`Class is on: ${TABS[pi][1]}`;B.textContent=`Back to ${TABS[pi][1]}`;B.dataset.back=p}
+  else{delete B.dataset.back;$("nbT").textContent=`${TABS[pi][1]} · ⏱ ${partClock()}`;if(pi<TABS.length-1){B.textContent=`Next part for all: ${TABS[pi+1][1]} ▶`;B.dataset.go=TABS[pi+1][0]}else{nb.style.display="none"}}return}
+ document.querySelectorAll("#tabs button[data-t]").forEach(b=>{const i=PI(b.dataset.t);if(i>pi){b.disabled=true;b.style.opacity=.35}});
+ if(tab!=p){$("nbT").textContent="You are looking back.";B.textContent=`Go to ${TABS[pi][1]} →`;B.dataset.go=p;return}
+ const d=S.dn&&S.dn[p];$("nbT").textContent=`${NAME?NAME+" · ":""}${TABS[pi][1]} · ⏱ ${partClock()}`;B.textContent=d?"✓ Done. Wait for your teacher":"✅ I'm done";B.disabled=!!d}
+function liveNext(B){const d=Object.assign({},B.dataset);
+ if(LT){if(d.back){tab=d.back;draw();scrollTo(0,0);return}if(!d.go)return;CLS.db.ref("sessions/"+SID).update({part:d.go,partAt:firebase.database.ServerValue.TIMESTAMP});tab=d.go;draw();scrollTo(0,0);return}
+ if(d.go){tab=d.go;draw();scrollTo(0,0);return}
+ S.dn=S.dn||{};S.dn[curPart()]=1;save();draw()}
+let lastPart=null,lastSl="",lastCnt="",rdT=0;
+function busyInput(){const a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
+function softDraw(){if(busyInput()){tabs();return}const y=scrollY;draw();scrollTo(0,y)}
+function liveStart(){
+ const st=document.createElement("style");st.textContent=`.lvs{border:2px solid var(--p,#EA580C)}.lvc{display:flex;flex-direction:column;align-items:center;background:#FFF1E6;border-radius:16px;padding:8px 16px}.lvc b{font-size:26px}.lvc span{font-size:12px;color:#9A3412}.lvw{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.lvw span{background:#F4F4F5;border-radius:999px;padding:5px 12px;font-size:14px}.lvw span.late{background:#FEE2E2;color:#B91C1C;font-weight:600}.lvw span.ok{background:#DCFCE7;color:#166534}.lvw i{font-style:normal;opacity:.7}`;document.head.appendChild(st);
+ const dn=$("demoN");if(dn)dn.style.display="none";const rl=document.querySelector(".role");if(rl)rl.style.display="none";
+ const db=CLS.db;
+ const onSess=s=>{SESS=s.val();if(!SESS){$("app").innerHTML=`<div class="card"><h2>This lesson is not open</h2></div>`;return}
+  if(SESS.state=="closed"&&!LT){$("app").innerHTML=`<div class="card"><h2>The lesson has ended 👋</h2><p class="mut">Thank you! Your answers are saved.</p></div>`;$("nb").style.display="none";return}
+  L={i:0,rv:{}};if(SESS.sl){L.i=SESS.sl.i||0;L.rv=SESS.sl.rv||{}}
+  const p=curPart(),sl=JSON.stringify(SESS.sl||{}),cn=JSON.stringify(SESS.cnt||{});
+  if(p!==lastPart){const first=lastPart===null;lastPart=p;if(!LT||first){tab=p;draw();scrollTo(0,0)}else softDraw()}
+  else if(sl!==lastSl||cn!==lastCnt){if(tab=="g")softDraw();else tabs()}
+  lastSl=sl;lastCnt=cn};
+ if(LT){
+  firebase.auth().onAuthStateChanged(u=>{if(!u){$("app").innerHTML=`<div class="card"><h2>Please sign in</h2><p class="mut">Open the teacher page (IELTS Practice) and sign in, then open this lesson again from the Integrated tab.</p></div>`;return}
+   db.ref("sessions/"+SID).on("value",onSess);
+   db.ref("live/"+SID).on("value",s=>{LV=s.val()||{};const now=Date.now();if(now-rdT>1500){rdT=now;softDraw()}else{clearTimeout(liveStart.t);liveStart.t=setTimeout(()=>{rdT=Date.now();softDraw()},1500)}})});
+  setInterval(()=>{if(SESS)tabs();const c=document.querySelector(".lvs .mut");if(c&&!busyInput()&&SESS)softDraw()},15000);
+  return}
+ if(!/^[A-Za-z0-9_-]{6,20}$/.test(KK)){$("app").innerHTML=`<div class="card"><h2>⛔ Wrong link</h2><p class="mut">Enter again from your kabinet.</p></div>`;return}
+ const me=db.ref("live/"+SID+"/"+KK);
+ db.ref("roster/"+KK).get().then(r=>{const v=r.val();if(!v){$("app").innerHTML=`<div class="card"><h2>⛔ Wrong link</h2></div>`;return}NAME=v.name||"";
+  me.child("online").onDisconnect().set(false);
+  me.update({name:NAME,online:true,seen:firebase.database.ServerValue.TIMESTAMP});
+  me.child("joined").get().then(j=>{if(!j.exists())me.child("joined").set(firebase.database.ServerValue.TIMESTAMP)});
+  me.child("ls").get().then(x=>{if(x.val()&&!Object.keys(S).length){try{S=JSON.parse(x.val())}catch(e){}draw()}});
+  db.ref("sessions/"+SID).on("value",onSess);
+  setInterval(()=>{me.update({seen:firebase.database.ServerValue.TIMESTAMP,online:true}).catch(()=>{});if(SESS&&!busyInput())tabs()},15000)
+ }).catch(()=>{$("app").innerHTML=`<div class="card"><h2>⚠️ No internet</h2><p class="mut">Check the connection and reload the page.</p></div>`});
+ let lp="";setInterval(()=>{if(tab!==lp){lp=tab;me.child("part").set(tab).catch(()=>{})}},2000)}
+if(LIVE)liveStart();
+
 draw();
 }
 </script>
