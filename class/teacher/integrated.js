@@ -21,13 +21,13 @@
       if (b.id === "igEnd") endLesson(); else startLesson(b.dataset.start);
     });
   }
-  function parts(deep) { return `<div class="ig-parts">${PARTS.map(p => `<div class="${deep.indexOf(p[0]) === 0 || (deep.indexOf("Listening") === 0 && p[0] === "Speaking") ? "dp" : ""}" style="flex:${p[1] + 14}">${p[0]} ${p[1]}′</div>`).join("")}</div>`; }
+  function parts(deep, mins) { return `<div class="ig-parts">${PARTS.map((p0, i) => [p0[0], mins && mins[i] != null ? mins[i] : p0[1]]).map(p => `<div class="${deep.indexOf(p[0]) === 0 || (deep.indexOf("Listening") === 0 && p[0] === "Speaking") ? "dp" : ""}" style="flex:${p[1] + 14}">${p[0]} ${p[1]}′</div>`).join("")}</div>`; }
   function drawList() {
     const L = D.lessons, nx = L.find(x => x.ready) || L[0], wk = D.weeks[nx.w - 1] || ["", ""];
     $("igMain").classList.remove("muted");
     $("igMain").innerHTML = `<div class="ig-head"><div><h2>Integrated lessons</h2><div class="muted">Stage 2 · 8 weeks · 24 lessons · one topic a week</div></div></div>
     <div class="ig-hero"><div class="card ig-next"><div class="ig-k">Next lesson</div><div class="ig-h">${nx.n} · ${esc(nx.title)}</div>
-      <div class="muted">Week ${nx.w} · ${esc(wk[0])} · ${IC[nx.deep] || ""} ${esc(nx.deep)} deep · 2 hours</div>${parts(nx.deep)}
+      <div class="muted">Week ${nx.w} · ${esc(wk[0])} · ${IC[nx.deep] || ""} ${esc(nx.deep)} deep · 2 hours</div>${parts(nx.deep, nx.parts)}
       ${nx.grammar ? `<div class="ig-sm"><b>Grammar:</b> ${esc(nx.grammar)}</div>` : ""}
       <div class="ig-btns">${nx.ready ? `<button class="btn btn-primary" data-start="${nx.id}">▶ Start for ${esc(gName())}</button><a class="btn btn-secondary" target="_blank" href="${base}${nx.id}.html">👁 Preview</a>` : `<span class="badge b-mut">In preparation</span>`}</div></div>
       <div class="card"><b>Before class</b><div class="ig-sm muted" style="margin:4px 0 12px">Shown here once stage 2 starts</div>
