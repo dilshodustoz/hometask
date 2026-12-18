@@ -1,6 +1,6 @@
 {"weeks":[["Education","🎓"],["Technology","💻"],["Environment","🌿"],["Health","🩺"],["Work","💼"],["Cities","🏙️"],["Media","📰"],["Science","🔬"]],
 "lessons":[
- {"n":1,"w":1,"id":"l01","title":"Online learning","deep":"Reading","date":"Mon 21.12","ready":true,"grammar":"Noun clauses: What… / Whether… / It is … that…"},
- {"n":2,"w":1,"id":"l02","title":"University vs vocational","deep":"Writing","date":"Wed 23.12","ready":false},
- {"n":3,"w":1,"id":"l03","title":"Children and discipline","deep":"Listening + Speaking","date":"Fri 25.12","ready":false}
+ {"n":1,"w":1,"id":"l01","parts":[10,20,45,10,10,15],"title":"Online learning","deep":"Reading","ready":true,"grammar":"Noun clauses: What… / Whether… / It is … that…"},
+ {"n":2,"w":1,"id":"l02","title":"University vs vocational","deep":"Writing","ready":false},
+ {"n":3,"w":1,"id":"l03","title":"Children and discipline","deep":"Listening + Speaking","ready":false}
 ]}

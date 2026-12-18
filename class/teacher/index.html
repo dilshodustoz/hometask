@@ -1402,7 +1402,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
 <script src="history.js"></script>
 <script src="../speaking/sp.js?v=2"></script>
 <script src="speaking.js?v=12"></script>
-<script src="integrated.js?v=3"></script>
+<script src="integrated.js?v=6"></script>
 <script src="scroll-guard.js?v=2"></script>
 <script src="mnav.js?v=4"></script>
 <script>
@@ -1426,6 +1426,8 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
   const STUDENT_URL = "https://dilshodustoz.github.io/hometask/class/";
   let spCur = null;
   let admin = {}, roster = {}, group = null, sid = null, sess = null, live = {}, offS = null, offL = null, tab = "listening", mode = "phone";
+  // 18.12 ROSTER_KESH_: Firebase roster kelguncha oxirgi nusxa (ismlar kod o'rniga chiqishi uchun)
+  try { const j = localStorage.getItem("cls_roster"); if (j) roster = JSON.parse(j) || {}; } catch (e) {}
 
   // ---------- kirish ----------
   $("btnLogin").onclick = () => {
@@ -1651,8 +1653,13 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
     drawSecret();
     // 11.12: sahifa nusxadan tez ochilganda Firebase kirishni hali tiklamagan bo'lishi mumkin -> "permission denied" bilan tinglash bekor bo'ladi.
     // Shunda ro'yxat bo'sh qolardi (hamma hisoblagich 0). Endi xato bo'lsa 1.5 soniyadan keyin qayta ulanadi.
-    const listenRoster = () => db.ref("roster").on("value", s => { roster = s.val() || {}; drawTable(); if (sess && sess.skill === "writing") wTable(); },
-      e => { console.warn("roster:", e && e.message); setTimeout(listenRoster, 1500); });
+    const listenRoster = () => db.ref("roster").on("value", s => {
+      roster = s.val() || {};
+      try { localStorage.setItem("cls_roster", JSON.stringify(roster)); } catch (e) {}
+      drawTable(); if (sess && sess.skill === "writing") wTable();
+      // ROSTER_KESH_: "Kim topshirdi" jadvali roster'dan oldin chizilgan bo'lsa, ismlar bilan qayta chiziladi
+      if (hwCur && hwLog && hwLog[hwCur] && !$("hwStCard").classList.contains("hide")) hwStatus(hwCur);
+    }, e => { console.warn("roster:", e && e.message); setTimeout(listenRoster, 1500); });
     listenRoster();
     setGroup(group);
   }

@@ -7,7 +7,7 @@
   const base = "../lesson/";
   const PARTS = [["Vocab", 10], ["Grammar", 20], ["Reading", 30], ["Listening", 10], ["Writing", 10], ["Speaking", 20]];
   const IC = { Reading: "📖", Writing: "✍️", "Listening + Speaking": "🎧🗣️" };
-  const DAY = [["Mon", "📖 Reading"], ["Wed", "✍️ Writing"], ["Fri", "🎧🗣️ L + S"]];
+  const DAY = [["Lesson A", "📖 Reading"], ["Lesson B", "✍️ Writing"], ["Lesson C", "🎧🗣️ L + S"]];
   let D = null, cur = null, group = null;
   const randKey = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => "abcdefghijkmnopqrstuvwxyz23456789"[b % 33]).join("");
   const gName = () => { const g = TP().group ? TP().group() : null; return g && CLS.GROUPS[g] ? CLS.GROUPS[g].name : "group"; };
@@ -16,17 +16,18 @@
     const box = $("igBox"); if (!box || box.dataset.ok) return; box.dataset.ok = 1;
     box.innerHTML = `<div id="igMain" class="muted">Loading…</div><div class="msg" id="igMsg"></div>`;
     box.addEventListener("click", e => {
-      const b = e.target.closest("button[data-start],button#igEnd"); if (!b) return;
+      const b = e.target.closest("button[data-start],button#igEnd,button#igScr"); if (!b) return;
+      if (b.id === "igScr") { const w = window.open(`${base}${cur.test || "l01"}.html?screen=1&s=${encodeURIComponent(cur.sid)}${CLS.emu}`, "lessonScreen", "popup,width=1280,height=760"); if (w) w.focus(); return; }
       if (b.id === "igEnd") endLesson(); else startLesson(b.dataset.start);
     });
   }
-  function parts(deep) { return `<div class="ig-parts">${PARTS.map(p => `<div class="${deep.indexOf(p[0]) === 0 || (deep.indexOf("Listening") === 0 && p[0] === "Speaking") ? "dp" : ""}" style="flex:${p[1] + 14}">${p[0]} ${p[1]}′</div>`).join("")}</div>`; }
+  function parts(deep, mins) { return `<div class="ig-parts">${PARTS.map((p0, i) => [p0[0], mins && mins[i] != null ? mins[i] : p0[1]]).map(p => `<div class="${deep.indexOf(p[0]) === 0 || (deep.indexOf("Listening") === 0 && p[0] === "Speaking") ? "dp" : ""}" style="flex:${p[1] + 14}">${p[0]} ${p[1]}′</div>`).join("")}</div>`; }
   function drawList() {
     const L = D.lessons, nx = L.find(x => x.ready) || L[0], wk = D.weeks[nx.w - 1] || ["", ""];
     $("igMain").classList.remove("muted");
     $("igMain").innerHTML = `<div class="ig-head"><div><h2>Integrated lessons</h2><div class="muted">Stage 2 · 8 weeks · 24 lessons · one topic a week</div></div></div>
-    <div class="ig-hero"><div class="card ig-next"><div class="ig-k">Next lesson · ${esc(nx.date || "")}</div><div class="ig-h">${nx.n} · ${esc(nx.title)}</div>
-      <div class="muted">Week ${nx.w} · ${esc(wk[0])} · ${IC[nx.deep] || ""} ${esc(nx.deep)} deep · 2 hours</div>${parts(nx.deep)}
+    <div class="ig-hero"><div class="card ig-next"><div class="ig-k">Next lesson</div><div class="ig-h">${nx.n} · ${esc(nx.title)}</div>
+      <div class="muted">Week ${nx.w} · ${esc(wk[0])} · ${IC[nx.deep] || ""} ${esc(nx.deep)} deep · 2 hours</div>${parts(nx.deep, nx.parts)}
       ${nx.grammar ? `<div class="ig-sm"><b>Grammar:</b> ${esc(nx.grammar)}</div>` : ""}
       <div class="ig-btns">${nx.ready ? `<button class="btn btn-primary" data-start="${nx.id}">▶ Start for ${esc(gName())}</button><a class="btn btn-secondary" target="_blank" href="${base}${nx.id}.html">👁 Preview</a>` : `<span class="badge b-mut">In preparation</span>`}</div></div>
       <div class="card"><b>Before class</b><div class="ig-sm muted" style="margin:4px 0 12px">Shown here once stage 2 starts</div>
@@ -34,15 +35,15 @@
     <h3 class="ig-mh">Course map</h3>
     ${D.weeks.map((w, i) => `<div class="ig-week"><div class="ig-wk"><b>${w[1]} Week ${i + 1}</b><span>${esc(w[0])}</span></div>${[0, 1, 2].map(j => {
       const l = L.find(x => x.w === i + 1 && x.n === i * 3 + j + 1);
-      if (!l) return `<div class="ig-l soon"><span class="ig-dl">${DAY[j][0]} · ${DAY[j][1]}</span><span class="ig-t">${i * 3 + j + 1}</span></div>`;
-      return `<div class="ig-l ${l === nx && l.ready ? "on" : l.ready ? "" : "prep"}"><span class="ig-dl">${esc(l.date || DAY[j][0])} · ${IC[l.deep] || ""} ${esc(l.deep)}</span><span class="ig-t">${l.n} · ${esc(l.title)}</span>${l.ready ? `<span class="ig-row2"><span class="ig-ok">Ready</span>${l === nx ? "" : `<button class="btn btn-secondary btn-sm" data-start="${l.id}">▶ Start</button>`}</span>` : `<span class="ig-sm muted">In preparation</span>`}</div>`;
+      if (!l) return `<div class="ig-l soon"><span class="ig-dl">${DAY[j][1]}</span><span class="ig-t">${i * 3 + j + 1}</span></div>`;
+      return `<div class="ig-l ${l === nx && l.ready ? "on" : l.ready ? "" : "prep"}"><span class="ig-dl">${IC[l.deep] || ""} ${esc(l.deep)}</span><span class="ig-t">${l.n} · ${esc(l.title)}</span>${l.ready ? `<span class="ig-row2"><span class="ig-ok">Ready</span>${l === nx ? "" : `<button class="btn btn-secondary btn-sm" data-start="${l.id}">▶ Start</button>`}</span>` : `<span class="ig-sm muted">In preparation</span>`}</div>`;
     }).join("")}</div>`).join("")}`;
   }
   function drawLive() {
     const url = `${base}${cur.test || "l01"}.html?role=t&embed=1&s=${encodeURIComponent(cur.sid)}${CLS.emu}`;
     if ($("igFrame") && $("igFrame").dataset.sid === cur.sid) return;
     $("igMain").classList.remove("muted");
-    $("igMain").innerHTML = `<div class="ig-livebar"><span class="muted">${esc(gName())} · lesson is on</span><span style="flex:1"></span><a class="btn btn-secondary btn-sm" target="_blank" href="${url.replace("&embed=1", "")}">⧉ Open on another screen</a><button class="btn btn-secondary btn-sm" id="igEnd">■ End lesson</button></div>
+    $("igMain").innerHTML = `<div class="ig-livebar"><span class="muted">${esc(gName())} · lesson is on</span><span style="flex:1"></span><button class="btn btn-primary btn-sm" id="igScr">🖥 Open presentation window</button><a class="btn btn-secondary btn-sm" target="_blank" href="${url.replace("&embed=1", "")}">⧉ Teacher view in new tab</a><button class="btn btn-secondary btn-sm" id="igEnd">■ End lesson</button></div>
     <iframe id="igFrame" data-sid="${esc(cur.sid)}" src="${url}" title="Lesson"></iframe>`;
     fit();
   }
