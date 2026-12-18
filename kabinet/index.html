@@ -635,7 +635,18 @@
   // 8.12: to'liq yangilash ko'rinib turadi (eski ro'yxat ko'rsatilayotganini o'quvchi bilsin); xato bo'lsa qayta urinish tugmasi
   function upd(t, err) { const e = $("upd"); if (!t) { e.classList.add("hide"); return; } e.textContent = t; e.classList.toggle("err", !!err); e.classList.remove("hide"); }
   $("upd").onclick = () => { if ($("upd").classList.contains("err") && D) load(false).catch(() => {}); };
+  // 18.12: bir vaqtda faqat bitta to'liq yangilash (qaytib kelish + push + taymer bir-birini kutadi, serverni ko'mib tashlamaydi)
+  let FULL_P = null, LITE_P = null, lastOk = 0, lastFull = 0;
   function load(first, lite) {
+    if (lite && D) {
+      if (FULL_P && FULL_P.ses === SES) return FULL_P;
+      if (LITE_P && LITE_P.ses === SES) return LITE_P;
+      const p = LITE_P = load0(first, true).finally(() => { if (LITE_P === p) LITE_P = null; }); p.ses = SES; return p;
+    }
+    if (FULL_P && FULL_P.ses === SES) return FULL_P;
+    const p = FULL_P = load0(first, false).finally(() => { if (FULL_P === p) FULL_P = null; }); p.ses = SES; return p;
+  }
+  function load0(first, lite) {
     $("sync").classList.add("busy");
     const ses = SES, full = !(lite && D);
     if (full && D && !TV) upd("⏳ Updating tasks…");
@@ -646,13 +657,19 @@
       if (full && ses === SES && !TV) { if (r.ok) upd(""); else if (!r.auth && D) upd("⚠️ Tasks were not updated: " + (r.error || "error") + ". Tap to try again.", true); }
       if (ses !== SES) { const e = new Error("chiqildi"); e.stale = true; throw e; }
       if (!r.ok) { const e = new Error(r.error || "error"); e.auth = !!r.auth; e.lock = !!r.lock; e.out = r.out || null; if (e.out) showOut(e.out); throw e; }
+      lastOk = Date.now(); if (!r.lite) lastFull = lastOk;
       if (r.lite) {   // yengil yangilash: faqat xabarlar va materiallar; yangi xabar kelsa vazifalarni ham to'liq yangilaymiz
         if (!D) return load(first);
         const seen = new Set(D.notes.map(x => x.id)), fresh = r.notes.some(x => !seen.has(x.id));
         const have = new Set((D.tasks || []).filter(x => !x.klass).map(x => x.skill + "_" + x.t)), newT = (r.ids || []).some(id => !have.has(id));
         r = Object.assign({}, D, { notes: r.notes, mats: r.mats, now: r.now });
-        if (newT) { toast("📚 New task arrived"); return load(false); }   // 8.12: yangi vazifa ro'yxatda yo'q bo'lsa darhol to'liq yangilaymiz
-        if (fresh) return load(false);
+        if (newT || fresh) {   // 18.12: yangi xabarni DARHOL ko'rsatamiz, vazifalar ro'yxati orqada to'liq yangilanadi
+          D = r; render();
+          if (!TV) try { localStorage.setItem(cacheKey(), JSON.stringify(r)); } catch (e) {}
+          toast(newT ? "📚 New task arrived" : "✉️ New message arrived");
+          load(false).catch(() => {});
+          return;
+        }
       }
       if (!TV) try { localStorage.setItem(cacheKey(), JSON.stringify(r)); } catch (e) {}
       const before = D ? D.notes.filter(x => !x.read).length : 0;
@@ -664,9 +681,15 @@
       else if (!pushInit.done) { pushInit.done = 1; try { pushInit(); } catch (e) {} try { onbInit(); } catch (e) {} }
       render();
       const now = D.notes.filter(x => !x.read).length;
-      if (!first && now > before) toast("✉️ New message arrived");
+      if (!first && now > before && !r.lite) toast("✉️ New message arrived");
       $("cover").classList.add("hide"); $("login").classList.add("hide");
     });
+  }
+  // 18.12: ilovaga qaytganda avval YENGIL so'rov (2-3 s): yangi xabar/vazifa darhol chiqadi; to'liq ro'yxat 2 daqiqadan eski bo'lsa orqada yangilanadi
+  function resume() {
+    if (document.hidden || !D) return;
+    if (Date.now() - lastOk < 15000) return;
+    load(false, true).then(() => { if (Date.now() - lastFull > 120000) return load(false); }).catch(() => {});
   }
   function tab0() { let t = "tasks"; try { t = localStorage.getItem("kab_tab") || t; } catch (e) {} show(["res", "mat"].indexOf(t) >= 0 || (t === "soz" && sozOn()) ? t : "tasks"); }
   function start() {
@@ -760,7 +783,7 @@
         fbMsg.onMessage(m => {   // kabinet ochiq turganda: ekranda xabar + yangilash
           const n = (m && m.notification) || {};
           toast((n.title || "✉️ New message") + (n.body ? " · " + n.body : ""));
-          if (D) load(false).catch(() => {});
+          if (D) load(false, true).catch(() => {});
         });
         return fbMsg;
       });
@@ -994,9 +1017,12 @@
   else if (CODE || /^[A-Za-z0-9_-]{6,20}$/.test(KEY)) boot();
   else authLoad().then(c => { if (CODE_RE.test(c)) { CODE = c; boot(); } else showLogin(""); });
   // har 3 daqiqada yangilab turamiz (sahifa ochiq bo'lsa); qaytib kelganda ham
-  setInterval(() => { if (!document.hidden && D) load(false, true).catch(() => {}); }, 180000);   // yengil (faqat xabarlar), har 3 daqiqada
+  setInterval(() => { if (!document.hidden && D) load(false, true).catch(() => {}); }, 60000);   // yengil (faqat xabarlar), har daqiqada (18.12: 3 daqiqa edi)
   setInterval(() => { if (!document.hidden && D) renderTasks(); }, 30000);   // qolgan vaqt yozuvlari jonli yangilanadi
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && D) load(false).catch(() => {}); });
+  document.addEventListener("visibilitychange", resume);
+  window.addEventListener("pageshow", e => { if (e.persisted) resume(); });   // iPhone: orqaga qaytganda sahifa xotiradan tiklanadi
+  window.addEventListener("online", resume);   // internet qaytganda
+  window.addEventListener("focus", resume);
 })();
 </script>
 </body>
