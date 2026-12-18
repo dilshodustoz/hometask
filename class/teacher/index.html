@@ -1426,6 +1426,8 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
   const STUDENT_URL = "https://dilshodustoz.github.io/hometask/class/";
   let spCur = null;
   let admin = {}, roster = {}, group = null, sid = null, sess = null, live = {}, offS = null, offL = null, tab = "listening", mode = "phone";
+  // 18.12 ROSTER_KESH_: Firebase roster kelguncha oxirgi nusxa (ismlar kod o'rniga chiqishi uchun)
+  try { const j = localStorage.getItem("cls_roster"); if (j) roster = JSON.parse(j) || {}; } catch (e) {}
 
   // ---------- kirish ----------
   $("btnLogin").onclick = () => {
@@ -1649,7 +1651,13 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
     document.querySelectorAll(".tab-btn").forEach(b => b.onclick = () => showTab(b.dataset.tab));
     showTab("home");   // 23.11: sayt har doim Bosh sahifadan ochiladi (ochiq jonli dars bo'lsa — o'sha bo'limga o'tadi)
     drawSecret();
-    db.ref("roster").on("value", s => { roster = s.val() || {}; drawTable(); if (sess && sess.skill === "writing") wTable(); });
+    db.ref("roster").on("value", s => {
+      roster = s.val() || {};
+      try { localStorage.setItem("cls_roster", JSON.stringify(roster)); } catch (e) {}
+      drawTable(); if (sess && sess.skill === "writing") wTable();
+      // ROSTER_KESH_: "Kim topshirdi" jadvali roster'dan oldin chizilgan bo'lsa, ismlar bilan qayta chiziladi
+      if (hwCur && hwLog && hwLog[hwCur] && !$("hwStCard").classList.contains("hide")) hwStatus(hwCur);
+    });
     setGroup(group);
   }
   function setGroup(g) {
