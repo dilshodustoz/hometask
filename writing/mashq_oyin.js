@@ -111,6 +111,10 @@
   .og-miss{display:flex;gap:5px;justify-content:center;margin:2px 0 10px}.og-miss i{width:9px;height:9px;border-radius:50%;background:var(--line)}.og-miss i.on{background:var(--bad)}
   .og-tops{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 14px;font-size:.92rem}
   .og-ctx{background:var(--card);border:2px solid var(--line);border-left:5px solid var(--vio);border-radius:14px;padding:12px 14px;font-size:1rem;line-height:1.6;margin:0 0 12px;font-family:Georgia,'Times New Roman',serif}
+  .og-cmp{background:var(--bluebg);border:2px solid var(--blue);border-radius:14px;padding:12px 14px;font-size:1.02rem;font-weight:600;line-height:1.55;margin:0 0 4px}
+  .og-cmp small{display:block;font:800 .72rem system-ui;color:var(--blue);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+  .og-cmp mark{background:rgba(250,204,21,.38);color:inherit;border-radius:4px;padding:0 2px;font-weight:800}
+  .og-vs{text-align:center;font-size:1.1rem;color:var(--muted);margin:0 0 4px;line-height:1}
   .og-ctx mark{background:rgba(250,204,21,.38);color:inherit;border-radius:4px;padding:0 2px;font-weight:700}
   .og-au{display:flex;align-items:center;gap:12px;margin:0 0 12px}
   .og-aub{font:800 1rem system-ui;padding:12px 18px;border-radius:14px;border:2px solid var(--vio);background:var(--card);color:var(--vio);cursor:pointer}
@@ -147,6 +151,9 @@
     const RD = M.kind === "reading";   // 30.11: Reading drill (matn gapi + izoh)
     const mk = s => esc(s).replace(/\[\[(.+?)\]\]/g, "<mark>$1</mark>").replace(/\n/g, "<br>");
     const ctxBox = (x, lab) => x.ctx ? `<div class="og-ctx">${lab ? `<small>${esc(lab)}</small>` : ""}${mk(x.ctx)}</div>` : "";
+    // 20.12: question vs text card. q = "§Q§<question sentence>§?§<prompt>"; ctx = the text sentence with [[...]]
+    const cmpOf = x => { const m = RD && String(x.q).match(/^§Q§([\s\S]*?)§\?§([\s\S]*)$/); if (!m) return "";
+      return `<div class="og-cmp"><small>❓ The question says</small>${mk(m[1])}</div>` + (x.ctx ? `<div class="og-vs">⇅</div>` + ctxBox(x, "📖 The text says") : "") + `<div class="og-q">${mk(m[2])}</div>`; };
     const izOf = x => (x.iz ? `<div class="og-fn">💡 ${esc(x.iz)}</div>` : "") + rvOf(x);
     // 8.12 🎧 Listening drill: karta audio bo'lagi (au), rasm (img, masalan xarita), javobdan keyin audio matni (rv, [[javob]] belgilangan)
     const rvOf = x => x.rv ? `<div class="og-ctx" style="margin-top:8px"><small>🎧 In the audio</small>${mk(x.rv)}</div>` : "";
@@ -353,7 +360,7 @@
       const q = RD ? (k === "D" ? ctxBox(x, "From the text") + `<div class="og-q" style="text-align:center">«${esc(x.q)}» = ?</div>`
           : k === "C" ? ctxBox(x, "") + `<div class="og-ex">${esc(x.q).replace(/_{2,}/, '<span class="og-gap">?</span>')}</div>`
           : x.au ? auHtml(x) + `<div class="og-q">${mk(x.q)}</div>`
-          : ctxBox(x, x.cl || "From the text") + `<div class="og-q">${mk(x.q)}</div>`)
+          : cmpOf(x) || ctxBox(x, x.cl || "From the text") + `<div class="og-q">${mk(x.q)}</div>`)
         : k === "D" ? `<div class="og-q" style="font-size:1.5rem;text-align:center;margin:10px 0 18px">${esc(x.q)} = ?</div>` : `<div class="og-ex">${esc(x.q).replace(/_{2,}/, '<span class="og-gap">?</span>')}</div>`;
       let miss = 0;
       const draw = () => {
