@@ -115,6 +115,13 @@
   .og-cmp small{display:block;font:800 .72rem system-ui;color:var(--blue);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
   .og-cmp mark{background:rgba(250,204,21,.38);color:inherit;border-radius:4px;padding:0 2px;font-weight:800}
   .og-vs{text-align:center;font-size:1.1rem;color:var(--muted);margin:0 0 4px;line-height:1}
+  .og-ctx.new{border-left-color:var(--ok);background:var(--okbg)}
+  .og-ctx.new small{color:var(--ok)}
+  .og-word{text-align:center;background:var(--viobg);border:2px solid var(--vio);border-radius:14px;padding:10px 14px 12px;margin:0 0 10px;font:800 1.45rem system-ui;color:var(--ink)}
+  .og-word small{display:block;font:800 .72rem system-ui;color:var(--vio);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+  .og-chk{background:rgba(250,204,21,.14);border:2px solid #EAB308;border-radius:14px;padding:12px 14px;font-size:1.05rem;font-weight:700;line-height:1.5;margin:0 0 12px}
+  .og-chk small{display:block;font:800 .72rem system-ui;color:#B45309;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+  html[data-theme="dark"] #og .og-chk small{color:#FACC15}
   .og-ctx mark{background:rgba(250,204,21,.38);color:inherit;border-radius:4px;padding:0 2px;font-weight:700}
   .og-au{display:flex;align-items:center;gap:12px;margin:0 0 12px}
   .og-aub{font:800 1rem system-ui;padding:12px 18px;border-radius:14px;border:2px solid var(--vio);background:var(--card);color:var(--vio);cursor:pointer}
@@ -150,7 +157,8 @@
     const cWord = i => M.C[i].o[keyOf("C", i)] || "";
     const RD = M.kind === "reading";   // 30.11: Reading drill (matn gapi + izoh)
     const mk = s => esc(s).replace(/\[\[(.+?)\]\]/g, "<mark>$1</mark>").replace(/\n/g, "<br>");
-    const ctxBox = (x, lab) => x.ctx ? `<div class="og-ctx">${lab ? `<small>${esc(lab)}</small>` : ""}${mk(x.ctx)}</div>` : "";
+    const NEWS = /^New sentence/;   // 20.12: new-sentence box (not from the text) = green
+    const ctxBox = (x, lab) => x.ctx ? `<div class="og-ctx${NEWS.test(x.cl || "") ? " new" : ""}">${lab ? `<small>${esc(NEWS.test(lab) ? "✏️ New sentence (not from the text)" : lab === "From the text" ? "📖 The text says" : lab)}</small>` : ""}${mk(x.ctx)}</div>` : "";
     // 20.12: question vs text card. q = "§Q§<question sentence>§?§<prompt>"; ctx = the text sentence with [[...]]
     const cmpOf = x => { const m = RD && String(x.q).match(/^§Q§([\s\S]*?)§\?§([\s\S]*)$/); if (!m) return "";
       return `<div class="og-cmp"><small>❓ The question says</small>${mk(m[1])}</div>` + (x.ctx ? `<div class="og-vs">⇅</div>` + ctxBox(x, "📖 The text says") : "") + `<div class="og-q">${mk(m[2])}</div>`; };
@@ -355,9 +363,10 @@
     // ---------- B / C / D: variant tanlash (to'g'ri topmaguncha) ----------
     function mc(id, k, i, rep) {
       const x = M[k][i], ord = place(x.o.length, keyOf(k, i), slotFor(id, ""), ctx.KEY + k + i + (rep ? id : ""));
-      const lab = RD ? { B: [x.sec || "📖 Reading", ""], C: ["✍️ Word", "Which word fits the gap? (then you will type it)"], D: ["📖 Words", "What does the highlighted word mean in the text?"] }[k]
+      const lab = RD ? { B: [x.sec || "📖 Reading", ""], C: ["✍️ Word", "Which word fits the gap? (then you will type it)"], D: ["📖 Words", ""] }[k]
         : { B: ["🧠 Rule", "Choose the correct answer"], C: ["🔤 Your word", "Which one is spelt correctly?"], D: ["📖 Reading synonym", "The text says this with another word. Which one?"] }[k];
-      const q = RD ? (k === "D" ? ctxBox(x, "From the text") + `<div class="og-q" style="text-align:center">«${esc(x.q)}» = ?</div>`
+      const q = RD ? (k === "D" ? `<div class="og-word"><small>📖 Word</small>${esc(x.q)}</div>` + ctxBox(x, "📖 In the text") + `<div class="og-q">What does it mean here?</div>`
+          : k === "B" && x.type === "Check" ? `<div class="og-chk"><small>💡 From a note you read</small>${mk(String(x.q).replace(/^From an earlier 💡 note:\s*/, ""))}</div>`
           : k === "C" ? ctxBox(x, "") + `<div class="og-ex">${esc(x.q).replace(/_{2,}/, '<span class="og-gap">?</span>')}</div>`
           : x.au ? auHtml(x) + `<div class="og-q">${mk(x.q)}</div>`
           : cmpOf(x) || ctxBox(x, x.cl || "From the text") + `<div class="og-q">${mk(x.q)}</div>`)
