@@ -111,6 +111,17 @@
   .og-miss{display:flex;gap:5px;justify-content:center;margin:2px 0 10px}.og-miss i{width:9px;height:9px;border-radius:50%;background:var(--line)}.og-miss i.on{background:var(--bad)}
   .og-tops{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 14px;font-size:.92rem}
   .og-ctx{background:var(--card);border:2px solid var(--line);border-left:5px solid var(--vio);border-radius:14px;padding:12px 14px;font-size:1rem;line-height:1.6;margin:0 0 12px;font-family:Georgia,'Times New Roman',serif}
+  .og-cmp{background:var(--bluebg);border:2px solid var(--blue);border-radius:14px;padding:12px 14px;font-size:1.02rem;font-weight:600;line-height:1.55;margin:0 0 4px}
+  .og-cmp small{display:block;font:800 .72rem system-ui;color:var(--blue);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+  .og-cmp mark{background:rgba(250,204,21,.38);color:inherit;border-radius:4px;padding:0 2px;font-weight:800}
+  .og-vs{text-align:center;font-size:1.1rem;color:var(--muted);margin:0 0 4px;line-height:1}
+  .og-ctx.new{border-left-color:var(--ok);background:var(--okbg)}
+  .og-ctx.new small{color:var(--ok)}
+  .og-word{text-align:center;background:var(--viobg);border:2px solid var(--vio);border-radius:14px;padding:10px 14px 12px;margin:0 0 10px;font:800 1.45rem system-ui;color:var(--ink)}
+  .og-word small{display:block;font:800 .72rem system-ui;color:var(--vio);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+  .og-chk{background:rgba(250,204,21,.14);border:2px solid #EAB308;border-radius:14px;padding:12px 14px;font-size:1.05rem;font-weight:700;line-height:1.5;margin:0 0 12px}
+  .og-chk small{display:block;font:800 .72rem system-ui;color:#B45309;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+  html[data-theme="dark"] #og .og-chk small{color:#FACC15}
   .og-ctx mark{background:rgba(250,204,21,.38);color:inherit;border-radius:4px;padding:0 2px;font-weight:700}
   .og-au{display:flex;align-items:center;gap:12px;margin:0 0 12px}
   .og-aub{font:800 1rem system-ui;padding:12px 18px;border-radius:14px;border:2px solid var(--vio);background:var(--card);color:var(--vio);cursor:pointer}
@@ -130,7 +141,7 @@
     let root = document.getElementById("og");
     if (!root) { root = document.createElement("div"); root.id = "og"; document.body.appendChild(root); }
     root.className = ""; document.documentElement.classList.add("og-lock");
-    root.innerHTML = `<div class="og-hd"><button class="og-x" id="ogX" title="Chiqish">✕</button><div class="og-pb"><i id="ogPb"></i></div><div class="og-cb" id="ogCb"></div></div><div class="og-body" id="ogB"></div><div class="og-ft" id="ogF"></div>`;
+    root.innerHTML = `<div class="og-hd"><button class="og-x" id="ogX" title="Exit">✕</button><div class="og-pb"><i id="ogPb"></i></div><div class="og-cb" id="ogCb"></div></div><div class="og-body" id="ogB"></div><div class="og-ft" id="ogF"></div>`;
     const $ = id => document.getElementById(id), B = $("ogB"), F = $("ogF");
     $("ogX").onclick = close;
     function close() { if (AU) { try { AU.pause(); } catch (e) {} } root.className = "hide"; root.innerHTML = ""; document.documentElement.classList.remove("og-lock"); ctx.exit(); }
@@ -146,24 +157,28 @@
     const cWord = i => M.C[i].o[keyOf("C", i)] || "";
     const RD = M.kind === "reading";   // 30.11: Reading drill (matn gapi + izoh)
     const mk = s => esc(s).replace(/\[\[(.+?)\]\]/g, "<mark>$1</mark>").replace(/\n/g, "<br>");
-    const ctxBox = (x, lab) => x.ctx ? `<div class="og-ctx">${lab ? `<small>${esc(lab)}</small>` : ""}${mk(x.ctx)}</div>` : "";
+    const NEWS = /^New sentence/;   // 20.12: new-sentence box (not from the text) = green
+    const ctxBox = (x, lab) => x.ctx ? `<div class="og-ctx${NEWS.test(x.cl || "") ? " new" : ""}">${lab ? `<small>${esc(NEWS.test(lab) ? "✏️ New sentence (not from the text)" : lab === "From the text" ? "📖 The text says" : lab)}</small>` : ""}${mk(x.ctx)}</div>` : "";
+    // 20.12: question vs text card. q = "§Q§<question sentence>§?§<prompt>"; ctx = the text sentence with [[...]]
+    const cmpOf = x => { const m = RD && String(x.q).match(/^§Q§([\s\S]*?)§\?§([\s\S]*)$/); if (!m) return "";
+      return `<div class="og-cmp"><small>❓ The question says</small>${mk(m[1])}</div>` + (x.ctx ? `<div class="og-vs">⇅</div>` + ctxBox(x, "📖 The text says") : "") + `<div class="og-q">${mk(m[2])}</div>`; };
     const izOf = x => (x.iz ? `<div class="og-fn">💡 ${esc(x.iz)}</div>` : "") + rvOf(x);
     // 8.12 🎧 Listening drill: karta audio bo'lagi (au), rasm (img, masalan xarita), javobdan keyin audio matni (rv, [[javob]] belgilangan)
-    const rvOf = x => x.rv ? `<div class="og-ctx" style="margin-top:8px"><small>🎧 Audioda shunday edi</small>${mk(x.rv)}</div>` : "";
+    const rvOf = x => x.rv ? `<div class="og-ctx" style="margin-top:8px"><small>🎧 In the audio</small>${mk(x.rv)}</div>` : "";
     const auSrc = s => /^(https?:|data:|\/)/.test(s) ? s : "../" + s;
-    const auHtml = x => x.au ? `<div class="og-au"><button class="og-aub" id="ogAu" type="button">▶ Tinglash</button><span id="ogAuN">${(x.pl | 0) > 0 ? (x.pl | 0) + " marta tinglash mumkin" : ""}</span></div>${x.img ? `<img class="og-img" src="${esc(auSrc(x.img))}" alt="">` : ""}` : "";
+    const auHtml = x => x.au ? `<div class="og-au"><button class="og-aub" id="ogAu" type="button">▶ Listen</button><span id="ogAuN">${(x.pl | 0) > 0 ? (x.pl | 0) + " plays allowed" : ""}</span></div>${x.img ? `<img class="og-img" src="${esc(auSrc(x.img))}" alt="">` : ""}` : "";
     let AU = null;
     function auWire(x) {
       if (AU) { try { AU.pause(); } catch (e) {} AU = null; }
       const b = $("ogAu"); if (!b || !x.au) return;
       const lim = x.pl | 0; let left = lim, a = new Audio(auSrc(x.au)); AU = a; a.preload = "auto";
-      const lab = () => { const n = $("ogAuN"); if (n && lim > 0) n.textContent = left > 0 ? left + " marta qoldi" : "Tinglash tugadi"; };
-      a.onended = a.onpause = () => { b.classList.remove("on"); b.textContent = left > 0 || lim <= 0 ? "▶ Yana tinglash" : "🔇"; b.disabled = lim > 0 && left <= 0; };
-      a.onerror = () => { b.textContent = "⚠️ Audio ochilmadi"; b.disabled = true; };
-      b.onclick = () => { if (!a.paused) { a.pause(); return; } if (lim > 0 && left <= 0) return; if (lim > 0) left--; lab(); a.currentTime = 0; b.classList.add("on"); b.textContent = "⏸ Eshitilmoqda…"; a.play().catch(() => { b.classList.remove("on"); b.textContent = "▶ Tinglash"; }); };
+      const lab = () => { const n = $("ogAuN"); if (n && lim > 0) n.textContent = left > 0 ? left + " plays left" : "No plays left"; };
+      a.onended = a.onpause = () => { b.classList.remove("on"); b.textContent = left > 0 || lim <= 0 ? "▶ Listen again" : "🔇"; b.disabled = lim > 0 && left <= 0; };
+      a.onerror = () => { b.textContent = "⚠️ Audio did not load"; b.disabled = true; };
+      b.onclick = () => { if (!a.paused) { a.pause(); return; } if (lim > 0 && left <= 0) return; if (lim > 0) left--; lab(); a.currentTime = 0; b.classList.add("on"); b.textContent = "⏸ Playing…"; a.play().catch(() => { b.classList.remove("on"); b.textContent = "▶ Listen"; }); };
     }
     const ruleOf = t => (M.rules || []).filter(r => r.type === t)[0];
-    const praise = () => ["Barakalla!", "Zo'r!", "To'g'ri!", "Ajoyib!", "Mana bu boshqa gap!"][Math.floor(Math.random() * 5)];
+    const praise = () => ["Well done!", "Great!", "Correct!", "Excellent!", "That's it!"][Math.floor(Math.random() * 5)];
     const dots = m => `<div class="og-miss">${[0, 1, 2].map(n => `<i class="${m > n ? "on" : ""}"></i>`).join("")}</div>`;
     function compose(i, vals) {
       const x = M.A[i]; let out = "", pos = 0;
@@ -188,9 +203,9 @@
     const MIC = { r: null, fail: 0, endAt: 0 };   // sahifa bo'yicha umumiy holat
     function micBox(el, target, keys, label, onOk) {
       if (!el || (M.focus || []).indexOf("voice") < 0) return;
-      if (!SR) { if (!MIC.hint) { MIC.hint = 1; el.insertAdjacentHTML("beforeend", `<div class="og-mic"><div class="hd"><b>🎤 Ovozli javob bu brauzerda yo'q</b><small>Ovoz bilan ishlash uchun Chrome, Safari yoki Edge'da oching (Telegram ichida emas). Hozir yozib javob bering.</small></div></div>`); } return; }
+      if (!SR) { if (!MIC.hint) { MIC.hint = 1; el.insertAdjacentHTML("beforeend", `<div class="og-mic"><div class="hd"><b>🎤 Voice answers don't work in this browser</b><small>To use your voice, open the page in Chrome, Safari or Edge (not inside Telegram). For now, type your answer.</small></div></div>`); } return; }
       if (/[?&]dbg=1/.test(location.search)) window.__tgt = target;   // faqat sinov uchun
-      el.insertAdjacentHTML("beforeend", `<div class="og-mic"><button type="button" aria-label="Gapirish">🎤</button><div class="hd"><b>${esc(label)}</b><small>Tugmani bosing va butun gapni ingliz tilida ayting</small></div></div>`);
+      el.insertAdjacentHTML("beforeend", `<div class="og-mic"><button type="button" aria-label="Speak">🎤</button><div class="hd"><b>${esc(label)}</b><small>Press the button and say the whole sentence in English</small></div></div>`);
       const box = el.lastElementChild, btn = box.querySelector("button"), hd = box.querySelector(".hd");
       // 4.12: iPhone Safari'da isFinal/onend ba'zan kelmaydi -> oraliq natija ham tekshiriladi, 8 s da majburiy to'xtash,
       // 2 marta ishlamasa 🎤 shu qurilmada o'chadi (faqat yozish qoladi)
@@ -208,25 +223,25 @@
         try { f.onresult = f.onerror = f.onend = null; f.abort(); } catch (e) {}
         MIC.endAt = Date.now();
         btn.classList.remove("on"); rec = null;
-        if (passed()) { done = true; btn.disabled = true; btn.textContent = "✅"; hd.innerHTML = `<b>Zo'r, to'g'ri aytdingiz!</b><small>«${esc(best.h)}»</small>`; fx("ok"); G.voice = (G.voice || 0) + 1; ctx.save(); MIC.fail = 0; onOk && onOk(best.h); return; }
-        if (best) { fx("bad"); hd.innerHTML = `<b>Yana bir bor ayting</b><small>Eshitildi: «${esc(best.h)}»${best.sc.keys ? "" : " · kerakli so'z eshitilmadi"}</small>`; return; }
+        if (passed()) { done = true; btn.disabled = true; btn.textContent = "✅"; hd.innerHTML = `<b>Great, you said it correctly!</b><small>«${esc(best.h)}»</small>`; fx("ok"); G.voice = (G.voice || 0) + 1; ctx.save(); MIC.fail = 0; onOk && onOk(best.h); return; }
+        if (best) { fx("bad"); hd.innerHTML = `<b>Say it once more</b><small>I heard: «${esc(best.h)}»${best.sc.keys ? "" : " · the key word was not heard"}</small>`; return; }
         failUp();
-        if (why === "nosvc") { MIC.fail = 3; hd.innerHTML = `<b>🎤 bu brauzerda ishlamaydi</b><small>Ovoz uchun sahifani Chrome, Safari yoki Edge'da oching. Hozir javobni yozib kiriting.</small>`; btn.disabled = true; btn.textContent = "✍️"; return; }
-        if (fails() >= 3) { hd.innerHTML = `<b>🎤 hozir ishlamayapti</b><small>Javobni yozib kiriting. Sahifani yangilasangiz, 🎤 qaytadi.</small>`; btn.disabled = true; btn.textContent = "✍️"; return; }
-        hd.innerHTML = why === "perm" ? `<b>🎤 ishlamadi</b><small>Mikrofonga ruxsat bering yoki javobni yozing.</small>` : `<b>Ovoz eshitilmadi</b><small>Yana bosing yoki javobni yozing.</small>`;
+        if (why === "nosvc") { MIC.fail = 3; hd.innerHTML = `<b>🎤 doesn't work in this browser</b><small>For voice, open the page in Chrome, Safari or Edge. For now, type your answer.</small>`; btn.disabled = true; btn.textContent = "✍️"; return; }
+        if (fails() >= 3) { hd.innerHTML = `<b>🎤 is not working right now</b><small>Type your answer. If you reload the page, 🎤 will come back.</small>`; btn.disabled = true; btn.textContent = "✍️"; return; }
+        hd.innerHTML = why === "perm" ? `<b>🎤 didn't work</b><small>Allow the microphone or type your answer.</small>` : `<b>No voice was heard</b><small>Press again or type your answer.</small>`;
       };
       btn.onclick = () => {
         if (done) return;
         if (rec) { finish("stop"); return; }   // 2-bosish = to'xtatish (har doim ishlaydi)
         best = null; live = "";
-        if (Date.now() - MIC.endAt < 600) { hd.innerHTML = `<b>Bir soniya…</b><small>Keyin 🎤 ni yana bosing</small>`; return; }
+        if (Date.now() - MIC.endAt < 600) { hd.innerHTML = `<b>One second…</b><small>Then press 🎤 again</small>`; return; }
         try { MIC.r = MIC.r || new SR(); rec = MIC.r; } catch (e) { failUp(); box.remove(); return; }
         fin = rec; rec.lang = "en-US"; rec.interimResults = true; rec.maxAlternatives = 5; rec.continuous = false;
-        btn.classList.add("on"); hd.innerHTML = `<b>Eshitilmoqda…</b><small>Gapiring. To'xtatish uchun 🎤 ni yana bosing</small>`;
+        btn.classList.add("on"); hd.innerHTML = `<b>Listening…</b><small>Speak now. Press 🎤 again to stop</small>`;
         rec.onresult = e => {
           const R = [...e.results];
           live = R.map(r => r[0].transcript).join(" ");
-          hd.innerHTML = `<b>Eshitilmoqda…</b><small>${esc(live)}</small>`;
+          hd.innerHTML = `<b>Listening…</b><small>${esc(live)}</small>`;
           consider(live);
           const last = R[R.length - 1], pre = R.slice(0, -1).map(r => r[0].transcript).join(" ");
           for (let n = 1; n < last.length; n++) consider(pre + " " + last[n].transcript);
@@ -297,25 +312,25 @@
     function okFoot(id, miss, extraHtml) {
       fx(miss ? "tap" : "ok");
       F.className = "og-ft ok";
-      F.innerHTML = `<div class="og-fb"><div class="og-fh">✅ ${miss ? "To'g'ri, endi o'tdingiz" : praise()}${!miss && G.combo >= 3 ? " 🔥" + G.combo : ""}</div>${extraHtml || ""}${miss ? `<div class="og-fn">Bu savol keyinroq yana chiqadi.</div>` : ""}</div><button class="og-btn" id="ogN">Davom etish</button>`;
+      F.innerHTML = `<div class="og-fb"><div class="og-fh">✅ ${miss ? "Correct, now you got it" : praise()}${!miss && G.combo >= 3 ? " 🔥" + G.combo : ""}</div>${extraHtml || ""}${miss ? `<div class="og-fn">This question will come back later.</div>` : ""}</div><button class="og-btn" id="ogN">${RD && /💡/.test(extraHtml || "") ? "✓ I've read the note" : "Continue"}</button>`;   // 20.12: reading drill note = read and confirm
       $("ogN").onclick = () => { fx("tap"); pos++; next(); };
     }
-    function badFoot(msg) { fx("bad"); F.className = "og-ft bad"; F.innerHTML = `<div class="og-fb"><div class="og-fh">❌ ${msg || "Xato. Yana urinib ko'ring."}</div></div>`; }
+    function badFoot(msg) { fx("bad"); F.className = "og-ft bad"; F.innerHTML = `<div class="og-fb"><div class="og-fh">❌ ${msg || "Wrong. Try again."}</div></div>`; }
 
     // ---------- boshlash ----------
     function hero() {
       const started = doneN() > 0, cnt = k => (M[k] || []).length;
       B.innerHTML = `<div class="og-card og-hero"><div class="og-big">🎯</div><h2>${esc(R.name)}</h2>
-        ${RD ? `<p>${esc(M.intro || "")}</p>` : `<p>Bu mashq sizning o'z xatolaringizdan tuzilgan. Fokus: <b>${esc((M.focus || []).join(", ") || "grammatika")}</b></p>`}
+        ${RD ? `<p>${esc(M.intro || "")}</p>` : `<p>This practice is made from your own mistakes. Focus: <b>${esc((M.focus || []).join(", ") || "grammar")}</b></p>`}
         <div class="og-secs">${RD ? (M.secs || []).map(s => `<div class="og-sec"><i>${esc(s.i)}</i><div><b>${esc(s.b)}</b><span>${esc(s.s)}</span></div><em>${s.n}</em></div>`).join("") : `
-          ${cnt("B") ? `<div class="og-sec"><i>🧠</i><div><b>Qoida bo'yicha</b><span>Qoida, keyin variant</span></div><em>${cnt("B")}</em></div>` : ""}
-          ${nA ? `<div class="og-sec"><i>✍️</i><div><b>Xatoni toping, tanlang, yozing</b><span>O'z essaylaringizdagi xatolar</span></div><em>${nA}</em></div>` : ""}
-          ${nC ? `<div class="og-sec"><i>🔤</i><div><b>O'z so'zlaringiz</b><span>Tanlang, keyin o'zingiz yozing</span></div><em>${nC}</em></div>` : ""}
-          ${cnt("D") ? `<div class="og-sec"><i>📖</i><div><b>Reading: sinonim</b><span>Ma'nodoshini toping</span></div><em>${cnt("D")}</em></div>` : ""}`}
+          ${cnt("B") ? `<div class="og-sec"><i>🧠</i><div><b>Rules</b><span>A rule, then choose the answer</span></div><em>${cnt("B")}</em></div>` : ""}
+          ${nA ? `<div class="og-sec"><i>✍️</i><div><b>Find, choose, write</b><span>Mistakes from your own essays</span></div><em>${nA}</em></div>` : ""}
+          ${nC ? `<div class="og-sec"><i>🔤</i><div><b>Your words</b><span>Choose, then type it yourself</span></div><em>${nC}</em></div>` : ""}
+          ${cnt("D") ? `<div class="og-sec"><i>📖</i><div><b>Reading: synonyms</b><span>Find the word with the same meaning</span></div><em>${cnt("D")}</em></div>` : ""}`}
         </div>
-        <div class="og-hint" style="text-align:left">🕹 <b>Qoida:</b> xato javob bersangiz, savol bir necha kartadan keyin qaytadi va to'g'ri topmaguncha qaytaveradi. Yozish kartalarida to'g'ri yozmaguncha o'tolmaysiz, 3 xatodan keyin yordam chiqadi.</div>
-        ${R.deadline ? `<p style="font-size:.85rem">⏰ Muddat: <b>${esc(R.deadline)}</b>${R.closed ? " · <span style='color:var(--bad)'>o'tib ketgan</span>" : ""}</p>` : ""}</div>`;
-      F.className = "og-ft"; F.innerHTML = `<button class="og-btn or" id="ogGo"${R.closed ? " disabled" : ""}>${started ? "Davom ettirish" : "Boshlash"}</button>`;
+        <div class="og-hint" style="text-align:left">🕹 <b>How it works:</b> if your answer is wrong, the question comes back a few cards later, again and again until you get it right. On typing cards you can't go on until you type it correctly. After 3 mistakes you get a hint.</div>
+        ${R.deadline ? `<p style="font-size:.85rem">⏰ Deadline: <b>${esc(R.deadline)}</b>${R.closed ? " · <span style='color:var(--bad)'>passed</span>" : ""}</p>` : ""}</div>`;
+      F.className = "og-ft"; F.innerHTML = `<button class="og-btn or" id="ogGo"${R.closed ? " disabled" : ""}>${started ? "Continue" : "Start"}</button>`;
       $("ogGo").onclick = () => { fx("tap"); next(); };
       prog();
     }
@@ -335,32 +350,33 @@
     }
     function tip(id, i) {
       const r = ruleOf(M.B[i].type);
-      B.innerHTML = `<div class="og-card"><span class="og-tag">💡 Qoida</span><div class="og-q">${esc(r.type)}</div><div class="og-rule">${esc(r.rule)}</div><p class="og-sub" style="margin-top:4px">O'qib chiqing: keyingi savollar shu haqida.</p></div>`;
-      F.className = "og-ft"; F.innerHTML = `<button class="og-btn" id="ogN">Tushundim</button>`;
+      B.innerHTML = `<div class="og-card"><span class="og-tag">💡 Rule</span><div class="og-q">${esc(r.type)}</div><div class="og-rule">${esc(r.rule)}</div><p class="og-sub" style="margin-top:4px">Read it: the next questions are about this.</p></div>`;
+      F.className = "og-ft"; F.innerHTML = `<button class="og-btn" id="ogN">Got it</button>`;
       $("ogN").onclick = () => { fx("tap"); mc(id, "B", i, false); };
     }
     function aIntro(id) {
-      B.innerHTML = `<div class="og-card og-hero"><div class="og-big">🕵️</div><h2>Endi o'z xatolaringiz</h2><p>Har bir gapda siz essaylaringizda qilgan xato bor.<br><b>1.</b> Xato so'zni toping. <b>2.</b> To'g'risini tanlang.<br><b>3.</b> Bir ozdan keyin o'sha gapni o'zingiz to'g'rilab yozasiz.</p></div>`;
-      F.className = "og-ft"; F.innerHTML = `<button class="og-btn or" id="ogN">Boshladik</button>`;
+      B.innerHTML = `<div class="og-card og-hero"><div class="og-big">🕵️</div><h2>Now your own mistakes</h2><p>Each sentence has a mistake you made in your essays.<br><b>1.</b> Find the wrong word. <b>2.</b> Choose the correct one.<br><b>3.</b> A little later you will write the sentence correctly yourself.</p></div>`;
+      F.className = "og-ft"; F.innerHTML = `<button class="og-btn or" id="ogN">Let's start</button>`;
       $("ogN").onclick = () => { G.aIntro = 1; ctx.save(); fx("tap"); next(); };
     }
 
     // ---------- B / C / D: variant tanlash (to'g'ri topmaguncha) ----------
     function mc(id, k, i, rep) {
       const x = M[k][i], ord = place(x.o.length, keyOf(k, i), slotFor(id, ""), ctx.KEY + k + i + (rep ? id : ""));
-      const lab = RD ? { B: [x.sec || "📖 Reading", ""], C: ["✍️ So'z", "Gapdagi bo'sh joyga qaysi so'z mos? (keyin o'zingiz yozasiz)"], D: ["📖 So'zlar", "Matndagi belgilangan so'z qaysi ma'noni beradi?"] }[k]
-        : { B: ["🧠 Qoida", "To'g'ri variantni tanlang"], C: ["🔤 O'z so'zingiz", "Qaysi biri to'g'ri yozilgan?"], D: ["📖 Reading sinonim", "Matnda shu ma'no boshqa so'z bilan berilgan. Qaysi biri?"] }[k];
-      const q = RD ? (k === "D" ? ctxBox(x, "Matndan") + `<div class="og-q" style="text-align:center">«${esc(x.q)}» = ?</div>`
+      const lab = RD ? { B: [x.sec || "📖 Reading", ""], C: ["✍️ Word", "Which word fits the gap? (then you will type it)"], D: ["📖 Words", ""] }[k]
+        : { B: ["🧠 Rule", "Choose the correct answer"], C: ["🔤 Your word", "Which one is spelt correctly?"], D: ["📖 Reading synonym", "The text says this with another word. Which one?"] }[k];
+      const q = RD ? (k === "D" ? `<div class="og-word"><small>📖 Word</small>${esc(x.q)}</div>` + ctxBox(x, "📖 In the text") + `<div class="og-q">What does it mean here?</div>`
+          : k === "B" && x.type === "Check" ? `<div class="og-chk"><small>💡 From a note you read</small>${mk(String(x.q).replace(/^From an earlier 💡 note:\s*/, ""))}</div>`
           : k === "C" ? ctxBox(x, "") + `<div class="og-ex">${esc(x.q).replace(/_{2,}/, '<span class="og-gap">?</span>')}</div>`
           : x.au ? auHtml(x) + `<div class="og-q">${mk(x.q)}</div>`
-          : ctxBox(x, x.cl || "Matndan") + `<div class="og-q">${mk(x.q)}</div>`)
+          : cmpOf(x) || ctxBox(x, x.cl || "From the text") + `<div class="og-q">${mk(x.q)}</div>`)
         : k === "D" ? `<div class="og-q" style="font-size:1.5rem;text-align:center;margin:10px 0 18px">${esc(x.q)} = ?</div>` : `<div class="og-ex">${esc(x.q).replace(/_{2,}/, '<span class="og-gap">?</span>')}</div>`;
       let miss = 0;
       const draw = () => {
-        B.innerHTML = `<div class="og-card"><span class="og-tag">${lab[0]}</span>${x.type && k === "B" ? `<span class="og-tag or">${esc(x.type)}</span>` : ""}${rep ? `<span class="og-tag or">🔁 Takror</span>` : ""}
+        B.innerHTML = `<div class="og-card"><span class="og-tag">${lab[0]}</span>${x.type && k === "B" ? `<span class="og-tag or">${esc(x.type)}</span>` : ""}${rep ? `<span class="og-tag or">🔁 Again</span>` : ""}
           ${lab[1] ? `<div class="og-sub" style="margin:0 0 10px">${lab[1]}</div>` : ""}${q}<div id="ogH"></div>
           <div class="og-opts">${ord.map((j, n) => `<button class="og-o" data-j="${j}"><kbd>${n + 1}</kbd><span>${esc(x.o[j])}</span></button>`).join("")}</div></div>`;
-        F.className = "og-ft"; F.innerHTML = `<div class="og-fn" style="text-align:center">Variantni bosing</div>`;
+        F.className = "og-ft"; F.innerHTML = `<div class="og-fn" style="text-align:center">Tap an answer</div>`;
         B.querySelectorAll(".og-o").forEach(b => b.onclick = () => pick(b));
         auWire(x);
       };
@@ -371,8 +387,8 @@
           if (!rep) ans[k][i] = j;
           resolve(id, miss);
           okFoot(id, miss, RD ? izOf(x) : miss && k === "B" && ruleOf(x.type) ? `<div class="og-fn">💡 ${esc(ruleOf(x.type).rule)}</div>` : "");
-          const st = k === "B" && (String(x.q).match(/Javob boshlanishi: «(.+?)»/) || [])[1];
-          if (st) micBox(B.querySelector(".og-card"), st + " " + x.o[j], [], "Endi shu javobni ovoz chiqarib o'qing (ixtiyoriy)", null);
+          const st = k === "B" && (String(x.q).match(/(?:Javob boshlanishi|Answer starts): «(.+?)»/) || [])[1];
+          if (st) micBox(B.querySelector(".og-card"), st + " " + x.o[j], [], "Now read this answer aloud (optional)", null);
           return;
         }
         // xato: to'g'ri javob ko'rsatiladi, savol keyinroq aralashtirilgan variantlar bilan qaytadi (to'g'ri topmaguncha)
@@ -383,7 +399,7 @@
         resolve(id, miss);
         const r = k === "B" && !RD ? ruleOf(x.type) : RD && x.iz ? { rule: x.iz } : null;
         fx("bad"); F.className = "og-ft bad";
-        F.innerHTML = `<div class="og-fb"><div class="og-fh">❌ Xato${show ? "" : wn === 2 ? " (2-marta)" : ""}</div>${show ? `<div class="og-fa">To'g'ri javob: ${esc(x.o[keyOf(k, i)])}</div>${r ? `<div class="og-fn">💡 ${esc(r.rule)}</div>` : ""}${RD ? rvOf(x) : ""}` : ""}<div class="og-fn">🔁 Bu savol bir necha kartadan keyin yana chiqadi.</div></div><button class="og-btn" id="ogN">Davom etish</button>`;
+        F.innerHTML = `<div class="og-fb"><div class="og-fh">❌ Wrong${show ? "" : wn === 2 ? " (2nd time)" : ""}</div>${show ? `<div class="og-fa">Correct answer: ${esc(x.o[keyOf(k, i)])}</div>${r ? `<div class="og-fn">💡 ${esc(r.rule)}</div>` : ""}${RD ? rvOf(x) : ""}` : ""}<div class="og-fn">🔁 This question will come back a few cards later.</div></div><button class="og-btn" id="ogN">Continue</button>`;
         $("ogN").onclick = () => { fx("tap"); pos++; next(); };
       };
       draw();
@@ -397,9 +413,9 @@
       const spanOf = tk => { const f = xs.find(o => tk.at < o.s.st + Math.max(1, o.s.ln) && tk.e > o.s.st); return f ? f.n : -1; };
       const hit = []; let miss = 0;
       B.innerHTML = `<div class="og-card"><span class="og-tag">✍️ ${i + 1}-gap · 1-qadam</span><span class="og-tag or">${esc(x.type)}</span>
-        <div class="og-q">Xato so'zni bosing${xs.length > 1 ? ` <span style="color:var(--muted);font-size:.95rem">(${xs.length} ta joy)</span>` : ""}</div>
+        <div class="og-q">Tap the wrong word${xs.length > 1 ? ` <span style="color:var(--muted);font-size:.95rem">(${xs.length} places)</span>` : ""}</div>
         <div class="og-chips">${toks.map((t, n) => `<button class="og-ch" data-n="${n}">${esc(t.w)}</button>`).join("")}</div><div id="ogH"></div></div>`;
-      F.className = "og-ft"; F.innerHTML = `<div class="og-fn" style="text-align:center">Xato bor so'zni bosing</div>`;
+      F.className = "og-ft"; F.innerHTML = `<div class="og-fn" style="text-align:center">Tap the word with the mistake</div>`;
       B.querySelectorAll(".og-ch").forEach(b => b.onclick = () => {
         const si = spanOf(toks[+b.dataset.n]);
         if (si >= 0) {
@@ -408,10 +424,10 @@
           fx("ok");
           if (hit.length >= xs.length) { G.findMiss = G.findMiss || {}; G.findMiss[i] = miss; ctx.save(); setTimeout(() => choose(id, i, false, miss), 500); }
         } else {
-          miss++; b.classList.remove("miss"); void b.offsetWidth; b.classList.add("miss"); badFoot("Bu so'z to'g'ri. Boshqasini toping.");
+          miss++; b.classList.remove("miss"); void b.offsetWidth; b.classList.add("miss"); badFoot("This word is correct. Find another one.");
           if (miss >= 3) {
             B.querySelectorAll(".og-ch").forEach(c => { if (spanOf(toks[+c.dataset.n]) >= 0 && !c.disabled) c.classList.add("show"); });
-            $("ogH").innerHTML = `<div class="og-hint">💡 <b>Yordam:</b> xato joy qizil to'lqin chiziq bilan belgilandi. Endi o'sha so'zni bosing.</div>`;
+            $("ogH").innerHTML = `<div class="og-hint">💡 <b>Hint:</b> the mistake now has a red wavy line. Tap that word.</div>`;
           }
         }
       });
@@ -429,12 +445,12 @@
           p = s.st + s.ln;
         });
         h += esc(x.s.slice(p));
-        const s = x.sp[n], orig = s.t === "ins" ? "bu yerda so'z tushib qolgan" : `"${x.s.substr(s.st, s.ln)}" o'rniga`;
+        const s = x.sp[n], orig = s.t === "ins" ? "a word is missing here" : `instead of "${x.s.substr(s.st, s.ln)}"`;
         B.innerHTML = `<div class="og-card"><span class="og-tag">✍️ ${i + 1}-gap · ${rep ? "🔁 Takror" : "2-qadam"}</span><span class="og-tag or">${esc(x.type)}</span>
-          <div class="og-q">To'g'risini tanlang <span style="color:var(--muted);font-size:.9rem;font-weight:600">(${esc(orig)})</span></div>
+          <div class="og-q">Choose the correct one <span style="color:var(--muted);font-size:.9rem;font-weight:600">(${esc(orig)})</span></div>
           <div class="og-ed">${h}</div><div id="ogH">${spMiss >= 2 && x.izoh ? `<div class="og-hint">💡 <b>Yordam:</b> ${esc(x.izoh)}</div>` : ""}</div>
           <div class="og-opts">${place(s.o.length, s.o.indexOf(spAns(i, n)), slotFor(id, "." + n), ctx.KEY + id + n).map(j => s.o[j]).map((o, m) => `<button class="og-o" data-v="${esc(o)}"><kbd>${m + 1}</kbd><span>${esc(o)}</span></button>`).join("")}</div></div>`;
-        F.className = "og-ft"; F.innerHTML = `<div class="og-fn" style="text-align:center">${x.sp.length > 1 ? `${n + 1}-joy (${x.sp.length} tadan)` : "Variantni bosing"}</div>`;
+        F.className = "og-ft"; F.innerHTML = `<div class="og-fn" style="text-align:center">${x.sp.length > 1 ? `Place ${n + 1} of ${x.sp.length}` : "Tap an answer"}</div>`;
         B.querySelectorAll(".og-o").forEach(b => b.onclick = () => {
           const v = b.dataset.v;
           if (spOk(i, n, v)) { vals[n] = v; n++; spMiss = 0; fx("ok"); if (n >= x.sp.length) return done(); return setTimeout(draw, 350); }
@@ -443,7 +459,7 @@
           B.querySelectorAll(".og-o").forEach(o => { o.disabled = true; if (show && spOk(i, n, o.dataset.v)) o.classList.add("ok"); });
           resolve(id, miss);
           fx("bad"); F.className = "og-ft bad";
-          F.innerHTML = `<div class="og-fb"><div class="og-fh">❌ Xato${show ? "" : wn === 2 ? " (2-marta)" : ""}</div>${show ? `<div class="og-fa">To'g'ri: ${esc(spAns(i, n))}</div>${x.izoh ? `<div class="og-fn">💡 ${esc(x.izoh)}</div>` : ""}` : ""}<div class="og-fn">🔁 Bu gap bir necha kartadan keyin yana chiqadi.</div></div><button class="og-btn" id="ogN">Davom etish</button>`;
+          F.innerHTML = `<div class="og-fb"><div class="og-fh">❌ Wrong${show ? "" : wn === 2 ? " (2nd time)" : ""}</div>${show ? `<div class="og-fa">Correct: ${esc(spAns(i, n))}</div>${x.izoh ? `<div class="og-fn">💡 ${esc(x.izoh)}</div>` : ""}` : ""}<div class="og-fn">🔁 This sentence will come back a few cards later.</div></div><button class="og-btn" id="ogN">Continue</button>`;
           $("ogN").onclick = () => { fx("tap"); pos++; next(); };
         });
       };
@@ -451,7 +467,7 @@
         B.querySelectorAll(".og-o").forEach(o => o.disabled = true);
         const full = compose(i, vals);
         resolve(id, miss);
-        okFoot(id, miss, `<div class="og-fa">${esc(full)}</div>${rep ? "" : `<div class="og-fn">✍️ Bir ozdan keyin bu gapni o'zingiz yozasiz.</div>`}`);
+        okFoot(id, miss, `<div class="og-fa">${esc(full)}</div>${rep ? "" : `<div class="og-fn">✍️ A little later you will write this sentence yourself.</div>`}`);
       };
       draw();
     }
@@ -467,9 +483,9 @@
       h += esc(x.s.slice(p));
       const orig = x.sp.map(s => s.t === "ins" ? "‸" : x.s.substr(s.st, s.ln));
       B.innerHTML = `<div class="og-card"><span class="og-tag">✍️ ${i + 1}-gap · ${rep ? "🔁 Takror" : "3-qadam"}</span><span class="og-tag or">${esc(x.type)}</span>
-        <div class="og-q">Endi o'zingiz yozing</div><p class="og-sub">Xato edi: ${orig.map(o => `<s style="color:var(--bad)">${esc(o)}</s>`).join(", ")}</p>
+        <div class="og-q">Now write it yourself</div><p class="og-sub">The mistake was: ${orig.map(o => `<s style="color:var(--bad)">${esc(o)}</s>`).join(", ")}</p>
         <div class="og-ed">${h}</div><div id="ogH"></div></div>`;
-      F.className = "og-ft"; F.innerHTML = `<button class="og-btn" id="ogK" disabled>Tekshirish</button>`;
+      F.className = "og-ft"; F.innerHTML = `<button class="og-btn" id="ogK" disabled>Check</button>`;
       const inputs = [...B.querySelectorAll(".og-ed input")];
       inputs.forEach(inp => inp.oninput = () => { vals[+inp.dataset.n] = inp.value; inp.classList.remove("no"); inp.style.width = Math.max(5, inp.value.length + 1) + "ch"; $("ogK").disabled = vals.some((v, n) => !v.trim() && x.sp[n].t !== "ins"); });
       inputs.forEach(inp => inp.onkeydown = e => { if (e.key === "Enter" && !$("ogK").disabled) $("ogK").click(); });
@@ -484,13 +500,13 @@
         }
         miss++;
         inputs.forEach((inp, n) => { inp.classList.toggle("no", bad[n]); inp.classList.toggle("ok", !bad[n]); });
-        badFoot(miss >= 3 ? "Hali xato. Yordamga qarang." : "Qizil joy hali xato.");
-        F.insertAdjacentHTML("beforeend", `<button class="og-btn" id="ogK">Tekshirish</button>`); $("ogK").onclick = check;
-        if (miss >= 3) $("ogH").innerHTML = `<div class="og-hint">💡 <b>Yordam:</b> ${x.sp.map((s, n) => bad[n] ? (s.hint || "") : "").filter(Boolean).map(esc).join(" · ")}${miss >= 5 ? `<br>To'g'ri javob: <b>${x.sp.map((_, n) => esc(spAns(i, n))).join(" / ")}</b>. Uni yozing.` : ""}</div>`;
+        badFoot(miss >= 3 ? "Still wrong. Look at the hint." : "The red part is still wrong.");
+        F.insertAdjacentHTML("beforeend", `<button class="og-btn" id="ogK">Check</button>`); $("ogK").onclick = check;
+        if (miss >= 3) $("ogH").innerHTML = `<div class="og-hint">💡 <b>Hint:</b> ${x.sp.map((s, n) => bad[n] ? (s.hint || "") : "").filter(Boolean).map(esc).join(" · ")}${miss >= 5 ? `<br>Correct answer: <b>${x.sp.map((_, n) => esc(spAns(i, n))).join(" / ")}</b>. Type it.` : ""}</div>`;
         else if (miss === 2 && x.izoh) $("ogH").innerHTML = `<div class="og-hint">💡 ${esc(x.izoh)}</div>`;
       };
       const full = compose(i, x.sp.map((_, n) => spAns(i, n)));
-      micBox(B.querySelector(".og-card"), full, x.sp.map((_, n) => spAns(i, n)), "Yoki butun gapni ovoz chiqarib ayting", () => {
+      micBox(B.querySelector(".og-card"), full, x.sp.map((_, n) => spAns(i, n)), "Or say the whole sentence aloud", () => {
         x.sp.forEach((_, n) => { vals[n] = spAns(i, n); if (inputs[n]) { inputs[n].value = vals[n]; inputs[n].style.width = Math.max(5, vals[n].length + 1) + "ch"; } });
         $("ogK").disabled = false; check();
       });
@@ -499,21 +515,21 @@
     // ---------- C2: so'zni o'zi yozadi ----------
     function typeC(id, i, rep) {
       const x = M.C[i], w = cWord(i); let miss = 0;
-      B.innerHTML = `<div class="og-card"><span class="og-tag">${RD ? (x.au && x.sec ? esc(x.sec) : "✍️ So'z · yozing") : "🔤 O'z so'zingiz · yozing"}</span>${rep ? `<span class="og-tag or">🔁 Takror</span>` : ""}
-        <div class="og-q">${x.au ? "Tinglang va bo'sh joyga eshitgan javobingizni yozing" : "Bo'sh joyga so'zni to'g'ri yozing"}</div>${RD ? (x.au ? auHtml(x) : ctxBox(x, "")) : ""}
+      B.innerHTML = `<div class="og-card"><span class="og-tag">${RD ? (x.au && x.sec ? esc(x.sec) : "✍️ Word · type it") : "🔤 Your word · type it"}</span>${rep ? `<span class="og-tag or">🔁 Again</span>` : ""}
+        <div class="og-q">${x.au ? "Listen and type the answer you hear in the gap" : "Type the word correctly in the gap"}</div>${RD ? (x.au ? auHtml(x) : ctxBox(x, "")) : ""}
         <div class="og-ex">${esc(x.q).replace(/_{2,}/, '<span class="og-gap">?</span>')}</div>
-        <input class="og-ta" id="ogIn" style="min-height:0" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="So'zni yozing…"><div id="ogH" style="margin-top:12px"></div></div>`;
-      F.className = "og-ft"; F.innerHTML = `<button class="og-btn" id="ogK" disabled>Tekshirish</button>`;
+        <input class="og-ta" id="ogIn" style="min-height:0" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type the word…"><div id="ogH" style="margin-top:12px"></div></div>`;
+      F.className = "og-ft"; F.innerHTML = `<button class="og-btn" id="ogK" disabled>Check</button>`;
       const inp = $("ogIn"); auWire(x); if (!x.au) setTimeout(() => inp.focus(), 60);
       inp.oninput = () => { $("ogK").disabled = !inp.value.trim(); };
       inp.onkeydown = e => { if (e.key === "Enter" && inp.value.trim()) check(); };
       const check = () => {
         if (okText("C" + i, inp.value, x.ah || [], !!x.cs)) { inp.readOnly = true; resolve(id, miss); return okFoot(id, miss, `<div class="og-fa">${esc(w)}</div>${RD ? izOf(x) : ""}`); }
-        miss++; badFoot(miss >= 3 ? "Hali xato. Yordamga qarang." : "Harflarni tekshiring.");
-        F.insertAdjacentHTML("beforeend", `<button class="og-btn" id="ogK">Tekshirish</button>`); $("ogK").onclick = check;
-        if (miss >= 3) $("ogH").innerHTML = `<div class="og-hint">💡 <b>Yordam:</b> ${esc(w.slice(0, Math.ceil(w.length / 2)))}${"_".repeat(Math.floor(w.length / 2))} (${w.length} harf)${miss >= 5 ? `<br>To'g'ri yozilishi: <b>${esc(w)}</b>` : ""}</div>${miss >= 5 ? rvOf(x) : ""}`;
+        miss++; badFoot(miss >= 3 ? "Still wrong. Look at the hint." : "Check the letters.");
+        F.insertAdjacentHTML("beforeend", `<button class="og-btn" id="ogK">Check</button>`); $("ogK").onclick = check;
+        if (miss >= 3) $("ogH").innerHTML = `<div class="og-hint">💡 <b>Hint:</b> ${esc(w.slice(0, Math.ceil(w.length / 2)))}${"_".repeat(Math.floor(w.length / 2))} (${w.length} letters)${miss >= 5 ? `<br>Correct spelling: <b>${esc(w)}</b>` : ""}</div>${miss >= 5 ? rvOf(x) : ""}`;
       };
-      micBox(B.querySelector(".og-card"), x.q.replace(/_{2,}/, w), [w], "Yoki butun gapni ovoz chiqarib ayting", () => { inp.value = w; check(); });
+      micBox(B.querySelector(".og-card"), x.q.replace(/_{2,}/, w), [w], "Or say the whole sentence aloud", () => { inp.value = w; check(); });
       $("ogK").onclick = check;
     }
 
@@ -522,18 +538,18 @@
       prog(); $("ogPb").style.width = "100%"; fx("end");
       const ids = Object.keys(G.first), ok = ids.filter(k => G.first[k]).length, pct = Math.round(100 * ok / Math.max(1, ids.length));
       const hard = Object.keys(G.miss).filter(k => G.miss[k] > 0).sort((a, b) => G.miss[b] - G.miss[a]).slice(0, 4);
-      const nameOf = k => { const m = k.match(/^(B|D|Af|At|Cm|Ct)(\d+)$/); const i = +m[2]; return RD && m[1] === "B" ? (M.B[i].nm || M.B[i].type) : RD && m[1] === "D" ? "So'z: " + M.D[i].q : m[1] === "B" ? "Qoida: " + M.B[i].type : m[1][0] === "A" ? M.A[i].type + " (" + (i + 1) + "-gap)" : m[1][0] === "C" ? "So'z: " + cWord(i) : "Sinonim: " + M.D[i].q; };
+      const nameOf = k => { const m = k.match(/^(B|D|Af|At|Cm|Ct)(\d+)$/); const i = +m[2]; return RD && m[1] === "B" ? (M.B[i].nm || M.B[i].type) : RD && m[1] === "D" ? "Word: " + M.D[i].q : m[1] === "B" ? "Rule: " + M.B[i].type : m[1][0] === "A" ? M.A[i].type + " (sentence " + (i + 1) + ")" : m[1][0] === "C" ? "Word: " + cWord(i) : "Synonym: " + M.D[i].q; };
       ans.st = { v: 3, n: ids.length, first: ok, pct: pct, miss: G.miss };
       ctx.save();
-      B.innerHTML = `<div class="og-card og-hero"><div class="og-big">🏆</div><h2>Mashq tugadi!</h2><p>Hammasini to'g'ri qilib chiqdingiz. Endi topshiring.</p>
-        ${G.best >= 5 ? `<div class="og-stk">🔥 Eng uzun seriya: ${G.best} ta ketma-ket to'g'ri</div>` : ""}
-        <div class="og-res"><div><b>${pct}%</b><span>birinchi urinishda</span></div><div><b>${ok}/${ids.length}</b><span>darhol to'g'ri</span></div><div><b>⭐${G.xp}</b><span>ball</span></div></div>
-        ${hard.length ? `<div class="og-tops"><b>Ko'proq ishlash kerak:</b>${hard.map(k => `<div>${esc(nameOf(k))}<span>${G.miss[k]} xato</span></div>`).join("")}</div>` : ""}</div>`;
-      F.className = "og-ft"; F.innerHTML = `<button class="og-btn or" id="ogS">📤 Topshirish</button>`;
+      B.innerHTML = `<div class="og-card og-hero"><div class="og-big">🏆</div><h2>Practice finished!</h2><p>You got everything right in the end. Now submit it.</p>
+        ${G.best >= 5 ? `<div class="og-stk">🔥 Longest streak: ${G.best} correct in a row</div>` : ""}
+        <div class="og-res"><div><b>${pct}%</b><span>on the first try</span></div><div><b>${ok}/${ids.length}</b><span>right first time</span></div><div><b>⭐${G.xp}</b><span>points</span></div></div>
+        ${hard.length ? `<div class="og-tops"><b>Practise these more:</b>${hard.map(k => `<div>${esc(nameOf(k))}<span>${G.miss[k]} mistakes</span></div>`).join("")}</div>` : ""}</div>`;
+      F.className = "og-ft"; F.innerHTML = `<button class="og-btn or" id="ogS">📤 Submit</button>`;
       $("ogS").onclick = () => {
-        const b = $("ogS"); b.disabled = true; b.textContent = "Yuborilmoqda…";
+        const b = $("ogS"); b.disabled = true; b.textContent = "Sending…";
         ctx.send("new", () => { root.className = "hide"; root.innerHTML = ""; document.documentElement.classList.remove("og-lock"); },
-          err => { b.disabled = false; b.textContent = "📤 Qayta urinish"; toast(err || "Internet xatosi. Javoblar saqlangan."); });
+          err => { b.disabled = false; b.textContent = "📤 Try again"; toast(err || "Internet error. Your answers are saved."); });
       };
     }
     hero();
