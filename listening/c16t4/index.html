@@ -2537,7 +2537,7 @@
     const W = new Set((r.wrong || []).map(Number)); let h = "";
     for (let q = 1; q <= 40; q++) { const v = String((answers || {})[q] || ""); h += `<div style="padding:3px 6px;border-radius:6px;background:${W.has(q) ? "#fee2e2" : "#dcfce7"}"><b>${q}.</b> ${v ? esc(v) : '<i style="color:#94a3b8">—</i>'} ${W.has(q) ? "❌" : "✅"}</div>`; }
     return `Natijangiz: <b>${r.raw}/40</b> (band ${esc(r.band)}). ❌ savollar: <b>${(r.wrong || []).length}</b> ta.<br><br>` +
-      `🔒 To'g'ri javoblar va audioscript hozircha yopiq${r.opens ? ` (<b>${esc(r.opens)}</b> da ochiladi)` : ""}. ` + (r.cls ? "Nima xato bo'lganini darsdagi tahlilda ko'rasiz." : "Xatolaringiz ustida Personal Drill'da ishlaysiz.") +
+      (r.opens_drill ? `🔒 To'g'ri javoblar va audioscript <b>Personal Drill'ni ishlab bo'lganingizdan keyin</b> ochiladi${r.drill_due ? ` (yoki drill muddati <b>${esc(r.drill_due)}</b> o'tgach)` : ""}. ` : `🔒 To'g'ri javoblar va audioscript hozircha yopiq${r.opens ? ` (<b>${esc(r.opens)}</b> da ochiladi)` : ""}. `) + (r.cls ? "Nima xato bo'lganini darsdagi tahlilda ko'rasiz." : "Xatolaringiz ustida Personal Drill'da ishlaysiz.") +
       `<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin-top:10px;max-height:46vh;overflow:auto;font-size:14px;text-align:left">${h}</div>`;
   }
   // L_YOPIQ_ rang (10.12): yopilgandan keyin savollar sahifasida o'z javobi yashil (to'g'ri) / qizil (xato)
