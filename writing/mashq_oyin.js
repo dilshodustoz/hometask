@@ -297,7 +297,7 @@
     function okFoot(id, miss, extraHtml) {
       fx(miss ? "tap" : "ok");
       F.className = "og-ft ok";
-      F.innerHTML = `<div class="og-fb"><div class="og-fh">✅ ${miss ? "Correct, now you got it" : praise()}${!miss && G.combo >= 3 ? " 🔥" + G.combo : ""}</div>${extraHtml || ""}${miss ? `<div class="og-fn">This question will come back later.</div>` : ""}</div><button class="og-btn" id="ogN">Continue</button>`;
+      F.innerHTML = `<div class="og-fb"><div class="og-fh">✅ ${miss ? "Correct, now you got it" : praise()}${!miss && G.combo >= 3 ? " 🔥" + G.combo : ""}</div>${extraHtml || ""}${miss ? `<div class="og-fn">This question will come back later.</div>` : ""}</div><button class="og-btn" id="ogN">${RD && /💡/.test(extraHtml || "") ? "✓ I've read the note" : "Continue"}</button>`;   // 20.12: reading drill note = read and confirm
       $("ogN").onclick = () => { fx("tap"); pos++; next(); };
     }
     function badFoot(msg) { fx("bad"); F.className = "og-ft bad"; F.innerHTML = `<div class="og-fb"><div class="og-fh">❌ ${msg || "Wrong. Try again."}</div></div>`; }
