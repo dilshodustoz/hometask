@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -63,12 +63,12 @@
 </style>
 </head>
 <body>
-<header><div><div class="who" id="who">Yuklanmoqda…</div><div class="ttl" id="ttl"></div></div><div class="pill" id="score">—</div></header>
+<header><div><div class="who" id="who">Loading…</div><div class="ttl" id="ttl"></div></div><div class="pill" id="score">—</div></header>
 <main id="main"></main>
-<div class="foot hide" id="foot"><div class="st" id="fst"></div><button class="btn" id="btnGo">Topshirish</button></div>
+<div class="foot hide" id="foot"><div class="st" id="fst"></div><button class="btn" id="btnGo">Submit</button></div>
 <div id="modal" class="hide"><div class="box"><h3 id="mt"></h3><div id="mb"></div><div class="acts" id="ma"></div></div></div>
 <script src="config.js"></script>
-<script src="mashq_oyin.js?v=8"></script>
+<script src="mashq_oyin.js?v=10"></script>
 <script>
 (function () {
   const $ = id => document.getElementById(id), P = new URLSearchParams(location.search);
@@ -81,7 +81,7 @@
   const lsSet = v => { try { localStorage.setItem(LS, JSON.stringify(v)); } catch (e) {} };
   function modal(t, b, btns) {
     $("mt").textContent = t; $("mb").innerHTML = b; $("ma").innerHTML = "";
-    (btns || [["Yopish", null]]).forEach(([lab, fn, sec]) => { const x = document.createElement("button"); x.className = "btn" + (sec ? " sec" : ""); x.textContent = lab; x.onclick = () => { $("modal").classList.add("hide"); fn && fn(); }; $("ma").appendChild(x); });
+    (btns || [["Close", null]]).forEach(([lab, fn, sec]) => { const x = document.createElement("button"); x.className = "btn" + (sec ? " sec" : ""); x.textContent = lab; x.onclick = () => { $("modal").classList.add("hide"); fn && fn(); }; $("ma").appendChild(x); });
     $("modal").classList.remove("hide");
   }
   let R = null, ans = { A: [], B: [], C: [], D: [] }, pastes = 0, leaves = 0, active = 0, busy = false;
@@ -90,7 +90,7 @@
   function order(n, seed) { const a = [...Array(n).keys()]; let h = 2166136261; for (const c of String(seed)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } const rnd = () => { h = (h + 0x6D2B79F5) >>> 0; let t = h; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; for (let i = n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
   setInterval(() => { if (!document.hidden) active++; }, 1000);
   document.addEventListener("visibilitychange", () => { if (document.hidden && R && (R.phase === "new" || R.phase === "retry")) leaves++; });
-  document.addEventListener("paste", e => { if (e.target && (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT")) { e.preventDefault(); pastes++; save(); modal("Nusxa qo'yish ishlamaydi", "Gapni o'zingiz yozing."); } });
+  document.addEventListener("paste", e => { if (e.target && (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT")) { e.preventDefault(); pastes++; save(); modal("Pasting does not work", "Write the sentence yourself."); } });
 
   function save() { if (R && (R.phase === "new" || R.phase === "retry")) lsSet({ phase: R.phase, ans: ans, pastes: pastes, leaves: leaves }); progress(); }
   function progress() {
@@ -99,10 +99,10 @@
     if (R.phase === "new") {
       const tot = M.A.length + M.B.length + M.C.length + M.D.length;
       const done = M.A.filter((x, i) => (ans.A[i] || "").trim() && (ans.A[i] || "").trim() !== x.s).length + ["B", "C", "D"].reduce((s, k) => s + M[k].filter((_, i) => ans[k][i] !== "" && ans[k][i] != null).length, 0);
-      $("score").textContent = done + " / " + tot; $("fst").textContent = "Javob berilgan: " + done + " / " + tot;
+      $("score").textContent = done + " / " + tot; $("fst").textContent = "Answered: " + done + " / " + tot;
     } else if (R.phase === "retry") {
       const w = wrongIdx(), d = w.filter(i => (ans.A[i] || "").trim()).length;
-      $("fst").textContent = "Qayta yozilgan: " + d + " / " + w.length;
+      $("fst").textContent = "Rewritten: " + d + " / " + w.length;
     }
   }
   const wrongIdx = () => (R.f1 || []).map((x, i) => x && !x.ok ? i : -1).filter(i => i >= 0);
@@ -120,69 +120,69 @@
     const M = R.me, ph = R.phase, graded = !!R.g, out = [];
     $("who").textContent = R.name; $("ttl").textContent = R.title + (R.deadline ? " · muddat: " + R.deadline : "");
     if (M.v === 3 && ph !== "new") {   // v3 (o'yin): natija = birinchi urinishda to'g'ri kartalar foizi
-      const q = (R.a1 && R.a1.st) || {}, miss = q.miss || {}, sec = { A: "✍️ Xatoni to'g'rilash", B: "📘 Qoida", C: "🔤 Imlo", D: "📖 Sinonim" };
+      const q = (R.a1 && R.a1.st) || {}, miss = q.miss || {}, sec = { A: "✍️ Fix the mistake", B: "📘 Rule", C: "🔤 Spelling", D: "📖 Synonym" };
       const txt = (L, i) => { const x = ((M[L] || [])[i]) || {}; return L === "A" ? x.s : x.q; };
       const ks = Object.keys(miss).filter(k => miss[k] > 0).sort((x, y) => miss[y] - miss[x]);
-      out.push(`<div class="banner ok">🏆 <b>Mashq topshirildi.</b> Birinchi urinishda to'g'ri: <b>${esc(q.pct != null ? q.pct : R.pct)}%</b>${q.n ? ` (${q.first} / ${q.n})` : ""}.</div>`);
-      if (ks.length) out.push(`<div class="sec"><h2>🔁 Ko'proq ishlash kerak</h2>${ks.map(k => { const L = k[0], i = parseInt(k.replace(/^\D+/, ""), 10); const t = txt(L, i); return t ? `<div class="orig">${sec[L] || ""} · ${esc(t)} <span class="muted">(${miss[k]} marta xato)</span></div>` : ""; }).join("")}</div>`);
-      else out.push(`<div class="sec"><h2>✨ Ajoyib!</h2><p class="hint">Hamma kartani birinchi urinishda to'g'ri bajardingiz.</p></div>`);
+      out.push(`<div class="banner ok">🏆 <b>Practice submitted.</b> Correct on the first try: <b>${esc(q.pct != null ? q.pct : R.pct)}%</b>${q.n ? ` (${q.first} / ${q.n})` : ""}.</div>`);
+      if (ks.length) out.push(`<div class="sec"><h2>🔁 Practise these more</h2>${ks.map(k => { const L = k[0], i = parseInt(k.replace(/^\D+/, ""), 10); const t = txt(L, i); return t ? `<div class="orig">${sec[L] || ""} · ${esc(t)} <span class="muted">(${miss[k]} mistakes)</span></div>` : ""; }).join("")}</div>`);
+      else out.push(`<div class="sec"><h2>✨ Excellent!</h2><p class="hint">You got every card right on the first try.</p></div>`);
       $("main").innerHTML = out.join(""); $("foot").classList.add("hide");
       $("score").className = "pill ok"; $("score").textContent = (q.pct != null ? q.pct : R.pct) + "%";
       return;
     }
     if (ph === "new") {
-      out.push(`<div class="intro"><b>${esc(R.name)}, bu mashq sizning o'z xatolaringizdan tuzilgan.</b> Oxirgi essaylaringizda eng ko'p takrorlangan xatolar: <b>${esc(M.focus.join(", ") || "grammatika")}</b>.<ol>
-        <li><b>A.</b> Xatoni to'g'rilang: xato qismi qizil chiziq bilan belgilangan. To'g'ri variantini o'zingiz topib, gapni qayta yozing.</li>
-        <li><b>B.</b> Qoidani o'qing va to'g'ri variantni tanlang.</li><li><b>C.</b> O'zingiz adashgan so'zlar.</li><li><b>D.</b> Reading: sinonimni toping.</li></ol>
-        <div style="margin-top:6px">B, C, D darhol tekshiriladi. A bo'limni ustoz tekshiradi, keyin noto'g'ri gaplarni ikkinchi marta to'g'rilaysiz. Javoblaringiz shu qurilmada saqlanib boradi.</div></div>`);
+      out.push(`<div class="intro"><b>${esc(R.name)}, this practice is made from your own mistakes.</b> The mistakes you made most often in your last essays: <b>${esc(M.focus.join(", ") || "grammar")}</b>.<ol>
+        <li><b>A.</b> Fix the mistake: the wrong part has a red line. Find the correct form yourself and write the sentence again.</li>
+        <li><b>B.</b> Read the rule and choose the correct answer.</li><li><b>C.</b> Words you got wrong.</li><li><b>D.</b> Reading: find the synonym.</li></ol>
+        <div style="margin-top:6px">B, C and D are checked at once. Your teacher checks part A, then you fix the wrong sentences a second time. Your answers are saved on this device.</div></div>`);
     } else if (ph === "wait1" || ph === "wait2") {
-      out.push(`<div class="banner wait">⏳ <b>${ph === "wait1" ? "Topshirdingiz." : "2-urinish yuborildi."}</b> A bo'limdagi gaplaringizni ustoz tekshirmoqda. Izoh tayyor bo'lganda kabinetingizga xabar keladi.</div>`);
+      out.push(`<div class="banner wait">⏳ <b>${ph === "wait1" ? "Submitted." : "2nd try sent."}</b> Your teacher is checking your part A sentences. When the feedback is ready, you will get a message in your cabinet.</div>`);
     } else if (ph === "retry") {
-      out.push(`<div class="banner re">🔁 <b>A bo'lim tekshirildi.</b> ❌ belgili gaplarni izohni o'qib, ikkinchi marta to'g'rilang va yuboring.</div>`);
+      out.push(`<div class="banner re">🔁 <b>Part A is checked.</b> Read the comments on the ❌ sentences, fix them a second time and send.</div>`);
     } else if (ph === "done") {
-      out.push(`<div class="banner ok">✅ <b>Mashq yakunlandi.</b> Natija: <b>${esc(R.pct)}%</b>. Pastda har bir javob, izoh va to'g'ri variant bor.</div>`);
+      out.push(`<div class="banner ok">✅ <b>Practice finished.</b> Result: <b>${esc(R.pct)}%</b>. Below you can see every answer, comment and correct answer.</div>`);
     }
     // A
     if (M.A.length) {
       const f1 = R.f1 || [], f2 = R.f2 || [];
-      out.push(`<div class="sec"><h2>✍️ A. Xatoni to'g'rilang<span class="cnt" id="cA">${M.A.length} ta</span></h2><p class="hint">Har bir gapda siz essaylaringizda qilgan xato bor. <b>Qizil chiziq bilan belgilangan so'zlarda xato bor</b>, <b style="color:var(--bad)">‸</b> belgisi esa so'z tushib qolgan joyni ko'rsatadi. To'g'ri variantini o'zingiz topib, butun gapni qayta yozing.</p>`);
+      out.push(`<div class="sec"><h2>✍️ A. Fix the mistake<span class="cnt" id="cA">${M.A.length}</span></h2><p class="hint">Each sentence has a mistake you made in your essays. <b>Words with a red line are wrong</b>, and the <b style="color:var(--bad)">‸</b> sign shows where a word is missing. Find the correct form yourself and write the whole sentence again.</p>`);
       M.A.forEach((x, i) => {
         const v1 = R.a1 ? (R.a1.A || [])[i] || "" : null, v2 = R.a2 ? (R.a2.A || [])[i] || "" : null;
         let hl = "", pos = 0;
         (x.hl || []).slice().sort((p, q) => p[0] - q[0]).forEach(([st, ln, t]) => {
           if (st < pos) return;
-          hl += esc(x.s.slice(pos, st)) + (t === "ins" ? '<b class="ins" title="Bu yerda so\'z tushib qolgan">‸</b>' : "<u>" + esc(x.s.slice(st, st + ln)) + "</u>"); pos = st + ln;
+          hl += esc(x.s.slice(pos, st)) + (t === "ins" ? '<b class="ins" title="A word is missing here">‸</b>' : "<u>" + esc(x.s.slice(st, st + ln)) + "</u>"); pos = st + ln;
         });
         hl += esc(x.s.slice(pos));
         let body = `<div class="orig">${hl}</div>`;
-        if (ph === "new") body += `<textarea data-a="${i}" placeholder="To'g'ri gapni yozing…">${esc(ans.A[i] != null ? ans.A[i] : x.s)}</textarea>`;
+        if (ph === "new") body += `<textarea data-a="${i}" placeholder="Write the correct sentence…">${esc(ans.A[i] != null ? ans.A[i] : x.s)}</textarea>`;
         else {
-          body += `<div class="lbl" style="font-size:.78rem;font-weight:700;color:var(--muted)">1-urinish</div><textarea readonly>${esc(v1)}</textarea>`;
-          if (f1[i]) body += `<div class="verd ${f1[i].ok ? "ok" : "no"}">${f1[i].ok ? "✅ To'g'ri" : "❌ Hali to'g'ri emas"}${f1[i].iz ? " — " + esc(f1[i].iz) : ""}</div>`;
-          else body += `<div class="verd wait">⏳ Tekshirilmoqda</div>`;
+          body += `<div class="lbl" style="font-size:.78rem;font-weight:700;color:var(--muted)">1st try</div><textarea readonly>${esc(v1)}</textarea>`;
+          if (f1[i]) body += `<div class="verd ${f1[i].ok ? "ok" : "no"}">${f1[i].ok ? "✅ Correct" : "❌ Not correct yet"}${f1[i].iz ? " — " + esc(f1[i].iz) : ""}</div>`;
+          else body += `<div class="verd wait">⏳ Being checked</div>`;
           if (f1[i] && !f1[i].ok) {
-            if (ph === "retry") body += `<div class="lbl" style="font-size:.78rem;font-weight:700;color:var(--muted);margin-top:8px">2-urinish</div><textarea data-a="${i}" placeholder="Izohga qarab qayta yozing…">${esc(ans.A[i] != null ? ans.A[i] : v1)}</textarea>`;
+            if (ph === "retry") body += `<div class="lbl" style="font-size:.78rem;font-weight:700;color:var(--muted);margin-top:8px">2nd try</div><textarea data-a="${i}" placeholder="Read the comment and write it again…">${esc(ans.A[i] != null ? ans.A[i] : v1)}</textarea>`;
             else if (v2 != null) {
-              body += `<div class="lbl" style="font-size:.78rem;font-weight:700;color:var(--muted);margin-top:8px">2-urinish</div><textarea readonly>${esc(v2)}</textarea>`;
-              body += f2[i] ? `<div class="verd ${f2[i].ok ? "ok" : "no"}">${f2[i].ok ? "✅ To'g'ri" : "❌ To'g'ri emas"}${f2[i].iz ? " — " + esc(f2[i].iz) : ""}</div>` : `<div class="verd wait">⏳ Tekshirilmoqda</div>`;
+              body += `<div class="lbl" style="font-size:.78rem;font-weight:700;color:var(--muted);margin-top:8px">2nd try</div><textarea readonly>${esc(v2)}</textarea>`;
+              body += f2[i] ? `<div class="verd ${f2[i].ok ? "ok" : "no"}">${f2[i].ok ? "✅ Correct" : "❌ Not correct"}${f2[i].iz ? " — " + esc(f2[i].iz) : ""}</div>` : `<div class="verd wait">⏳ Being checked</div>`;
             }
           }
-          if (ph === "done" && R.fixed && R.fixed[i]) body += `<div class="sample">💡 Namuna: ${esc(R.fixed[i])}</div>`;
+          if (ph === "done" && R.fixed && R.fixed[i]) body += `<div class="sample">💡 Example: ${esc(R.fixed[i])}</div>`;
         }
-        out.push(`<div class="item"><div class="q"><span class="n">A${i + 1}.</span>Xato turi:<span class="tag">${esc(x.type)}</span></div>${body}</div>`);
+        out.push(`<div class="item"><div class="q"><span class="n">A${i + 1}.</span>Mistake type:<span class="tag">${esc(x.type)}</span></div>${body}</div>`);
       });
       out.push(`</div>`);
     }
     // B, C, D
-    const secs = [["B", "🧠 B. Qoida bo'yicha yangi gaplar", "Avval qoidani o'qing, keyin to'g'ri variantni tanlang."], ["C", "🔤 C. O'zingiz adashgan so'zlar", "Bu so'z va birikmalarni essaylaringizda noto'g'ri yozgansiz. To'g'risini tanlang."], ["D", "📖 D. Reading: sinonimni toping", "Reading'da savoldagi so'z matnda boshqa so'z bilan beriladi. Qaysi variant shu so'zning ma'nosini beradi?"]];
+    const secs = [["B", "🧠 B. New sentences with the rule", "First read the rule, then choose the correct answer."], ["C", "🔤 C. Words you got wrong", "You wrote these words and phrases wrongly in your essays. Choose the correct one."], ["D", "📖 D. Reading: find the synonym", "In Reading, a word from the question appears in the text with different words. Which answer has the same meaning?"]];
     secs.forEach(([k, h, hint]) => {
       const L = M[k]; if (!L.length) return;
       let okN = 0; if (graded) okN = (R.g[k] || []).filter(Boolean).length;
-      out.push(`<div class="sec"><h2>${h}<span class="cnt${graded && okN === L.length ? " ok" : ""}">${graded ? okN + " / " + L.length : L.length + " ta"}</span></h2><p class="hint">${hint}</p>`);
+      out.push(`<div class="sec"><h2>${h}<span class="cnt${graded && okN === L.length ? " ok" : ""}">${graded ? okN + " / " + L.length : L.length}</span></h2><p class="hint">${hint}</p>`);
       if (k === "B") M.rules.forEach(r => out.push(`<div class="rule"><b>${esc(r.type)}:</b> ${esc(r.rule)}</div>`));
       L.forEach((x, i) => {
         const chosen = graded ? (R.a1[k] || [])[i] : ans[k][i], key = graded ? R.key[k][i] : null;
-        const qq = k === "D" ? `Matnda: <b>${esc(x.q)}</b> = ?` : esc(x.q).replace("___", "<b>_____</b>");
+        const qq = k === "D" ? `In the text: <b>${esc(x.q)}</b> = ?` : esc(x.q).replace("___", "<b>_____</b>");
         out.push(`<div class="item"><div class="q"><span class="n">${k}${i + 1}.</span>${qq}${x.type && k === "B" ? `<span class="tag">${esc(x.type)}</span>` : ""}</div>${optsHtml(k, i, x, chosen === "" ? null : chosen, key)}${graded && k === "C" && R.cIz && R.cIz[i] ? `<div class="iz">${esc(R.cIz[i])}</div>` : ""}</div>`);
       });
       out.push(`</div>`);
@@ -197,11 +197,11 @@
     });
     const open = (ph === "new" && !R.closed) || ph === "retry";
     $("foot").classList.toggle("hide", !open);
-    $("btnGo").textContent = ph === "retry" ? "2-urinishni yuborish" : "Topshirish";
+    $("btnGo").textContent = ph === "retry" ? "Send 2nd try" : "Submit";
     $("score").className = "pill" + (ph === "done" ? " ok" : "");
     $("score").textContent = ph === "done" ? R.pct + "%" : graded ? "✅ " + R.g.ok + "/" + R.g.n : "—";
-    if (ph === "new" && R.closed) $("main").insertAdjacentHTML("afterbegin", `<div class="banner re">⛔ Topshirish muddati (${esc(R.deadline)}) o'tib ketgan.</div>`);
-    if (oyinOn()) { $("main").insertAdjacentHTML("afterbegin", `<button class="btn" id="btnOyin" style="width:100%;margin-bottom:14px;padding:13px">🎮 O'yin ko'rinishida davom ettirish</button>`); $("btnOyin").onclick = oyin; }
+    if (ph === "new" && R.closed) $("main").insertAdjacentHTML("afterbegin", `<div class="banner re">⛔ The deadline (${esc(R.deadline)}) has passed.</div>`);
+    if (oyinOn()) { $("main").insertAdjacentHTML("afterbegin", `<button class="btn" id="btnOyin" style="width:100%;margin-bottom:14px;padding:13px">🎮 Continue as a game</button>`); $("btnOyin").onclick = oyin; }
     progress();
   }
   function submit() {
@@ -212,10 +212,10 @@
       ["B", "C", "D"].forEach(k => M[k].forEach((_, i) => { if (ans[k][i] === "" || ans[k][i] == null) miss.push(k + (i + 1)); }));
     } else wrongIdx().forEach(i => { const v = (ans.A[i] || "").trim(); if (!v || v === ((R.a1.A || [])[i] || "")) miss.push("A" + (i + 1)); });
     const go = () => {
-      $("btnGo").disabled = true; $("btnGo").textContent = "Yuborilmoqda…";
-      send(ph, null, err => { $("btnGo").disabled = false; render(); modal(err ? "Yuborilmadi" : "Internet xatosi", err ? esc(err) : "Javoblaringiz saqlangan. Qayta urinib ko'ring."); });
+      $("btnGo").disabled = true; $("btnGo").textContent = "Sending…";
+      send(ph, null, err => { $("btnGo").disabled = false; render(); modal(err ? "Not sent" : "Internet error", err ? esc(err) : "Your answers are saved. Please try again."); });
     };
-    modal(ph === "retry" ? "2-urinishni yuboramizmi?" : "Topshiramizmi?", (miss.length ? `⚠️ Javobsiz yoki o'zgartirilmagan: ${miss.join(", ")}.<br>` : "") + "Yuborgandan keyin o'zgartirib bo'lmaydi.", [["Ha, yuboraman", go], ["Davom etaman", null, true]]);
+    modal(ph === "retry" ? "Send your 2nd try?" : "Submit now?", (miss.length ? `⚠️ Not answered or not changed: ${miss.join(", ")}.<br>` : "") + "You cannot change it after sending.", [["Yes, send", go], ["Keep working", null, true]]);
   }
   // Yuborish (ro'yxat va o'yin ko'rinishi uchun umumiy). onOk(r), onErr(xabar|null)
   function send(ph, onOk, onErr) {
@@ -225,10 +225,10 @@
     if (ans.st) body.st = ans.st;
     post(body).then(r => {
       busy = false; $("btnGo").disabled = false;
-      if (!r.ok) { onErr && onErr(r.error || "Xato"); return; }
+      if (!r.ok) { onErr && onErr(r.error || "Error"); return; }
       try { localStorage.removeItem(LS); } catch (e) {}
       onOk && onOk(r);
-      load(body.st ? `🏆 Mashq topshirildi. Birinchi urinishda to'g'ri: <b>${body.st.pct}%</b> (${body.st.first} / ${body.st.n}).` : r.g ? `B, C, D natijasi: <b>${r.g.ok} / ${r.g.n}</b>. To'g'ri javoblar endi ko'rinadi.<br>A bo'limni ustoz tekshiradi.` : "2-urinish yuborildi. Ustoz tekshiradi.");
+      load(body.st ? `🏆 Practice submitted. Correct on the first try: <b>${body.st.pct}%</b> (${body.st.first} / ${body.st.n}).` : r.g ? `B, C, D result: <b>${r.g.ok} / ${r.g.n}</b>. You can now see the correct answers.<br>Your teacher will check part A.` : "2nd try sent. Your teacher will check it.");
     }).catch(() => { busy = false; onErr && onErr(null); });
   }
   // 🎮 O'yin (v3 mashqlar, 2026-11-26): me.v === 3 bo'lsa mashq faqat o'yin ko'rinishida ishlanadi
@@ -237,7 +237,7 @@
   $("btnGo").onclick = submit;
   function load(msg) {
     api({ action: "hello", skill: "writing", k: KEY, t: TID }).then(r => {
-      if (!r.ok) { $("who").textContent = "⛔ " + (r.error || "Xato"); $("main").innerHTML = `<div class="banner re">${esc(r.error || "Xato")}</div>`; return; }
+      if (!r.ok) { $("who").textContent = "⛔ " + (r.error || "Error"); $("main").innerHTML = `<div class="banner re">${esc(r.error || "Error")}</div>`; return; }
       if (r.type !== "mashq") { location.replace("index.html" + location.search); return; }
       R = r; ans = { A: [], B: [], C: [], D: [] };
       const st = lsGet();
@@ -246,9 +246,9 @@
       render();
       if (oyinOn() && !msg) oyin();
       if (msg) modal("Yuborildi ✅", msg);
-    }).catch(() => { $("who").textContent = "⛔ Internet xatosi"; $("main").innerHTML = `<div class="banner re">Sahifani yangilang.</div>`; });
+    }).catch(() => { $("who").textContent = "⛔ Internet error"; $("main").innerHTML = `<div class="banner re">Please reload the page.</div>`; });
   }
-  if (!KEY || !TID || !API) { $("who").textContent = "⛔ Havola noto'g'ri"; return; }
+  if (!KEY || !TID || !API) { $("who").textContent = "⛔ Wrong link"; return; }
   load();
 })();
 </script>
