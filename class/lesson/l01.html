@@ -206,6 +206,7 @@ mark.dx{background:#FFE8A3;border-radius:3px;color:#16181D}b.ans{color:var(--ok)
 .vzpod>div>div{margin-top:6px;border-radius:12px 12px 0 0;display:grid;place-items:center;font-size:1.8em;font-weight:800;color:#fff}.vzpod .p1>div{height:6em;background:#EAB308}.vzpod .p2>div{height:4.4em;background:#94A3B8}.vzpod .p3>div{height:3.2em;background:#D97706}
 .vzst0{text-align:center;padding:10px 0}.vzlogo{font-size:3em}.vzst0 h2{font-size:1.8em}.vzwait{color:var(--p);font-weight:700;animation:vzpl 1.6s infinite}@keyframes vzpl{50%{opacity:.4}}
 #stgIn .vzstage{background:none;padding:0;font-size:1em}
+.vzau{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;background:var(--soft);border-radius:999px;padding:8px 14px;cursor:pointer;user-select:none}.vzau input{width:18px;height:18px;accent-color:var(--p);margin:0}#vzAuT{color:var(--p);font-weight:600}
 
 /* grammar slides: one layout for phone, teacher page and big screen (21.12) */
 .rs h2{font-size:clamp(22px,3vw,30px);line-height:1.15;margin:.15em 0 .55em}
@@ -775,6 +776,9 @@ const VZO=VZ.map((q,i)=>{const o=[0,1,2,3];let s=i*7+3;for(let j=3;j>0;j--){s=(s
 const vzRight=(i,o)=>o===VZ[i][3];
 const vzNow=()=>LIVE&&window.CLS?CLS.now():Date.now();
 let DZ=null;// demo state (no live lesson)
+let VZAU=false;try{VZAU=localStorage.getItem("lq_auto")=="1"}catch(e){}
+const VZAUT={r:5000,b:6000};// auto mode: show the answer 5 s, then top 5 for 6 s, then next question
+let vzPh="",vzPhAt=0;
 function vzSt(){return LIVE?(SESS&&SESS.vz)||{ph:"l"}:(DZ||{ph:"l",r:1})}
 function vzPts(i,a){if(!a||!vzRight(i,a[0]))return 0;return Math.round(1000-500*Math.min(1,Math.max(0,a[1])/VZLIM))}
 // players: [{k,n,a:{i:[o,ms]}}] -> scores after question i (inclusive)
@@ -797,6 +801,9 @@ function vzGo(ph){const z=vzSt(),pl=vzPlayers();let o;
  else if(ph=="l")o={ph:"l",r:z.r||0};
  vzSet(o)}
 function vzTick(){const z=vzSt();
+ {const k=(z.r||0)+":"+z.i+":"+z.ph;if(k!==vzPh){vzPh=k;vzPhAt=Date.now()}
+  if(VZAU&&(LT||(!LIVE&&role=="T"))&&VZAUT[z.ph]&&Date.now()-vzPhAt>VZAUT[z.ph]){vzPhAt=Date.now()+60000;if(z.ph=="r")vzGo("b");else vzGo(z.i>=VZ.length-1?"e":"next")}
+  const ab=$("vzAuT");if(ab){const w=VZAU&&VZAUT[z.ph]?Math.max(0,Math.ceil((VZAUT[z.ph]-(Date.now()-vzPhAt))/1000)):-1;ab.textContent=w>=0&&w<60?` · next in ${w}s`:""}}
  const t=$("vzT");if(t&&z.ph=="q"){const l=vzLeft(z);t.textContent=Math.ceil(l/1000);const bar=$("vzBar");if(bar)bar.style.width=(l/VZLIM*100)+"%"}
  if(z.ph=="q"&&(LT||(!LIVE&&(role=="T"||role=="S")))){const pl=vzPlayers(),na=pl.filter(p=>p.a[z.i]).length;const c=$("vzN");if(c)c.textContent=na+" / "+pl.length;
   if(LT&&z.na!==na)CLS.db.ref("sessions/"+SID+"/vz/na").set(na);
@@ -827,6 +834,7 @@ function vzTgl(k){const X=window.SFX;if(!X)return;X.unlock();if(k=="s")X.setOn(!
  document.querySelectorAll("[data-vsnd]").forEach(b=>b.textContent=X.on?"🔊":"🔇");document.querySelectorAll("[data-vmus]").forEach(b=>{b.style.opacity=X.music?1:.4})}
 function vzTglH(phone){const X=window.SFX;if(!X)return"";return `<button class="btn g sm vztg" data-vsnd="1" title="Sound on/off">${X.on?"🔊":"🔇"}</button>${phone?"":`<button class="btn g sm vztg" data-vmus="1" title="Music on/off" style="opacity:${X.music?1:.4}">🎵</button>`}`}
 addEventListener("pointerdown",()=>{if(window.SFX)SFX.unlock()},true);
+document.addEventListener("change",e=>{if(e.target.id!="vzAu")return;VZAU=e.target.checked;try{localStorage.setItem("lq_auto",VZAU?"1":"0")}catch(x){}vzPhAt=Date.now();e.target.blur()});
 addEventListener("keydown",e=>{if(window.SFX)SFX.unlock();if(SCR||role!="T"||tab!="v"||busyInput())return;
  if(e.key==" "||e.key=="ArrowRight"||e.key=="PageDown"){e.preventDefault();vzAdv()}});
 
@@ -845,7 +853,7 @@ function vzStage(){const z=vzSt();
  const t=z.top||[];return `<div class="vzbh"><h2>🏁 Final results</h2></div><div class="vzpod">${[1,0,2].filter(j=>t[j]).map(j=>`<div class="p${j+1}"><b>${esc(t[j][0])}</b><span>${t[j][1].toLocaleString("en")}</span><div>${j+1}</div></div>`).join("")}</div>${t.length>3?vzTop(t.slice(3).map(x=>x),0).replace('<ol class="vztop ','<ol start="4" class="vztop '):""}`}
 function vzCtl(){const z=vzSt(),last=z.i>=VZ.length-1;
  const b=z.ph=="l"||z.i==null?`<button class="btn" data-vzg="start">▶ Start quiz</button>`:z.ph=="q"?`<button class="btn" data-vzg="r">⏹ Stop & show answer</button>`:z.ph=="r"?`<button class="btn" data-vzg="b">🏆 Show top 5</button>`:z.ph=="b"?(last?`<button class="btn" data-vzg="e">🏁 Final results</button>`:`<button class="btn" data-vzg="next">Next question ▶</button>`):`<button class="btn g" data-vzg="start">↻ Play again</button>`;
- return `<div class="row" style="margin:0;gap:8px;flex-wrap:wrap">${b}${z.ph!="l"&&z.ph!="e"?`<button class="btn g sm" data-vzg="l">Reset</button>`:""}${LIVE?`<button class="btn g sm" id="pFull">🖥 Big screen</button>`:""}${vzTglH()}</div><p class="mut sm" style="margin:8px 0 0">Space, → or a clicker = next step. Music and sounds play on the big screen if it is open, otherwise here.</p>`}
+ return `<div class="row" style="margin:0;gap:8px;flex-wrap:wrap">${b}${z.ph!="l"&&z.ph!="e"?`<button class="btn g sm" data-vzg="l">Reset</button>`:""}${LIVE?`<button class="btn g sm" id="pFull">🖥 Big screen</button>`:""}<label class="vzau"><input type="checkbox" id="vzAu" ${VZAU?"checked":""}> 🤖 Auto<span id="vzAuT"></span></label>${vzTglH()}</div><p class="mut sm" style="margin:8px 0 0">Space, → or a clicker = next step. 🤖 Auto: answer (5 s) → top 5 (6 s) → next question by itself. Music and sounds play on the big screen if it is open, otherwise here.</p>`}
 function tVocab(){const z=vzSt();let full="";
  if(z.ph=="b"||z.ph=="e"||z.ph=="r"){const b=vzBoard(vzPlayers(),z.i);full=`<div class="card"><h2>Full rating</h2><table><tr><th>#</th><th>Student</th><th>This question</th><th>Points</th></tr>${b.map(x=>`<tr><td>${x.r}</td><td>${esc(x.n)}</td><td>${x.g?"+"+x.g:"<span class=mut>—</span>"}</td><td><b>${x.p.toLocaleString("en")}</b></td></tr>`).join("")}</table></div>`}
  return `<div class="card"><div class="row" style="justify-content:space-between;margin:0 0 10px;flex-wrap:wrap;gap:8px"><h2 style="margin:0">⚡ Vocabulary quiz</h2>${vzCtl()}</div><div class="vzstage">${vzStage()}</div></div>${full}
