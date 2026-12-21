@@ -686,10 +686,11 @@
     });
   }
   // 18.12: ilovaga qaytganda avval YENGIL so'rov (2-3 s): yangi xabar/vazifa darhol chiqadi; to'liq ro'yxat 2 daqiqadan eski bo'lsa orqada yangilanadi
+  // 21.12 (CAB_SNAP_): server ro'yxatni keshdan ~3 s da beradi, shuning uchun qaytganda to'liq ro'yxat 20 s dan eski bo'lsa yangilanadi (topshirib qaytgan o'quvchi "bajarildi"ni darhol ko'radi)
   function resume() {
     if (document.hidden || !D) return;
     if (Date.now() - lastOk < 15000) return;
-    load(false, true).then(() => { if (Date.now() - lastFull > 120000) return load(false); }).catch(() => {});
+    load(false, true).then(() => { if (Date.now() - lastFull > 20000) return load(false); }).catch(() => {});
   }
   function tab0() { let t = "tasks"; try { t = localStorage.getItem("kab_tab") || t; } catch (e) {} show(["res", "mat"].indexOf(t) >= 0 || (t === "soz" && sozOn()) ? t : "tasks"); }
   function start() {
