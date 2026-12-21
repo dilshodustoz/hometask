@@ -180,6 +180,32 @@ mark.dx{background:#FFE8A3;border-radius:3px;color:#16181D}b.ans{color:var(--ok)
 .scbox{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:12px 16px}.scbox h3{margin:2px 0 4px;text-align:center}.scp{line-height:2.3;margin:0}.scg{display:inline-flex;align-items:center;gap:4px;margin:0 4px;white-space:nowrap}.scg b{font-size:.72rem;background:var(--ink);color:var(--card);border-radius:6px;padding:1px 6px;line-height:1.5}.scg input{width:185px;max-width:44vw;border:0;border-bottom:2px solid var(--muted);background:transparent;color:var(--ink);font:inherit;font-weight:600;padding:0 4px;outline:none;border-radius:0}.scg input:focus{border-color:var(--p)}.scg input.ok{border-color:#16A34A;color:#15803D}.scg input.bad{border-color:#DC2626;color:#B91C1C;text-decoration:line-through}.scl{display:inline-block;min-width:110px;border-bottom:2px solid var(--muted);font-weight:700;color:#15803D;padding:0 4px}
 .lsT sup{font-size:.68em;font-weight:800;margin-right:2px;color:var(--p)}.lsT b.ans{color:#15803D}
 .lqd .dr{grid-template-columns:minmax(0,1fr) 80px 3em}
+.vzcard{padding:20px}.vzstage{background:var(--soft);border-radius:16px;padding:20px;font-size:16px}
+.vzh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;color:var(--muted);font-size:.9em;margin-bottom:10px}.vzk{background:var(--pbg);color:var(--p);border-radius:999px;padding:3px 12px;font-size:.9em}
+.vzqq{font-size:1.45em;font-weight:700;line-height:1.35;margin:6px 0 14px}.vzqq.sm{font-size:1.1em;color:var(--muted)}.vzqq b{color:var(--p)}
+.vzgap{display:inline-block;min-width:5.5em;border-bottom:3px solid var(--p);margin:0 .15em;vertical-align:baseline;height:1em}
+.vztm{display:flex;align-items:center;gap:12px;margin:0 0 14px}.vzbarw{flex:1;height:10px;background:var(--line);border-radius:999px;overflow:hidden}.vzbarw i{display:block;height:100%;background:var(--p);border-radius:999px;transition:width .25s linear}
+.vztm>b{font-size:1.6em;min-width:1.6em;text-align:right;font-variant-numeric:tabular-nums}.vzna{color:var(--muted);font-size:.9em;white-space:nowrap}
+.vzopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:560px){.vzopts:not(.stage){grid-template-columns:1fr}}
+.vzo{display:flex;align-items:center;gap:12px;text-align:left;border:0;border-radius:14px;background:var(--c);color:#fff;font-family:inherit;font-weight:700;font-size:1.05em;padding:16px;min-height:72px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.18);transition:transform .08s}
+.vzo:active{transform:translateY(3px);box-shadow:none}.vzo:disabled{cursor:default;opacity:1}.vzs{font-size:1.3em;opacity:.85;flex:none}
+.vzlock{background:var(--pbg);border-radius:14px;padding:22px;text-align:center;font-size:1.1em}.vzlock span{display:block;color:var(--muted);font-size:.9em;margin-top:6px}
+.vzres{border-radius:14px;padding:16px;text-align:center;margin:0 0 12px}.vzres b{display:block;font-size:1.6em}.vzres.ok{background:var(--okbg);color:var(--ok)}.vzres.bad{background:var(--badbg);color:var(--bad)}.vzres span{font-weight:700}
+.vzans{background:var(--okbg);border:2px solid var(--ok);border-radius:14px;padding:12px 16px;font-weight:800;font-size:1.15em;color:var(--ok);margin:0 0 12px}.vzans small{display:block;font-weight:500;font-size:.8em;color:var(--ink);margin-top:4px}
+.vzme{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;background:var(--ink);color:var(--card);border-radius:14px;padding:12px 16px;margin:0 0 12px}.vzme b{font-size:1.8em}
+.vztop{list-style:none;padding:0;margin:0;display:grid;gap:8px}.vztop li{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;animation:vzin .4s both}
+.vztop li:nth-child(2){animation-delay:.08s}.vztop li:nth-child(3){animation-delay:.16s}.vztop li:nth-child(4){animation-delay:.24s}.vztop li:nth-child(5){animation-delay:.32s}
+@keyframes vzin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.vztop .vzr{width:1.9em;height:1.9em;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-weight:800;flex:none}.vztop li:nth-child(1) .vzr{background:#FACC15;color:#422006}.vztop li:nth-child(2) .vzr{background:#CBD5E1;color:#1E293B}.vztop li:nth-child(3) .vzr{background:#F59E0B;color:#451A03}
+.vztop[start] li .vzr{background:var(--soft)!important;color:var(--ink)!important}
+.vztop b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vzp{font-weight:800;font-variant-numeric:tabular-nums}.vzst{font-size:.85em}.vzup{color:var(--ok);font-weight:700;font-size:.85em}.vzdn{color:var(--bad);font-weight:700;font-size:.85em}
+.vztop.big li{font-size:1.25em;padding:14px 18px}
+.vzdist{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;height:9em;align-items:end;margin:0 0 12px}.vzdb{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;opacity:.45}.vzdb.ok{opacity:1}.vzdb i{display:block;width:100%;background:var(--c);border-radius:8px 8px 0 0}.vzdb span{color:var(--c);font-weight:800}
+.vzbh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 12px}.vzbh h2{margin:0;font-size:1.6em}.vzbh span{color:var(--muted)}
+.vzpod{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:6px 0 14px}.vzpod>div{flex:1;max-width:11em;text-align:center}.vzpod b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vzpod span{display:block;color:var(--muted);font-weight:700;font-size:.9em}
+.vzpod>div>div{margin-top:6px;border-radius:12px 12px 0 0;display:grid;place-items:center;font-size:1.8em;font-weight:800;color:#fff}.vzpod .p1>div{height:6em;background:#EAB308}.vzpod .p2>div{height:4.4em;background:#94A3B8}.vzpod .p3>div{height:3.2em;background:#D97706}
+.vzst0{text-align:center;padding:10px 0}.vzlogo{font-size:3em}.vzst0 h2{font-size:1.8em}.vzwait{color:var(--p);font-weight:700;animation:vzpl 1.6s infinite}@keyframes vzpl{50%{opacity:.4}}
+#stgIn .vzstage{background:none;padding:0;font-size:1em}
 </style>
 </head>
 <body>
@@ -311,7 +337,7 @@ const TABS=[["v","Vocabulary","10"],["g","Grammar","20"],["r","Reading","45"],["
 const SKEY=LIVE?"b2d1_"+SID+"_"+KK:"b2d1";
 let role=LT?"T":"S",tab="v",S={};try{S=JSON.parse(localStorage.getItem(SKEY)||"{}")}catch(e){}
 // answers are saved per part (ls/<part>), so only the changed part travels to the teacher
-const PK=k=>/^(vq)/.test(k)?"v":/^(sa|sb|g\d|gown)/.test(k)?"g":/^(tf|sc|rd|rs|u\d|h\d|hfl|own|t0|show)/.test(k)?"r":/^(lf|ld|lq)/.test(k)?"l":/^(wr)/.test(k)?"w":/^(su)/.test(k)?"s":k=="dn"?"d":"x";
+const PK=k=>/^(vq|vz)/.test(k)?"v":/^(sa|sb|g\d|gown)/.test(k)?"g":/^(tf|sc|rd|rs|u\d|h\d|hfl|own|t0|show)/.test(k)?"r":/^(lf|ld|lq)/.test(k)?"l":/^(wr)/.test(k)?"w":/^(su)/.test(k)?"s":k=="dn"?"d":"x";
 const LSENT={};
 function chunks(o){const c={};Object.keys(o).forEach(k=>{const p=PK(k);(c[p]=c[p]||{})[k]=o[k]});const r={};Object.keys(c).forEach(p=>r[p]=JSON.stringify(c[p]));return r}
 const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}if(LIVE&&!LT&&KK){clearTimeout(save.t);save.t=setTimeout(()=>{const c=chunks(S),u={};Object.keys(c).forEach(p=>{if(LSENT[p]!==c[p])u[p]=c[p]});Object.keys(LSENT).forEach(p=>{if(!(p in c))u[p]=null});if(!Object.keys(u).length)return;CLS.db.ref("live/"+SID+"/"+KK+"/ls").update(u).then(()=>Object.keys(u).forEach(p=>{if(u[p]==null)delete LSENT[p];else LSENT[p]=u[p]})).catch(()=>{})},400)}};
@@ -360,9 +386,6 @@ function tHunt(){const SS=SENTS();const sel=T.hs>=0?HUNT[T.hs][2]:[];const paras
  return `<div class="grid2"><div class="card pass"><h2>Treasure hunt: answers</h2>${Object.keys(paras).map(L=>`<p><b class="L">${L}</b>${paras[L].map(i=>sel.includes(i)?`<mark class="pf">${esc(SS[i][1])}</mark>`:esc(SS[i][1])).join(" ")}</p>`).join("")}</div>
  <div class="stick"><div class="card"><h2 style="margin-top:0">Targets</h2>${HUNT.map((h,i)=>`<div class="hl2 ${T.hs==i?"cur":""}"><div style="flex:1">${h[0]=="s"?"Structure: ":"Word meaning: "}<b>${esc(h[1])}</b><div class="mut">Found by ${[92,81,74,58,88,79,72,85,70,66,63][i]}% · ${h[2].length} place${h[2].length>1?"s":""} in text</div></div><button class="btn g sm ${T.hs==i?"on":""}" data-ths="${i}">📍 Show</button></div>`).join("")}</div>
  <div class="card"><h3 style="margin-top:0">Students' own sentences</h3><p class="mut">They arrive on the Board tab. Pick 4–5 to discuss.</p><button class="btn" data-t2="b">Open Board →</button></div></div></div>`}
-function tVocab(){return `<div class="card"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0">Vocabulary check</h2><button class="btn g sm" id="tVa">${T.va?"Hide answers":"✅ Show answers"}</button></div><p class="mut">Written check first (students' phones), then ask orally.</p>
-${VQ.map((v,i)=>`<div class="item"><div>${i+1}. ${esc(v[0])}</div><div class="row" style="margin:6px 0 0"><span class="mut">Class: ${[78,64,71,59,83,67][i]||70}% correct</span>${T.va?`<span class="fb ok" style="margin:0">${esc(v[1])}</span>`:""}</div></div>`).join("")}</div>
-<div class="card"><h2>15 words</h2><table class="vtab"><tr><th>Word</th><th>Meaning (Uzbek)</th><th>Example</th></tr>${W.map(w=>`<tr><td><b>${esc(w[0])}</b></td><td>${esc(w[1])}</td><td class="mut">${esc(w[2])}</td></tr>`).join("")}</table></div>`}
 function lqOK(i,X){return (X||S)["lq"+i]===LQ[i].a}
 const MOCK_LQ=[[18,22,60],[16,58,26],[30,14,56],[52,28,20],[48,36,16]];
 function lqDist(i){if(LIVE){const v=studs().filter(x=>x.S.ld).map(x=>x.S["lq"+i]).filter(x=>x!=null),n=v.length||1;return [0,1,2].map(j=>Math.round(v.filter(y=>y===j).length/n*100))}return MOCK_LQ[i]}
@@ -388,9 +411,6 @@ ${ST.map((n,i)=>{const r=SPX().map((x,j)=>spU(i,j));return `<tr><td><b>${esc(n)}
 ${T.sw!=null&&T.sw>=0?`<div class="note"><b>${esc(SPX()[T.sw])}</b> — not used yet by: ${ST.filter((n,i)=>!spU(i,T.sw)).map(esc).join(", ")||"nobody 🎉"}</div>`:""}
 <p class="mut">Tip: ask the students with few ticks first in the next round.</p></div>`}
 
-function vocab(){return `<div class="card"><h2>Vocabulary check: 15 words from home</h2><p class="mut">First 10 minutes: a written check, then your teacher asks you orally. These words come back in every part of the lesson.</p>
-<table class="vtab"><tr><th>Word</th><th>Meaning (Uzbek)</th><th>Example</th></tr>${W.map(w=>`<tr><td>${esc(w[0])}</td><td>${esc(w[1])}</td><td class="mut">${esc(w[2])}</td></tr>`).join("")}</table></div>
-<div class="card"><h2>Check: fill the gaps</h2>${VQ.map((v,i)=>`<div class="item"><div>${i+1}. ${esc(v[0])}</div><div class="row"><input type="text" id="vq${i}" value="${esc(S["vq"+i]||"")}" autocomplete="off" autocapitalize="off"><button class="btn" data-vq="${i}">Check</button></div><div id="vf${i}">${fbV(i)}</div></div>`).join("")}</div>`}
 function fbV(i){const a=S["vq"+i];if(a==null)return"";const ok=norm(a).toLowerCase()==VQ[i][1];return `<div class="fb ${ok?"ok":"bad"}">${ok?"Correct":"Answer: <b>"+esc(VQ[i][1])+"</b>"}</div>`}
 function gram(){const open=L.i>=lastI;return `<div class="card"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0">Teacher's presentation</h2><span class="mut">Same slide as on the main screen</span></div>${slideHTML(L.i,false)}
 <details style="margin-top:10px"><summary class="mut" style="cursor:pointer">Rules (for revision)</summary><table style="margin-top:8px"><tr><th>Pattern</th><th>Use</th><th>Example</th></tr>${G.rule.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join("")}</table></details></div>
@@ -466,6 +486,8 @@ $("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-t]"
 if(LT||/[?&]role=t/i.test(location.search)){role="T";$("rS").classList.remove("on");$("rT").classList.add("on")}
 $("app").addEventListener("click",e=>{const b=e.target.closest("button,[data-hs]");if(!b)return;const d=b.dataset;
  if(b.id=="lvNext"){liveNext(b);return}
+ if(d.vzg!=null){vzGo(d.vzg);return}
+ if(d.vz!=null){if(role=="S")vzAnswer(+d.vz);return}
  if(d.sa!=null){if(L.rv[d.sa]||S["sa"+d.sa]!=null)return;S["sa"+d.sa]=+d.o;save();draw()}
  else if(d.bt!=null){const k="sb"+d.bt;if(S["sa"+d.bt]!=null)return;S[k]=(S[k]||[]).concat(+d.o);save();draw()}
  else if(d.bx!=null){const k="sb"+d.bx;if(S["sa"+d.bx]!=null||L.rv[d.bx])return;(S[k]||[]).splice(+d.n,1);save();draw()}
@@ -578,14 +600,108 @@ body.scrm>header,body.scrm>main,body.scrm>.nextbar,body.scrm>#demoN,body.scrm>#s
   if(wb){k="wb";inn.innerHTML=""}
   else if(SESS&&SESS.scr){k="scr:"+(SESS.scr.h||"").length+":"+(SESS.scr.l||"").length;inn.innerHTML=`<div class="scrv">${SESS.scr.h||""}${SESS.scr.l?`<ol>${SESS.scr.l}</ol>`:""}</div>`}
   else if(curPart()=="g"){k="g:"+L.i;inn.innerHTML=slideHTML(L.i,true)}
+  else if(curPart()=="v"){const z=vzSt();k="vz:"+z.ph+":"+z.i;inn.innerHTML=`<div class="vzstage">${vzStage()}</div>`}
   else{const t=TABS[PI(curPart())]||["","Lesson"];k="p:"+curPart();inn.innerHTML=`<div class="partS"><div class="mut">${esc(SESS?SESS.title||"":"")}</div><b>${t[1]}</b><div class="tmr" id="ptm">${partClock()}</div></div>`}
   st.classList.toggle("norv",curPart()=="g"&&!wb&&!(SESS&&SESS.scr)&&!L.rv[L.i]);shrink();if(k!==key){key=k;redraw()}}
  setInterval(()=>{const p=$("ptm");if(p)p.textContent=partClock();$("stgTm").textContent=curPart()=="g"&&SESS&&!SESS.scr&&!wb?`${(L.i||0)+1} / ${SL.length}`:""},1000);
  let lastR="";CLS.db.ref("sessions/"+SID).on("value",s=>{SESS=s.val();if(!SESS){$("stgIn").innerHTML="<div class='partS'><b>No lesson</b></div>";return}
   if(SESS.state=="closed"){$("stgIn").innerHTML="<div class='partS'><b>Thank you! 👋</b></div>";return}
   L={i:0,rv:{}};if(SESS.sl){L.i=SESS.sl.i||0;L.rv=SESS.sl.rv||{}}
-  const sig=JSON.stringify([SESS.part,SESS.sl,SESS.cnt,SESS.scr]);if(sig!==lastR){lastR=sig;render()}});
+  const sig=JSON.stringify([SESS.part,SESS.sl,SESS.cnt,SESS.scr,SESS.vz]);if(sig!==lastR){lastR=sig;render()}});
 }
+
+// ---------- vocabulary quiz (live, points + rating after every question) ----------
+const VZ=[
+["gap","Many students in villages live far from a university, so online courses make education more ______ to them.",["accessible","hands-on","remote","isolated"],0,"They can't reach a university → online courses are easy for them to reach = <b>accessible</b>."],
+["mean","What does <b>flexibility</b> mean in online learning?",["the freedom to choose when and where you study","the money you save on travel","the feeling of being alone","learning by doing practical tasks"],0,"Flexibility = you choose the time and the place."],
+["gap","I work during the day, so I like recorded lectures: I can study at my own ______.",["pace","place","space","face"],0,"<b>at your own pace</b> = at the speed that suits you."],
+["mean","An <b>affordable</b> course is…",["cheap enough for most people to pay for","free for everybody","easy to reach from far away","available at any time of day"],0,"Affordable ≠ free. You pay, but the price is OK for most people."],
+["gap","Nobody tells you when to study, so you need a lot of ______ to finish an online course.",["self-discipline","isolation","distraction","learning outcomes"],0,"You push yourself to work = <b>self-discipline</b>."],
+["gap","She was ill for two weeks, and now she can't ______ the rest of the class.",["keep up with","drop out of","get rid of","run out of"],0,"<b>keep up with</b> = not fall behind; stay at the same level."],
+["mean","A <b>distraction</b> is…",["something that takes your attention away from your work","a short break between two lessons","a mistake in your homework","a task that is too difficult for you"],0,"Your phone, games, noise at home = distractions."],
+["mean","If you <b>drop out of</b> a course, you…",["leave it before you finish it","fail the final exam","move to an easier course","finish it earlier than planned"],0,"drop out = stop and leave before the end."],
+["gap","Online chats are useful, but nothing can replace real ______ with your classmates.",["face-to-face interaction","isolation","distraction","self-discipline"],0,"Talking in the same room = <b>face-to-face interaction</b>."],
+["mean","<b>Isolation</b> is…",["the feeling of being alone and cut off from other people","a quiet room where you can study","the ability to study without help","a lack of money for a course"],0,"Isolation = being alone, far from other people."],
+["gap","Doctors cannot learn surgery from videos alone; they need ______ experience.",["hands-on","remote","affordable","accessible"],0,"<b>hands-on</b> = practical, learning by doing."],
+["mean","<b>Learning outcomes</b> are…",["what students know or can do at the end of a course","the subjects a course offers","the price of a course","the number of hours you study"],0,"Outcomes = results of learning."],
+["mean","If videos <b>supplement</b> live lessons, they…",["add to the lessons and make them better","take the place of the lessons","make the lessons weaker","repeat the lessons word for word"],0,"supplement = add to something, not replace it."],
+["gap","Cheating in online exams could ______ the value of the degree.",["undermine","supplement","keep up with","drop out of"],0,"<b>undermine</b> = weaken, damage slowly."],
+["mean","<b>Remote learning</b> means…",["studying from a distance, not in the same place as the teacher","studying with a private tutor at home","learning only from printed books","taking a short course in the evening"],0,"remote = far away. You and your teacher are in different places."]];
+const VZLIM=20000,VZC=["#E11D48","#2563EB","#D97706","#16A34A"],VZS=["▲","◆","●","■"];
+// options are shown in a fixed shuffled order (same for everyone), so the answer is not always A
+const VZO=VZ.map((q,i)=>{const o=[0,1,2,3];let s=i*7+3;for(let j=3;j>0;j--){s=(s*31+11)%97;const r=s%(j+1);[o[j],o[r]]=[o[r],o[j]]}return o});
+const vzRight=(i,o)=>o===VZ[i][3];
+const vzNow=()=>LIVE&&window.CLS?CLS.now():Date.now();
+let DZ=null;// demo state (no live lesson)
+function vzSt(){return LIVE?(SESS&&SESS.vz)||{ph:"l"}:(DZ||{ph:"l",r:1})}
+function vzPts(i,a){if(!a||!vzRight(i,a[0]))return 0;return Math.round(1000-500*Math.min(1,Math.max(0,a[1])/VZLIM))}
+// players: [{k,n,a:{i:[o,ms]}}] -> scores after question i (inclusive)
+function vzScore(pl,upto){return pl.map(p=>{let t=0,st=0,g=0;for(let j=0;j<=upto;j++){const a=p.a[j];let x=vzPts(j,a);if(x){st++;x+=Math.min(300,100*(st-1))}else st=0;t+=x;if(j==upto)g=x}return{k:p.k,n:p.n,p:t,g,st}}).sort((a,b)=>b.p-a.p||a.n.localeCompare(b.n))}
+function vzBoard(pl,i){const now=vzScore(pl,i),pre=i>0?vzScore(pl,i-1):null,rk={};if(pre)pre.forEach((x,j)=>rk[x.k]=j);
+ return now.map((x,j)=>Object.assign(x,{r:j+1,d:pre?rk[x.k]-j:0}))}
+function vzPlayers(){const z=vzSt();if(LIVE)return studs().filter(x=>x.on||(x.S.vz&&x.S.vz.r==z.r)).map(x=>({k:x.k,n:x.n,a:x.S.vz&&x.S.vz.r==z.r?x.S.vz.a||{}:{}}));
+ return vzBots().concat(role=="S"?[{k:"me",n:"You",a:S.vz&&S.vz.r==z.r?S.vz.a||{}:{}}]:[])}
+function vzBots(){const z=DZ||{};return ST.map((n,b)=>{const a={};for(let j=0;j<VZ.length;j++){if(j>z.i||(j==z.i&&z.ph=="q"&&(vzNow()-z.at)<(2500+b*1300+(j%3)*500)))continue;let s=(b*13+j*7+5)%23;const ok=s<16-(b%3)*2;const w=[1,2,3][s%3];a[j]=[ok?VZ[j][3]:w,2500+b*1300+(j%3)*500]}return{k:"b"+b,n,a}})}
+function vzDist(pl,i){const c=[0,0,0,0];pl.forEach(p=>{const a=p.a[i];if(a&&c[a[0]]!=null)c[a[0]]++});return c}
+function vzLeft(z){return Math.max(0,VZLIM-(vzNow()-(z.at||vzNow())))}
+// ---- teacher / screen side: publish what students and the big screen need ----
+function vzSet(o){if(LIVE){if(LT)CLS.db.ref("sessions/"+SID+"/vz").set(o)}else{DZ=o;draw()}}
+function vzGo(ph){const z=vzSt(),pl=vzPlayers();let o;
+ if(ph=="start")o={r:(z.r||0)+1,i:0,ph:"q",at:LIVE?firebase.database.ServerValue.TIMESTAMP:Date.now()};
+ else if(ph=="next")o={r:z.r,i:z.i+1,ph:"q",at:LIVE?firebase.database.ServerValue.TIMESTAMP:Date.now()};
+ else if(ph=="r"){const b=vzBoard(pl,z.i),me={};b.forEach(x=>me[x.k]=[x.r,x.p,x.g,x.st,x.d]);
+  o={r:z.r,i:z.i,ph:"r",at:z.at,d:vzDist(pl,z.i),n:pl.length,top:b.slice(0,5).map(x=>[x.n,x.p,x.d,x.st]),me}}
+ else if(ph=="b"||ph=="e")o=Object.assign({},z,{ph});
+ else if(ph=="l")o={ph:"l",r:z.r||0};
+ vzSet(o)}
+function vzTick(){const z=vzSt();
+ const t=$("vzT");if(t&&z.ph=="q"){const l=vzLeft(z);t.textContent=Math.ceil(l/1000);const bar=$("vzBar");if(bar)bar.style.width=(l/VZLIM*100)+"%"}
+ if(z.ph=="q"&&(LT||(!LIVE&&(role=="T"||role=="S")))){const pl=vzPlayers(),na=pl.filter(p=>p.a[z.i]).length;const c=$("vzN");if(c)c.textContent=na+" / "+pl.length;
+  if(LT&&z.na!==na)CLS.db.ref("sessions/"+SID+"/vz/na").set(na);
+  const all=pl.length>0&&na>=pl.length;
+  if(all){if(!vzTick.w)vzTick.w=setTimeout(()=>{vzTick.w=0;const y=vzSt();if(y.ph=="q"&&y.i==z.i)vzGo("r")},900)}
+  else if(vzNow()-z.at>VZLIM+1500)vzGo("r")}
+ if(role=="S"&&z.ph=="q"&&vzLeft(z)<=0){const o=document.querySelector(".vzcard .vzopts");if(o)o.outerHTML='<div class="vzlock">⏰ Time is up</div>'}}
+setInterval(vzTick,250);
+// ---- views ----
+function vzQ(i){const q=VZ[i];return q[0]=="gap"?esc(q[1]).replace("______",'<span class="vzgap"></span>'):q[1].replace(/<(?!\/?b>)/g,"&lt;")}
+function vzTiles(i,cls,f){return `<div class="vzopts ${cls||""}">${VZO[i].map((o,j)=>`<button class="vzo" data-vz="${o}" style="--c:${VZC[j]}" ${f?f(o):""}><span class="vzs">${VZS[j]}</span><span>${esc(VZ[i][2][o])}</span></button>`).join("")}</div>`}
+function vzTop(top,big){if(!top||!top.length)return `<p class="mut">No answers yet.</p>`;return `<ol class="vztop ${big?"big":""}">${top.map((x,j)=>`<li><span class="vzr">${j+1}</span><b>${esc(x[0])}</b>${x[3]>1?`<span class="vzst">🔥${x[3]}</span>`:""}${x[2]>0?`<span class="vzup">▲${x[2]}</span>`:x[2]<0?`<span class="vzdn">▼${-x[2]}</span>`:""}<span class="vzp">${x[1].toLocaleString("en")}</span></li>`).join("")}</ol>`}
+function vzHead(z){return `<div class="vzh"><span>Question ${z.i+1} / ${VZ.length}</span><span class="vzk">${VZ[z.i][0]=="gap"?"Fill the gap":"What does it mean?"}</span></div>`}
+function vzDistH(z){const d=z.d||[0,0,0,0],n=Math.max(1,d.reduce((a,b)=>a+b,0));return `<div class="vzdist">${VZO[z.i].map((o,j)=>`<div class="vzdb ${vzRight(z.i,o)?"ok":""}" style="--c:${VZC[j]}"><i style="height:${Math.max(4,d[o]/n*100)}%"></i><b>${d[o]}</b><span>${VZS[j]} ${vzRight(z.i,o)?"✓":""}</span></div>`).join("")}</div>`}
+// big screen + teacher stage
+function vzStage(){const z=vzSt();
+ if(z.ph=="l"||z.i==null)return `<div class="vzst0"><div class="vzlogo">⚡</div><h2>Vocabulary quiz</h2><p>${VZ.length} questions · 15 words from home · ${VZLIM/1000} seconds each</p><p class="mut">Fast <b>and</b> right = more points. Three right in a row = 🔥 bonus.</p></div>`;
+ if(z.ph=="q")return `${vzHead(z)}<div class="vzqq">${vzQ(z.i)}</div><div class="vztm"><div class="vzbarw"><i id="vzBar" style="width:${vzLeft(z)/VZLIM*100}%"></i></div><b id="vzT">${Math.ceil(vzLeft(z)/1000)}</b><span class="vzna">Answers <b id="vzN">${z.na||0}</b></span></div>${vzTiles(z.i,"stage",()=>"disabled")}`;
+ if(z.ph=="r")return `${vzHead(z)}<div class="vzqq sm">${vzQ(z.i)}</div>${vzDistH(z)}<div class="vzans">✓ ${esc(VZ[z.i][2][VZ[z.i][3]])}<small>${VZ[z.i][4]}</small></div>`;
+ if(z.ph=="b")return `<div class="vzbh"><h2>🏆 Top 5</h2><span>after question ${z.i+1} / ${VZ.length}</span></div>${vzTop(z.top,1)}`;
+ const t=z.top||[];return `<div class="vzbh"><h2>🏁 Final results</h2></div><div class="vzpod">${[1,0,2].filter(j=>t[j]).map(j=>`<div class="p${j+1}"><b>${esc(t[j][0])}</b><span>${t[j][1].toLocaleString("en")}</span><div>${j+1}</div></div>`).join("")}</div>${t.length>3?vzTop(t.slice(3).map(x=>x),0).replace('<ol class="vztop ','<ol start="4" class="vztop '):""}`}
+function vzCtl(){const z=vzSt(),last=z.i>=VZ.length-1;
+ const b=z.ph=="l"||z.i==null?`<button class="btn" data-vzg="start">▶ Start quiz</button>`:z.ph=="q"?`<button class="btn" data-vzg="r">⏹ Stop & show answer</button>`:z.ph=="r"?`<button class="btn" data-vzg="b">🏆 Show top 5</button>`:z.ph=="b"?(last?`<button class="btn" data-vzg="e">🏁 Final results</button>`:`<button class="btn" data-vzg="next">Next question ▶</button>`):`<button class="btn g" data-vzg="start">↻ Play again</button>`;
+ return `<div class="row" style="margin:0;gap:8px;flex-wrap:wrap">${b}${z.ph!="l"&&z.ph!="e"?`<button class="btn g sm" data-vzg="l">Reset</button>`:""}${LIVE?`<button class="btn g sm" id="pFull">🖥 Big screen</button>`:""}</div>`}
+function tVocab(){const z=vzSt();let full="";
+ if(z.ph=="b"||z.ph=="e"||z.ph=="r"){const b=vzBoard(vzPlayers(),z.i);full=`<div class="card"><h2>Full rating</h2><table><tr><th>#</th><th>Student</th><th>This question</th><th>Points</th></tr>${b.map(x=>`<tr><td>${x.r}</td><td>${esc(x.n)}</td><td>${x.g?"+"+x.g:"<span class=mut>—</span>"}</td><td><b>${x.p.toLocaleString("en")}</b></td></tr>`).join("")}</table></div>`}
+ return `<div class="card"><div class="row" style="justify-content:space-between;margin:0 0 10px;flex-wrap:wrap;gap:8px"><h2 style="margin:0">⚡ Vocabulary quiz</h2>${vzCtl()}</div><div class="vzstage">${vzStage()}</div></div>${full}
+<div class="card"><h2>15 words</h2><table class="vtab"><tr><th>Word</th><th>Meaning (Uzbek)</th><th>Example</th></tr>${W.map(w=>`<tr><td><b>${esc(w[0])}</b></td><td>${esc(w[1])}</td><td class="mut">${esc(w[2])}</td></tr>`).join("")}</table></div>`}
+function vzMe(z){if(!LIVE){const b=vzBoard(vzPlayers(),z.i),m=b.find(x=>x.k=="me");return m?[m.r,m.p,m.g,m.st,m.d]:null}return z.me&&z.me[KK]||null}
+function vocab(){const z=vzSt(),my=S.vz&&S.vz.r==z.r?S.vz.a||{}:{},nm=LIVE?NAME:"";
+ let h;
+ if(z.ph=="l"||z.i==null)h=`<div class="vzst0"><div class="vzlogo">⚡</div><h2>Vocabulary quiz</h2><p>${nm?esc(nm)+", get ready!":"Get ready!"} ${VZ.length} questions on the 15 words from home.</p><p class="mut">Answer fast <b>and</b> right to get more points. After every question you see the top 5.</p>${LIVE?`<p class="vzwait">Waiting for your teacher to start…</p>`:`<button class="btn" data-vzg="start">▶ Start (practice)</button>`}</div>`;
+ else if(z.ph=="q"){const a=my[z.i];
+  h=`${vzHead(z)}<div class="vzqq">${vzQ(z.i)}</div><div class="vztm"><div class="vzbarw"><i id="vzBar" style="width:${vzLeft(z)/VZLIM*100}%"></i></div><b id="vzT">${Math.ceil(vzLeft(z)/1000)}</b></div>`+
+  (a?`<div class="vzlock">✓ Answer locked: <b>${esc(VZ[z.i][2][a[0]])}</b><span>Wait for the others…</span></div>`:vzTiles(z.i,"",()=>""))}
+ else if(z.ph=="r"||z.ph=="b"){const a=my[z.i],ok=a&&vzRight(z.i,a[0]),m=vzMe(z);
+  h=`${vzHead(z)}<div class="vzres ${ok?"ok":"bad"}"><b>${ok?"✓ Correct":a?"✗ Wrong":"⏰ Time's up"}</b>${ok&&m?`<span>+${m[2]} points${m[3]>1?` · 🔥 ${m[3]} in a row`:""}</span>`:""}</div>
+<div class="vzans">✓ ${esc(VZ[z.i][2][VZ[z.i][3]])}<small>${VZ[z.i][4]}</small></div>
+${m?`<div class="vzme"><span>Your place</span><b>#${m[0]}</b>${m[4]>0?`<span class="vzup">▲${m[4]}</span>`:m[4]<0?`<span class="vzdn">▼${-m[4]}</span>`:""}<span>${m[1].toLocaleString("en")} points</span></div>`:""}
+${z.ph=="b"||!LIVE?`<h3>🏆 Top 5</h3>${vzTop(LIVE?z.top:vzBoard(vzPlayers(),z.i).slice(0,5).map(x=>[x.n,x.p,x.d,x.st]))}`:`<p class="vzwait">Top 5 is coming…</p>`}
+${!LIVE?`<div class="row"><button class="btn" data-vzg="${z.i>=VZ.length-1?"e":"next"}">${z.i>=VZ.length-1?"🏁 Final results":"Next question ▶"}</button></div>`:""}`}
+ else{const m=vzMe(z),t=LIVE?z.top:vzBoard(vzPlayers(),z.i).slice(0,5).map(x=>[x.n,x.p,x.d,x.st]);
+  h=`<div class="vzbh"><h2>🏁 Final results</h2></div>${m?`<div class="vzme"><span>Your place</span><b>#${m[0]}</b><span>${m[1].toLocaleString("en")} points</span></div>`:""}${vzTop(t)}${!LIVE?`<div class="row"><button class="btn g" data-vzg="start">↻ Play again</button></div>`:""}`}
+ const words=z.ph=="e"||z.ph=="l"&&!z.r?`<div class="card"><h2>15 words from home</h2><table class="vtab"><tr><th>Word</th><th>Meaning (Uzbek)</th><th>Example</th></tr>${W.map(w=>`<tr><td>${esc(w[0])}</td><td>${esc(w[1])}</td><td class="mut">${esc(w[2])}</td></tr>`).join("")}</table></div>`:"";
+ return `<div class="card vzcard">${h}</div>${words}`}
+function vzAnswer(o){const z=vzSt();if(z.ph!="q")return;const ms=vzNow()-z.at;if(ms>VZLIM)return;
+ if(!S.vz||S.vz.r!=z.r)S.vz={r:z.r,a:{}};if(S.vz.a[z.i])return;S.vz.a[z.i]=[o,Math.max(0,Math.round(ms))];save();draw()}
 
 // ---------- live class layer ----------
 const PI=t=>TABS.findIndex(x=>x[0]==t);
@@ -623,7 +739,7 @@ function liveNext(B){const d=Object.assign({},B.dataset);
  if(LT){if(d.back){tab=d.back;draw();scrollTo(0,0);return}if(!d.go)return;CLS.db.ref("sessions/"+SID).update({part:d.go,partAt:firebase.database.ServerValue.TIMESTAMP});tab=d.go;draw();scrollTo(0,0);return}
  if(d.go){tab=d.go;draw();scrollTo(0,0);return}
  S.dn=S.dn||{};S.dn[curPart()]=1;save();draw()}
-let lastPart=null,lastSl="",lastCnt="",rdT=0;
+let lastPart=null,lastSl="",lastCnt="",lastVz="",rdT=0;
 function busyInput(){const a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
 function softDraw(){if(busyInput()){tabs();return}const y=scrollY;draw();scrollTo(0,y)}
 function liveStart(){
@@ -635,7 +751,8 @@ function liveStart(){
  const onSess=s=>{SESS=s.val();if(!SESS){$("app").innerHTML=`<div class="card"><h2>This lesson is not open</h2></div>`;return}
   if(SESS.state=="closed"&&!LT){$("app").innerHTML=`<div class="card"><h2>The lesson has ended 👋</h2><p class="mut">Thank you! Your answers are saved.</p></div>`;$("nb").style.display="none";return}
   L={i:0,rv:{}};if(SESS.sl){L.i=SESS.sl.i||0;L.rv=SESS.sl.rv||{}}
-  const p=curPart(),sl=JSON.stringify(SESS.sl||{}),cn=JSON.stringify(SESS.cnt||{});
+  const p=curPart(),sl=JSON.stringify(SESS.sl||{}),cn=JSON.stringify(SESS.cnt||{}),vz=JSON.stringify(Object.assign({},SESS.vz||{},{na:0}));
+  if(vz!==lastVz){lastVz=vz;if(tab=="v"&&p===lastPart){softDraw()}}
   if(p!==lastPart){const first=lastPart===null;lastPart=p;if(!LT||first){tab=p;draw();scrollTo(0,0)}else softDraw()}
   else if(sl!==lastSl||cn!==lastCnt){if(tab=="g")softDraw();else tabs()}
   lastSl=sl;lastCnt=cn};
