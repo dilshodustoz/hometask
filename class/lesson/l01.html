@@ -206,6 +206,33 @@ mark.dx{background:#FFE8A3;border-radius:3px;color:#16181D}b.ans{color:var(--ok)
 .vzpod>div>div{margin-top:6px;border-radius:12px 12px 0 0;display:grid;place-items:center;font-size:1.8em;font-weight:800;color:#fff}.vzpod .p1>div{height:6em;background:#EAB308}.vzpod .p2>div{height:4.4em;background:#94A3B8}.vzpod .p3>div{height:3.2em;background:#D97706}
 .vzst0{text-align:center;padding:10px 0}.vzlogo{font-size:3em}.vzst0 h2{font-size:1.8em}.vzwait{color:var(--p);font-weight:700;animation:vzpl 1.6s infinite}@keyframes vzpl{50%{opacity:.4}}
 #stgIn .vzstage{background:none;padding:0;font-size:1em}
+
+/* grammar slides: one layout for phone, teacher page and big screen (21.12) */
+.rs h2{font-size:clamp(22px,3vw,30px);line-height:1.15;margin:.15em 0 .55em}
+.rsTop,.qslide>.mut:first-child{display:flex;justify-content:space-between;align-items:center}
+.rsK{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--p);background:var(--pbg);border-radius:999px;padding:4px 12px}
+.rs .fm{font-size:clamp(14px,1.9vw,18px);gap:6px;margin-bottom:10px}.rs .fm span{border-width:2px;padding:.2em .6em}
+.rsEx{background:var(--card);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;font-size:clamp(17px,2.2vw,21px);line-height:1.4;font-weight:600}
+.rsEx p{margin:0}.rsEx .exs{display:flex;flex-direction:column;gap:8px}.rsEx .tr{display:flex;flex-direction:column;gap:0}.rsEx .tr .was{color:var(--muted);font-weight:500;font-size:.9em}.rsEx .tr .ar{color:var(--p);font-weight:800;line-height:1.1}
+.rsEx .okno{display:flex;flex-direction:column;gap:2px;font-size:.92em;border-top:1.5px solid var(--line);padding-top:8px}.rsEx .ok{color:#16A34A}.rsEx .no{color:#DC2626}
+.rsMn{display:flex;gap:12px;align-items:center;background:#FFF4E6;color:#3b2a1a;border-radius:16px;padding:12px 14px;margin-top:10px;font-size:clamp(15px,1.9vw,18px);line-height:1.35}
+.rsMn .ic{font-size:2em;line-height:1;flex:none}.rsMn b{display:block}
+.rsUse{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.rsUse span{font-size:13px;line-height:1.3;border-radius:10px;padding:5px 10px;background:#EEF4FF;box-shadow:inset 0 0 0 1.5px #2563EB;color:#16181D}.rsUse span.sec{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);color:var(--muted)}
+.rsNote{margin-top:10px;font-size:clamp(14px,1.8vw,17px);line-height:1.4;color:var(--ink);background:var(--card);border-radius:12px;padding:10px 14px}
+.rsSum{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rsTile{background:var(--card);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:4px}.rsTile .ic{font-size:1.7em}.rsTile b{font-size:17px}.rsTile span{color:var(--muted);font-size:14px}
+body.gtab .topb{display:none}body.gtab header{padding-top:6px}body.gtab .tabs{padding-top:8px}
+.gfit{display:flex;flex-direction:column}.gfit>.slide{flex:1;margin-top:0;display:flex;flex-direction:column}
+.gfit+.card{margin-top:14px}
+.gfit>.slide{background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.04)}.gfit .rsEx,.gfit .rsNote,.gfit .rsTile,.gfit .bub{background:var(--soft)}
+@media(max-width:700px){
+ .gfit>.slide{padding:16px;border-radius:20px}
+ .gfit .qs{font-size:19px;margin:2px 0 12px}.gfit .qslide h2{font-size:21px;margin:.1em 0 .5em}
+ .gfit .qt{min-height:50px;padding:10px 14px;font-size:17px;border-bottom-width:4px}.gfit .qt.sm{min-height:44px;padding:8px 12px;font-size:16px}
+ .gfit .qopts{gap:8px}.gfit .qtiles{gap:8px}.gfit .bline{min-height:56px;margin-bottom:10px}
+ .gfit .dlg{gap:6px;margin:6px 0 2px}.gfit .bub{font-size:16px;padding:8px 12px}.gfit .bub .who{font-size:11px}
+ .gfit .qk{margin-top:0}.gfit .qfb{margin-top:10px;padding:12px 14px;font-size:16px}.gfit .qcheck{margin-top:10px;min-height:52px}
+ .gfit .qtf .qt{min-height:64px}
+}
 </style>
 </head>
 <body>
@@ -271,33 +298,36 @@ const FM=(a,b,c)=>`<div class="fm"><span>${a}</span><i>+</i><span>${b}</span><i>
 const TR=(a,b)=>`<div class="tr"><p class="was">${a}</p><div class="ar">↓</div><p>${b}</p></div>`;
 const OKNO=(a,b)=>`<div class="okno"><p><b class="ok">✔</b> ${a}</p><p><b class="no">✘</b> ${b}</p></div>`;
 const SL=[
-{t:"A whole clause can be the subject",v:EX(["<span class='hl'>The price</span> surprised me.","<span class='hl'>What surprised me</span> was the price."])+MN("📦","One box = one subject.","However long the box is, it is the subject."),b:["From today's text: <span class='hl'>What supporters emphasise</span> is not cost but choice.","<span class='hl'>Whether online education is a real alternative</span> is still unclear."]},
+{t:"A whole clause can be the subject",k0:"The big idea",ex:EX(["<span class='hl'>The price</span> surprised me.","<span class='hl'>What surprised me</span> was the price."]),mn:["📦","One box = one subject.","However long the box is, it is the subject."],b:["From today's text: <span class='hl'>What supporters emphasise</span> is not cost but choice.","<span class='hl'>Whether online education is a real alternative</span> is still unclear."]},
 {"k": "poll", "q": "Finish the sentence. It's YOUR opinion.", "f": "What I find hardest about studying online is ___.", "o": ["staying focused", "having no classmates around", "the slow internet", "managing my time"], "m": [9, 5, 4, 6], "t": "Quick check"},
 {"k": "mc", "d": [["🧑‍🏫 Examiner", "What do you like about your school?"]], "q": "Choose the best answer.", "o": ["I like most the teachers care about us.", "What I like most is that the teachers really care about us.", "What I like most are the teachers care about us."], "a": 1, "m": [5, 15, 4], "e": "<b>What I like most is that…</b> sounds natural and gives you time to think.", "t": "Quick check"},
 {"k": "build", "q": "Say it in English.", "s": "🇺🇿 Menga yoqqani — darslar yozib olinishi edi.", "o": ["was", "What", "that", "I liked", "lessons were recorded", "were"], "a": "What I liked was that lessons were recorded", "m": [13, 11], "e": "<b>What I liked</b> + <b>was</b> + that…", "t": "Quick check"},
-{t:"Pattern 1: What + clause + is/was + focus",u:[["🗣️ Speaking","P2 story, P3 opinion: What I liked most was…"],["✍️ Writing","Task 2 body, to stress the main point"]],v:FM("What + clause","is / was","🎯 key idea")+TR("Distraction causes most problems.","<span class='hl'>What causes most problems</span> is <b>distraction</b>.")+MN("🎯","Save the best for last.","The key idea goes to the end."),b:["Singular verb: What we need <b>is</b> more hands-on classes. (<s class='x'>are</s>)"]},
+{t:"Pattern 1: What + clause + is/was + focus",k0:"Pattern 1 of 4",st:"What + clause + is / was + focus",u:[["🗣️ Speaking","P2 story, P3 opinion: What I liked most was…"],["✍️ Writing","Task 2 body, to stress the main point"]],f:["What + clause","is / was","🎯 key idea"],ex:TR("Distraction causes most problems.","<span class='hl'>What causes most problems</span> is <b>distraction</b>."),mn:["🎯","Save the best for last.","The key idea goes to the end."],b:["Singular verb: What we need <b>is</b> more hands-on classes. (<s class='x'>are</s>)"]},
 {"k": "build", "d": [["🧑 Friend", "Online courses fail because the teachers are bad."]], "q": "You disagree. For you, it's motivation. Reply.", "o": ["is", "No,", "motivation", "what really matters", "are"], "a": "No, what really matters is motivation", "m": [12, 12], "e": "🎯 Your key idea goes last: <b>…is motivation</b>.", "t": "Quick check"},
 {"k": "mc", "d": [["🧑‍🏫 Examiner", "Why do some people give up online courses?"]], "q": "Choose the best answer.", "o": ["What usually happen is they lose interest.", "Usually what happens they lose interest.", "What usually happens is that they lose interest after a few weeks."], "a": 2, "m": [7, 3, 14], "e": "<b>What usually happens is that…</b> is a great Band 7 start for Part 3.", "t": "Quick check"},
 {"k": "poll", "q": "Your opinion.", "f": "What our school needs most is ___.", "o": ["more speaking practice", "shorter lessons", "better Wi-Fi", "more hands-on projects"], "m": [10, 4, 3, 7], "t": "Quick check"},
-{t:"Pattern 2: Whether + clause + verb",u:[["🗣️ Speaking","P3, when you are not sure: Whether… depends on…"],["✍️ Writing","Task 2 discussion: Whether… remains unclear."]],v:FM("Whether + clause","verb","…")+EX(["<span class='hl'>Whether students keep up with the work</span> depends on their habits."])+MN("⚖️","Whether = yes or no?","Is it true or not? Nobody knows yet.")+OKNO("whether <b>the course is</b> good","whether <b>is the course</b> good"),b:["At the start of a sentence: <b>Whether</b>, not <s class='x'>If</s>."]},
+{t:"Pattern 2: Whether + clause + verb",k0:"Pattern 2 of 4",st:"Whether + clause + verb",u:[["🗣️ Speaking","P3, when you are not sure: Whether… depends on…"],["✍️ Writing","Task 2 discussion: Whether… remains unclear."]],f:["Whether + clause","verb","…"],ex:EX(["<span class='hl'>Whether students keep up with the work</span> depends on their habits."]),ok:["whether <b>the course is</b> good","whether <b>is the course</b> good"],mn:["⚖️","Whether = yes or no?","Is it true or not? Nobody knows yet."],b:["At the start of a sentence: <b>Whether</b>, not <s class='x'>If</s>."]},
 {"k": "mc", "d": [["🧑 Friend", "Are you going to study abroad next year?"]], "q": "You are not sure. Reply.", "o": ["Whether I go depends on the cost.", "If I go depends on the cost.", "Whether do I go depends on the cost."], "a": 0, "m": [12, 9, 3], "e": "Not sure = <b>Whether</b>. At the start, never <i>If</i>.", "t": "Quick check"},
 {"k": "build", "q": "Say it in English. One tile is extra.", "s": "🇺🇿 Kurs foydali bo'ladimi-yo'qmi, o'qituvchiga bog'liq.", "o": ["depends on", "Whether", "the teacher", "is useful", "does", "the course"], "a": "Whether the course is useful depends on the teacher", "m": [11, 13], "e": "⚖️ <b>Whether the course is useful</b> = one subject → <b>depends</b>.", "t": "Quick check"},
 {"k": "poll", "q": "Your opinion.", "f": "Whether a student succeeds depends mainly on ___.", "o": ["their own effort", "their teacher", "their family", "money"], "m": [13, 6, 3, 2], "t": "Quick check"},
-{t:"Pattern 3: It is + adjective + that …",u:[["✍️ Writing","Task 2 intro + body: It is widely believed that…"],["🗣️ Speaking ⚠️","Too formal. Say: I think… / People often say…"]],v:TR("That many students feel isolated is clear.","<b>It</b> is clear <span class='hl'>that many students feel isolated</span>.")+MN("🚚","Light at the front, heavy at the back.","Move the long that-clause to the end, put It in front."),b:["Writing starters: <b>It is clear that</b> … / <b>It is likely that</b> … / <b>It is widely believed that</b> …"]},
+{t:"Pattern 3: It is + adjective + that …",k0:"Pattern 3 of 4",st:"It is + adjective + that …",u:[["✍️ Writing","Task 2 intro + body: It is widely believed that…"],["🗣️ Speaking ⚠️","Too formal. Say: I think… / People often say…"]],f:["It is","adjective","that + clause"],ex:TR("That many students feel isolated is clear.","<b>It</b> is clear <span class='hl'>that many students feel isolated</span>."),mn:["🚚","Light at the front, heavy at the back.","Move the long that-clause to the end, put It in front."],b:["Writing starters: <b>It is clear that</b> … / <b>It is likely that</b> … / <b>It is widely believed that</b> …"]},
 {"k": "mc", "d": [["📝 Writing Task 2", "Some people think university education should be free. Discuss."]], "q": "Choose the best first sentence for your introduction.", "o": ["That university should be free is believed widely by people.", "It is widely believed university education it should be free.", "It is widely believed that university education should be free."], "a": 2, "m": [5, 3, 16], "e": "🚚 <b>It is widely believed that…</b> — a strong, natural opening.", "t": "Quick check"},
 {"k": "poll", "q": "Predict the future.", "f": "It is likely that in ten years ___.", "o": ["most exams will be online", "AI will replace many teachers", "schools will look the same", "most students will study from home"], "m": [8, 7, 3, 6], "t": "Quick check"},
 {"k": "build", "q": "Say it in English. One tile is extra.", "s": "🇺🇿 Onlayn o'quvchilarga ko'proq yordam kerakligi aniq.", "o": ["need more support", "It", "that", "This", "online learners", "is clear"], "a": "It is clear that online learners need more support", "m": [14, 10], "e": "<b>It</b> at the front, the long that-clause at the back.", "t": "Quick check"},
-{t:"Pattern 4: Questions inside sentences",u:[["🗣️ Speaking","P1–P3: I'm not sure how many… / Could you tell me what… means?"],["✍️ Writing","Less common: It is unclear why…"]],v:TR("Where <b>is the library</b>?","Can you tell me where <span class='hl'>the library is</span>?")+TR("Why <s class='x'>do</s> learners give up?","We want to know why <span class='hl'>learners give up</span>.")+MN("🔄","Inside a sentence, a question stops asking.","Normal word order. ✂️ No do / does / did."),b:["⚠️ The most common mistake in IELTS writing and speaking."]},
+{t:"Pattern 4: Questions inside sentences",k0:"Pattern 4 of 4",st:"Questions inside sentences",u:[["🗣️ Speaking","P1–P3: I'm not sure how many… / Could you tell me what… means?"],["✍️ Writing","Less common: It is unclear why…"]],ex:TR("Where <b>is the library</b>?","Can you tell me where <span class='hl'>the library is</span>?")+TR("Why <s class='x'>do</s> learners give up?","We want to know why <span class='hl'>learners give up</span>."),mn:["🔄","Inside a sentence, a question stops asking.","Normal word order. ✂️ No do / does / did."],b:["⚠️ The most common mistake in IELTS writing and speaking."]},
 {"k": "mc", "d": [["🏫 Reception", "Hello, how can I help you?"]], "q": "Ask politely about the next course.", "o": ["Could you tell me when does the next course start?", "Could you tell me when the next course starts?", "Could you tell me when starts the next course?"], "a": 1, "m": [11, 11, 2], "e": "🔄 Inside a sentence: <b>when the next course starts</b>. No <i>does</i>.", "t": "Quick check"},
 {"k": "mc", "d": [["🧑‍🏫 Examiner", "Do you know how many people study online in your country?"]], "q": "Choose the best answer.", "o": ["I'm not sure how many there are, but I think the number is growing fast.", "I'm not sure how many are there, but it is growing.", "I'm not sure how many do they study online."], "a": 0, "m": [10, 10, 4], "e": "<b>how many there are</b> — normal order, then add more detail.", "t": "Quick check"},
 {"k": "build", "q": "Say it in English. One tile is extra.", "s": "🇺🇿 Bu kurs qancha turishini bilmayman.", "o": ["how much", "costs", "does", "I don't know", "this course"], "a": "I don't know how much this course costs", "m": [12, 12], "e": "✂️ No <i>does</i>: how much <b>this course costs</b>.", "t": "Quick check"},
-{t:"Summary",v:`<div class="tiles"><div class="tile"><div class="ic">🎯</div><b>What … is …</b><span>Key idea at the end.</span></div><div class="tile"><div class="ic">⚖️</div><b>Whether … + verb</b><span>Yes or no? Not "If".</span></div><div class="tile"><div class="ic">🚚</div><b>It is clear that …</b><span>Heavy at the back.</span></div><div class="tile"><div class="ic">🔄</div><b>… where the library is</b><span>No question order.</span></div></div>`,b:["📱 Now practise on your phone."]}];
+{t:"Summary",k0:"Summary",sum:[["🎯","What … is …","Key idea at the end."],["⚖️","Whether … + verb","Yes or no? Not \"If\"."],["🚚","It is clear that …","Heavy at the back."],["🔄","… where the library is","No question order."]],v:`<div class="tiles"><div class="tile"><div class="ic">🎯</div><b>What … is …</b><span>Key idea at the end.</span></div><div class="tile"><div class="ic">⚖️</div><b>Whether … + verb</b><span>Yes or no? Not "If".</span></div><div class="tile"><div class="ic">🚚</div><b>It is clear that …</b><span>Heavy at the back.</span></div><div class="tile"><div class="ic">🔄</div><b>… where the library is</b><span>No question order.</span></div></div>`,b:["📱 Now practise on your phone."]}];
+SL.forEach(x=>{if(!x.q&&!x.v)x.v=(x.f?FM(...x.f):"")+(x.ex||"")+(x.ok?OKNO(...x.ok):"")+(x.mn?MN(...x.mn):"")});
 const LKEY="b2d1_live";let L={i:0,rv:{}};try{L=Object.assign(L,JSON.parse(localStorage.getItem(LKEY)||"{}"))}catch(e){}
 const setL=()=>{if(LIVE){if(LT)CLS.db.ref("sessions/"+SID+"/sl").set(L);return}try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}};
 addEventListener("storage",e=>{if(e.key==LKEY){try{L=Object.assign({i:0,rv:{}},JSON.parse(e.newValue||"{}"))}catch(x){}if(tab=="g"||tab=="d")draw()}if(e.key=="b2d1"){try{S=JSON.parse(e.newValue||"{}")}catch(x){}if(tab=="d")draw()}});
 const lastI=SL.length-1;
 function slideHTML(i,teacher){const sl=SL[i];const rv=!!L.rv[i];const my=S["sa"+i];
- if(!sl.q)return `<div class="slide"><div class="mut">${i+1} / ${SL.length}</div><h2>${sl.t}</h2>${sl.u?`<div class="use">${sl.u.map((x,n)=>`<div class="uc ${n?"sec":""}"><b>${x[0]}</b><span>${esc(x[1])}</span></div>`).join("")}</div>`:""}${sl.v?`<div class="vis">${sl.v}</div>`:""}${sl.b.length?`<ul class="sb">${sl.b.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}</div>`;
+ if(!sl.q){const top=`<div class="rsTop"><span class="rsK">${esc(sl.k0||"Grammar")}</span><span class="mut">${i+1} / ${SL.length}</span></div><h2>${esc(sl.st||sl.t)}</h2>`;
+  if(sl.sum)return `<div class="slide rs">${top}<div class="rsSum">${sl.sum.map(x=>`<div class="rsTile"><span class="ic">${x[0]}</span><b>${esc(x[1])}</b><span>${esc(x[2])}</span></div>`).join("")}</div>${sl.b.length?`<div class="rsNote">${sl.b.join("<br>")}</div>`:""}</div>`;
+  return `<div class="slide rs">${top}${sl.f?`<div class="fm">${sl.f.map(x=>`<span>${x}</span>`).join("<i>+</i>")}</div>`:""}<div class="rsEx">${sl.ex||""}${sl.ok?OKNO(...sl.ok):""}</div>${sl.mn?`<div class="rsMn"><span class="ic">${sl.mn[0]}</span><div><b>${sl.mn[1]}</b><span>${sl.mn[2]}</span></div></div>`:""}${sl.u?`<div class="rsUse">${sl.u.map((x,n)=>`<span class="${n?"sec":""}"><b>${x[0]}</b> ${esc(x[1])}</span>`).join("")}</div>`:""}${sl.b.length?`<div class="rsNote">${sl.b.join("<br>")}</div>`:""}</div>`}
  return qHTML(i,sl,teacher,rv,my)}
 const KL={tap:"🎯 Tap",mc:"💬 Reply",build:"🧩 Say it",gap:"✍️ Fill the gap",spot:"🔍 Find the mistake",tf:"⚖️ Right or wrong?",poll:"🙋 Your opinion"};
 function qOK(sl,v){return sl.k=="build"?v===sl.a:v===sl.a}
@@ -348,7 +378,10 @@ function tabs(){tabs0();if(LIVE)liveTabs()}
 function tabs0(){const t=role=="T"?TABS.concat([["b","Board",""],["p","Progress",""]]):TABS;if(!t.some(x=>x[0]==tab))tab=t[0][0];const ci=t.findIndex(x=>x[0]==tab);
  $("tabs").innerHTML=t.map((x,i)=>`<button data-t="${x[0]}" class="${i==ci?"on":i<ci?"done":""}"><i></i><span>${x[1]}${x[2]?` · ${x[2]} min`:""}</span></button>`).join("");
  const nb=$("nb");nb.style.display=ci<t.length-1&&t[ci][0]!="h"?"":"none";$("nbT").textContent=`${ci+1} / ${t.length} · ${t[ci][1]}`;$("nbB").dataset.next=ci<t.length-1?t[ci+1][0]:""}
-function draw(){tabs();const f=(role=="T"?{v:tVocab,g:pres,r:tRead,l:tListen,w:tWrite,s:tSpeak,h:home,b:board,p:prog}:{v:vocab,g:gram,r:reading,l:listen,w:write,s:speak,h:home})[tab];$("app").innerHTML=(LT?liveStrip():"")+f();if(role=="S"&&tab=="r"&&(S.rs||0)==1)rT();if(role=="T"&&T.scroll){const m=document.querySelector("#app mark.pf");if(m)m.scrollIntoView({block:"center",behavior:"smooth"});T.scroll=0}}
+function gFit(){const g=document.querySelector(".gfit");if(!g)return;const sl=g.firstElementChild;g.style.zoom=1;const nb=$("nb"),nbH=nb&&nb.style.display!="none"?nb.offsetHeight:0;
+ const avail=innerHeight-nbH-g.getBoundingClientRect().top-scrollY-12;let z=1;while(sl.offsetHeight*z>avail&&z>.72){z-=.04;g.style.zoom=z}g.style.minHeight=Math.max(0,avail/z)+"px"}
+addEventListener("resize",()=>{if(document.body.classList.contains("gtab"))gFit()});
+function draw(){tabs();const f=(role=="T"?{v:tVocab,g:pres,r:tRead,l:tListen,w:tWrite,s:tSpeak,h:home,b:board,p:prog}:{v:vocab,g:gram,r:reading,l:listen,w:write,s:speak,h:home})[tab];$("app").innerHTML=(LT?liveStrip():"")+f();if(role=="S"&&tab=="r"&&(S.rs||0)==1)rT();document.body.classList.toggle("gtab",role=="S"&&tab=="g");if(role=="S"&&tab=="g")gFit();if(role=="T"&&T.scroll){const m=document.querySelector("#app mark.pf");if(m)m.scrollIntoView({block:"center",behavior:"smooth"});T.scroll=0}}
 let T={rs:0,pf:0,ans:{},ex:{},ua:{},hs:-1,va:0};try{T=Object.assign(T,JSON.parse(localStorage.getItem("b2d1_t")||"{}"))}catch(e){}
 const saveT=()=>{try{localStorage.setItem("b2d1_t",JSON.stringify(T))}catch(e){}};
 const MOCK_TF=[55,85,40,62,70,48,90,52,45];
@@ -412,7 +445,7 @@ ${T.sw!=null&&T.sw>=0?`<div class="note"><b>${esc(SPX()[T.sw])}</b> — not used
 <p class="mut">Tip: ask the students with few ticks first in the next round.</p></div>`}
 
 function fbV(i){const a=S["vq"+i];if(a==null)return"";const ok=norm(a).toLowerCase()==VQ[i][1];return `<div class="fb ${ok?"ok":"bad"}">${ok?"Correct":"Answer: <b>"+esc(VQ[i][1])+"</b>"}</div>`}
-function gram(){const open=L.i>=lastI;return `<div class="card"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0">Teacher's presentation</h2><span class="mut">Same slide as on the main screen</span></div>${slideHTML(L.i,false)}
+function gram(){const open=L.i>=lastI;return `<div class="gfit">${slideHTML(L.i,false)}</div><div class="card">
 <details style="margin-top:10px"><summary class="mut" style="cursor:pointer">Rules (for revision)</summary><table style="margin-top:8px"><tr><th>Pattern</th><th>Use</th><th>Example</th></tr>${G.rule.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join("")}</table></details></div>
 ${open?`<div class="card"><h2>Practice</h2><p class="mut">Write the sentence and press Check. If it is wrong, you have one more try.</p>${G.items.map((it,i)=>`<div class="item"><div class="mut">${i+1}. ${esc(it.t)}</div><div class="q">${esc(it.q)}</div><div class="row"><input type="text" id="gi${i}" value="${esc((S["g"+i]||{}).a||"")}" autocomplete="off"><button class="btn" data-g="${i}">Check</button></div><div id="gf${i}">${fbG(i)}</div></div>`).join("")}
 <div class="item"><div class="mut">7. Your own sentence</div><div class="q">Write a sentence that starts with What… or Whether… and uses at least one word from today's list.</div><div class="row"><input type="text" id="gown" value="${esc(S.gown||"")}"><button class="btn" id="gownB">Send to the board</button></div><div id="gownF">${fbOwn(S.gown)}</div></div></div>`:`<div class="card"><h2>Practice</h2><p class="mut">The written practice opens here after your teacher finishes the presentation (6 sentences + your own).</p></div>`}`}
@@ -540,6 +573,76 @@ $("scrX").addEventListener("click",()=>$("scr").classList.remove("on"));
 function openScreen(){const w=window.open(location.pathname+"?screen=1&s="+encodeURIComponent(SID)+(window.CLS?CLS.emu:""),"lessonScreen","popup,width=1280,height=760");if(w)w.focus();return w}
 function mirrorScr(){if(!LT)return;const sc=$("scr");let last="";const push=()=>{const on=sc.classList.contains("on");const v=on?JSON.stringify([$("scrB").innerHTML,$("scrL").innerHTML]):"";if(v===last)return;last=v;CLS.db.ref("sessions/"+SID+"/scr").set(on?{h:$("scrB").innerHTML,l:$("scrL").innerHTML}:null)};
  new MutationObserver(push).observe(sc,{attributes:true,childList:true,subtree:true,characterData:true})}
+// ---------- big-screen slide layout (one type scale for every slide, 1600x900 stage) ----------
+function scrHTML(i){const sl=SL[i],n=SL.length,rv=!!L.rv[i];
+ const top=(k,cls)=>`<div class="sxTop"><span class="sxK ${cls||""}">${k}</span><span class="sxN">${i+1} / ${n}</span></div><div class="sxPg"><i style="width:${(i+1)/n*100}%"></i></div>`;
+ if(sl.sum)return `<div class="sx">${top(sl.k0)}<h2 class="sxT">${sl.t}</h2><div class="sxSum">${sl.sum.map(x=>`<div class="sxTile"><span class="sxIc">${x[0]}</span><b>${esc(x[1])}</b><span>${esc(x[2])}</span></div>`).join("")}</div>${sl.b.length?`<div class="sxNote">${sl.b[0]}</div>`:""}</div>`;
+ if(!sl.q){const use=sl.u?`<div class="sxUse">${sl.u.map((x,k)=>`<div class="sxU ${k?"sec":""}"><b>${x[0]}</b><span>${esc(x[1])}</span></div>`).join("")}</div>`:"";
+  return `<div class="sx">${top(sl.k0||"Grammar")}<h2 class="sxT">${esc(sl.st||sl.t)}</h2>
+<div class="sxG"><div class="sxL">${sl.f?`<div class="fm">${sl.f.map(x=>`<span>${x}</span>`).join("<i>+</i>")}</div>`:""}<div class="sxEx">${sl.ex||""}${sl.ok?OKNO(...sl.ok):""}</div></div>
+<div class="sxR">${sl.mn?`<div class="sxMn"><span class="sxIc">${sl.mn[0]}</span><b>${sl.mn[1]}</b><span>${sl.mn[2]}</span></div>`:""}${use}</div></div>
+${sl.b.length?`<div class="sxNote">${sl.b.map(x=>`<p>${x}</p>`).join("")}</div>`:""}</div>`}
+ const cnt=liveCnt(i,sl,0),tot=cnt.reduce((a,b)=>a+b,0),pc=j=>tot?Math.round(cnt[j]/tot*100):0,poll=sl.k=="poll";
+ const bar=j=>rv?`<span class="sxC">${cnt[j]} · ${pc(j)}%</span><i class="sxBar" style="width:${pc(j)}%"></i>`:"";
+ const dlg=sl.d?`<div class="sxD">${sl.d.map(x=>`<div class="sxB"><span>${esc(x[0])}</span>${esc(x[1])}</div>`).join("")}</div>`:"";
+ let body="";
+ if(poll){const fr=sl.f.split("___");
+  body=`<div class="sxFr">${esc(fr[0])}<span class="sxGap">&nbsp;</span>${esc(fr[1])}</div><div class="sxO g2">${sl.o.map((o,j)=>`<div class="sxOp"><span>${esc(o)}</span>${bar(j)}</div>`).join("")}</div>`}
+ else if(sl.k=="build"){body=`${sl.s?`<div class="sxSrc">${esc(sl.s)}</div>`:""}<div class="sxLine ${rv?"r":""}">${rv?sl.a.split(" ").map(w=>`<span class="sxW">${esc(w)}</span>`).join(""):`<span class="sxPh">Put the tiles in order</span>`}</div>
+<div class="sxTiles">${sl.o.map(o=>`<span class="sxW">${esc(o)}</span>`).join("")}</div>${rv?`<div class="sxOk"><span>✔ ${cnt[0]}</span><i><b style="width:${pc(0)}%"></b></i><span>✘ ${cnt[1]}</span></div>`:""}`}
+ else{body=`${sl.s?`<div class="sxSrc">“${esc(sl.s)}”</div>`:""}<div class="sxO">${sl.o.map((o,j)=>`<div class="sxOp ${rv?(j===sl.a?"r":"dim"):""}"><b class="sxLt">${"ABCD"[j]}</b><span>${esc(o)}</span>${bar(j)}</div>`).join("")}</div>`}
+ const foot=poll?`<div class="sxNote say">🗣️ Now say it to your partner + <b>because…</b></div>`:rv&&sl.e?`<div class="sxNote ok">💡 ${sl.e}</div>`:"";
+ return `<div class="sx q">${top("Quick check · "+KL[sl.k],"q")}${dlg}<h2 class="sxT sm">${esc(sl.q)}</h2>${body}${foot}</div>`}
+const SXCSS=`
+#stgIn{padding:0!important}
+.sx{position:absolute;inset:0;padding:40px 80px 56px;display:flex;flex-direction:column;gap:28px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#16181D;background:#fff}
+.sx .hl{border-bottom:4px solid #E8590C;background:#FFF1E8;border-radius:6px;padding:0 .12em}
+.sxTop{display:flex;justify-content:space-between;align-items:center}
+.sxK{font-size:22px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#E8590C;background:#FFF1E8;border-radius:999px;padding:8px 20px}
+.sxK.q{color:#1D4ED8;background:#EEF4FF}
+.sxN{font-size:22px;font-weight:700;color:#9CA3AF}
+.sxPg{position:absolute;left:0;right:0;top:0;height:8px;background:#F1F1EE}.sxPg i{display:block;height:8px;background:#E8590C}
+.sxT{font-size:60px;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:0}
+.sxT.sm{font-size:48px}
+.sxG{flex:1;display:grid;grid-template-columns:1.35fr 1fr;gap:40px;min-height:0}
+.sxL{display:flex;flex-direction:column;gap:24px}
+.sx .fm{display:flex;flex-wrap:wrap;align-items:center;gap:14px;font-size:32px;font-weight:800}
+.sx .fm span{border:3px solid #16181D;border-radius:16px;padding:8px 22px}.sx .fm i{font-style:normal;color:#9CA3AF}
+.sxEx{flex:1;background:#F7F7F4;border-radius:28px;padding:32px 36px;display:flex;flex-direction:column;justify-content:center;gap:20px;font-size:36px;line-height:1.35;font-weight:600}
+.sxEx p{margin:0}.sxEx .exs{display:flex;flex-direction:column;gap:18px}
+.sxEx .tr{display:flex;flex-direction:column;gap:4px}.sxEx .tr .was{color:#6B6F76;font-weight:500;font-size:.85em}.sxEx .tr .ar{color:#E8590C;font-weight:800;font-size:1em;line-height:1}
+.sxEx .okno{display:flex;flex-direction:column;gap:8px;font-size:.9em;border-top:2px solid #E6E6E1;padding-top:18px}.sxEx .ok{color:#16A34A}.sxEx .no{color:#DC2626}
+.sx .x{color:#DC2626}
+.sxR{display:flex;flex-direction:column;gap:20px}
+.sxMn{flex:1;background:#FFF1E8;border-radius:28px;padding:32px;display:flex;flex-direction:column;justify-content:center;gap:10px;color:#3B2A1A}
+.sxMn .sxIc{font-size:72px;line-height:1}.sxMn b{font-size:36px;line-height:1.2}.sxMn span{font-size:28px;line-height:1.35}
+.sxUse{display:flex;flex-direction:column;gap:12px}
+.sxU{display:flex;flex-direction:column;gap:2px;border-radius:20px;padding:14px 22px;background:#EEF4FF;box-shadow:inset 0 0 0 3px #2563EB;font-size:24px;line-height:1.3}
+.sxU b{font-size:22px}.sxU.sec{background:#fff;box-shadow:inset 0 0 0 2px #E2E2DC;color:#6B6F76}
+.sxNote{background:#F4F4F1;border-radius:20px;padding:18px 28px;font-size:28px;line-height:1.4;font-weight:500}.sxNote p{margin:0}.sxNote p+p{margin-top:6px}
+.sxNote.ok{background:#F0FDF4;box-shadow:inset 0 0 0 3px #15803D}.sxNote.say{background:#EEF4FF;box-shadow:inset 0 0 0 3px #2563EB}
+.sxSum{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.sxTile{background:#F7F7F4;border-radius:28px;padding:28px 32px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.sxTile .sxIc{font-size:56px;line-height:1}.sxTile b{font-size:40px;line-height:1.2}.sxTile span{font-size:28px;color:#6B6F76}
+.sxD{display:flex;flex-direction:column;gap:10px}
+.sxB{align-self:flex-start;max-width:90%;background:#F1F1EE;border-radius:28px 28px 28px 8px;padding:16px 28px;font-size:32px;font-weight:600;line-height:1.3}
+.sxB span{display:block;font-size:20px;font-weight:800;color:#6B6F76;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.sxO{display:flex;flex-direction:column;gap:16px}.sxO.g2{display:grid;grid-template-columns:1fr 1fr}
+.sxOp{position:relative;overflow:hidden;display:flex;align-items:center;gap:20px;background:#fff;border:3px solid #E2E2DC;border-radius:22px;padding:18px 26px;min-height:84px;font-size:32px;font-weight:700;line-height:1.25}
+.sxOp>*{position:relative;z-index:1}.sxOp .sxBar{position:absolute;z-index:0;left:0;top:0;bottom:0;background:#FFF1E8}
+.sxLt{flex:none;width:48px;height:48px;border-radius:12px;border:3px solid #E2E2DC;display:grid;place-items:center;font-size:24px;color:#6B6F76}
+.sxOp.r{border-color:#15803D;background:#F0FDF4;color:#14532D}.sxOp.r .sxLt{border-color:#15803D;color:#15803D}.sxOp.r .sxBar{background:#DCFCE7}
+.sxOp.dim{color:#9CA3AF}
+.sxC{margin-left:auto;flex:none;font-size:22px;font-weight:800;color:#6B6F76;background:#fff;border-radius:999px;padding:4px 14px}
+.sxFr{font-size:42px;font-weight:700;line-height:1.35}.sxGap{display:inline-block;min-width:4em;border-bottom:5px solid #E8590C;margin:0 .2em}
+.sxSrc{font-size:38px;font-weight:600;line-height:1.35;background:#F7F7F4;border-radius:24px;padding:22px 30px}
+.sxLine{min-height:100px;border:3px dashed #D4D4CF;border-radius:24px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:14px 20px}.sxLine.r{border:3px solid #15803D;background:#F0FDF4}
+.sxPh{font-size:28px;color:#9CA3AF}
+.sxTiles{display:flex;flex-wrap:wrap;gap:14px}
+.sxW{font-size:32px;font-weight:700;background:#fff;border:3px solid #E2E2DC;border-bottom-width:6px;border-radius:18px;padding:10px 22px}
+.sxLine.r .sxW{border-color:#15803D;color:#14532D}
+.sxOk{display:flex;align-items:center;gap:16px;font-size:28px;font-weight:800}.sxOk span:first-child{color:#15803D}.sxOk span:last-child{color:#DC2626}.sxOk i{flex:1;height:14px;border-radius:7px;background:#FEE2E2;overflow:hidden}.sxOk i b{display:block;height:14px;background:#16A34A}
+`;
 function screenMode(){
  const css=document.createElement("style");css.textContent=`
 body.scrm{margin:0;background:#0B0B0C;overflow:hidden;height:100vh}
@@ -565,7 +668,7 @@ body.scrm>header,body.scrm>main,body.scrm>.nextbar,body.scrm>#demoN,body.scrm>#s
 #tb .sep{width:1px;background:#3F3F46;margin:6px 2px}
 #blk{position:fixed;inset:0;background:#000;z-index:40;display:none}#blk.on{display:block}
 #lz{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:rgba(239,68,68,.85);box-shadow:0 0 18px 6px rgba(239,68,68,.55);pointer-events:none;display:none;z-index:5}`;
- document.head.appendChild(css);document.body.classList.add("scrm");document.title="Lesson screen";
+ css.textContent+=SXCSS;document.head.appendChild(css);document.body.classList.add("scrm");document.title="Lesson screen";
  const st=document.createElement("div");st.id="stg";st.innerHTML=`<div id="stgIn"></div><div id="lz"></div><canvas id="stgCv" width="1600" height="900" class="off"></canvas><div id="stgTm"></div>`;document.body.appendChild(st);
  const blk=document.createElement("div");blk.id="blk";document.body.appendChild(blk);
  const COL=["#EF4444","#2563EB","#16A34A"];
@@ -595,15 +698,15 @@ body.scrm>header,body.scrm>main,body.scrm>.nextbar,body.scrm>#demoN,body.scrm>#s
   else if(k=="b"||k=="B")act("blk");else if(k=="f"||k=="F")act("fs");else if(k=="z"||k=="Z")act("undo");else if(k=="c"||k=="C")act("clr");else if(k=="w"||k=="W")act("wb");
   else if(k=="p"||k=="P")setTool("pen");else if(k=="h"||k=="H")setTool("hl");else if(k=="l"||k=="L")setTool("laser");else if(k=="e"||k=="E")setTool("er");else if(k=="Escape")setTool("none")});
  // content
- function shrink(){const inn=$("stgIn");let f=44;inn.style.fontSize=f+"px";while(inn.scrollHeight>900&&f>16){f-=2;inn.style.fontSize=f+"px"}}
+ function shrink(){const inn=$("stgIn");if(inn.querySelector(".sx")){inn.style.fontSize="";const x=inn.querySelector(".sx");let z=1;x.style.zoom=1;while(x.scrollHeight>900&&z>.7){z-=.04;x.style.zoom=z}return}let f=44;inn.style.fontSize=f+"px";while(inn.scrollHeight>900&&f>16){f-=2;inn.style.fontSize=f+"px"}}
  function render(){const inn=$("stgIn");let k;
   if(wb){k="wb";inn.innerHTML=""}
   else if(SESS&&SESS.scr){k="scr:"+(SESS.scr.h||"").length+":"+(SESS.scr.l||"").length;inn.innerHTML=`<div class="scrv">${SESS.scr.h||""}${SESS.scr.l?`<ol>${SESS.scr.l}</ol>`:""}</div>`}
-  else if(curPart()=="g"){k="g:"+L.i;inn.innerHTML=slideHTML(L.i,true)}
+  else if(curPart()=="g"){k="g:"+L.i;inn.innerHTML=scrHTML(L.i)}
   else if(curPart()=="v"){const z=vzSt();k="vz:"+z.ph+":"+z.i;inn.innerHTML=`<div class="vzstage">${vzStage()}</div>`}
   else{const t=TABS[PI(curPart())]||["","Lesson"];k="p:"+curPart();inn.innerHTML=`<div class="partS"><div class="mut">${esc(SESS?SESS.title||"":"")}</div><b>${t[1]}</b><div class="tmr" id="ptm">${partClock()}</div></div>`}
   st.classList.toggle("norv",curPart()=="g"&&!wb&&!(SESS&&SESS.scr)&&!L.rv[L.i]);shrink();if(k!==key){key=k;redraw()}}
- setInterval(()=>{const p=$("ptm");if(p)p.textContent=partClock();$("stgTm").textContent=curPart()=="g"&&SESS&&!SESS.scr&&!wb?`${(L.i||0)+1} / ${SL.length}`:""},1000);
+ setInterval(()=>{const p=$("ptm");if(p)p.textContent=partClock();$("stgTm").textContent=""},1000);
  let lastR="";CLS.db.ref("sessions/"+SID).on("value",s=>{SESS=s.val();if(!SESS){$("stgIn").innerHTML="<div class='partS'><b>No lesson</b></div>";return}
   if(SESS.state=="closed"){$("stgIn").innerHTML="<div class='partS'><b>Thank you! 👋</b></div>";return}
   L={i:0,rv:{}};if(SESS.sl){L.i=SESS.sl.i||0;L.rv=SESS.sl.rv||{}}
