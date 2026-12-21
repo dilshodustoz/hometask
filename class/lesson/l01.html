@@ -378,9 +378,13 @@ function tabs(){tabs0();if(LIVE)liveTabs()}
 function tabs0(){const t=role=="T"?TABS.concat([["b","Board",""],["p","Progress",""]]):TABS;if(!t.some(x=>x[0]==tab))tab=t[0][0];const ci=t.findIndex(x=>x[0]==tab);
  $("tabs").innerHTML=t.map((x,i)=>`<button data-t="${x[0]}" class="${i==ci?"on":i<ci?"done":""}"><i></i><span>${x[1]}${x[2]?` · ${x[2]} min`:""}</span></button>`).join("");
  const nb=$("nb");nb.style.display=ci<t.length-1&&t[ci][0]!="h"?"":"none";$("nbT").textContent=`${ci+1} / ${t.length} · ${t[ci][1]}`;$("nbB").dataset.next=ci<t.length-1?t[ci+1][0]:""}
-function gFit(){const g=document.querySelector(".gfit");if(!g)return;const sl=g.firstElementChild;g.style.zoom=1;const nb=$("nb"),nbH=nb&&nb.style.display!="none"?nb.offsetHeight:0;
- const avail=innerHeight-nbH-g.getBoundingClientRect().top-scrollY-12;let z=1;while(sl.offsetHeight*z>avail&&z>.72){z-=.04;g.style.zoom=z}g.style.minHeight=Math.max(0,avail/z)+"px"}
-addEventListener("resize",()=>{if(document.body.classList.contains("gtab"))gFit()});
+// Fit the slide to the phone screen. Measured once per slide with the LARGEST screen height seen
+// (mobile browsers change innerHeight while scrolling as the address bar hides/shows), and the
+// old min-height is cleared before measuring, so scrolling never shrinks the slide.
+let gMaxH=0,gW=innerWidth;
+function gFit(){const g=document.querySelector(".gfit");if(!g)return;const sl=g.firstElementChild;g.style.zoom=1;g.style.minHeight="";const nb=$("nb"),nbH=nb&&nb.style.display!="none"?nb.offsetHeight:0;
+ const vh=Math.max(gMaxH=Math.max(gMaxH,innerHeight),0);const avail=vh-nbH-(g.getBoundingClientRect().top+scrollY)-12;let z=1;while(sl.offsetHeight*z>avail&&z>.72){z-=.04;g.style.zoom=z}g.style.minHeight=Math.max(0,avail/z)+"px"}
+addEventListener("resize",()=>{if(innerWidth!==gW){gW=innerWidth;gMaxH=0}else if(innerHeight<=gMaxH)return;if(document.body.classList.contains("gtab"))gFit()});
 function draw(){tabs();const f=(role=="T"?{v:tVocab,g:pres,r:tRead,l:tListen,w:tWrite,s:tSpeak,h:home,b:board,p:prog}:{v:vocab,g:gram,r:reading,l:listen,w:write,s:speak,h:home})[tab];$("app").innerHTML=(LT?liveStrip():"")+f();if(role=="S"&&tab=="r"&&(S.rs||0)==1)rT();document.body.classList.toggle("gtab",role=="S"&&tab=="g");if(role=="S"&&tab=="g")gFit();if(role=="T"&&T.scroll){const m=document.querySelector("#app mark.pf");if(m)m.scrollIntoView({block:"center",behavior:"smooth"});T.scroll=0}}
 let T={rs:0,pf:0,ans:{},ex:{},ua:{},hs:-1,va:0};try{T=Object.assign(T,JSON.parse(localStorage.getItem("b2d1_t")||"{}"))}catch(e){}
 const saveT=()=>{try{localStorage.setItem("b2d1_t",JSON.stringify(T))}catch(e){}};
