@@ -662,7 +662,10 @@
         if (!D) return load(first);
         const seen = new Set(D.notes.map(x => x.id)), fresh = r.notes.some(x => !seen.has(x.id));
         const have = new Set((D.tasks || []).filter(x => !x.klass).map(x => x.skill + "_" + x.t)), newT = (r.ids || []).some(id => !have.has(id));
+        // 21.12: yangi vazifa to'liq ro'yxatni kutmay darhol ko'rinadi (server oxirgi 48 soatdagi vazifalarni qisqa ko'rinishda beradi)
+        const add = (r.fresh || []).filter(x => !have.has(x.skill + "_" + x.t));
         r = Object.assign({}, D, { notes: r.notes, mats: r.mats, now: r.now });
+        if (add.length) r.tasks = add.concat(D.tasks || []).sort((a, b) => String(a.at) < String(b.at) ? 1 : -1);
         if (newT || fresh) {   // 18.12: yangi xabarni DARHOL ko'rsatamiz, vazifalar ro'yxati orqada to'liq yangilanadi
           D = r; render();
           if (!TV) try { localStorage.setItem(cacheKey(), JSON.stringify(r)); } catch (e) {}
@@ -696,7 +699,8 @@
   function start() {
     if (fromCache()) {   // darhol ko'rsatamiz, keyin yangilaymiz
       tab0();
-      return load(false).catch(e => { if (e.auth || e.stale) throw e; toast("⚠️ Could not update: " + e.message); });
+      // 21.12: avval yengil so'rov (2-3 s: yangi xabar + yangi vazifa darhol), keyin to'liq ro'yxat
+      return load(false, true).catch(e => { if (e.auth || e.stale) throw e; }).then(() => load(false)).catch(e => { if (e.auth || e.stale) throw e; toast("⚠️ Could not update: " + e.message); });
     }
     return load(true).then(tab0);
   }
