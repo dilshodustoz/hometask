@@ -599,7 +599,7 @@ ${sl.b.length?`<div class="sxNote">${sl.b.map(x=>`<p>${x}</p>`).join("")}</div>`
  return `<div class="sx q">${top("Quick check · "+KL[sl.k],"q")}${dlg}<h2 class="sxT sm">${esc(sl.q)}</h2>${body}${foot}</div>`}
 const SXCSS=`
 #stgIn{padding:0!important}
-.sx{position:absolute;inset:0;padding:40px 80px 56px;display:flex;flex-direction:column;gap:28px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#16181D;background:#fff}
+.sx{position:absolute;inset:0;isolation:isolate;padding:40px 80px 56px;display:flex;flex-direction:column;gap:28px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#16181D;background:#fff}
 .sx .hl{border-bottom:4px solid #E8590C;background:#FFF1E8;border-radius:6px;padding:0 .12em}
 .sxTop{display:flex;justify-content:space-between;align-items:center}
 .sxK{font-size:22px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#E8590C;background:#FFF1E8;border-radius:999px;padding:8px 20px}
@@ -661,12 +661,17 @@ body.scrm>header,body.scrm>main,body.scrm>.nextbar,body.scrm>#demoN,body.scrm>#s
 #stgIn .partS b{font-size:3.4em;letter-spacing:-.02em}#stgIn .partS .tmr{font-size:2.2em;font-weight:800;color:var(--p,#EA580C)}
 #stgIn .scrv{height:100%;background:var(--p,#EA580C);color:#fff;margin:-56px -72px;padding:56px 72px;box-sizing:content-box}
 #stgIn .scrv ol{font-size:1.2em;line-height:1.35}#stgIn .scrv h2{font-size:1.7em;line-height:1.2;margin:0 0 .6em}#stgIn .scrv p{font-size:1.2em;line-height:1.4}#stgIn .slide>.mut:first-child{display:none}
-#stgCv{position:absolute;inset:0;width:1600px;height:900px;touch-action:none}
+#stgCv{position:absolute;inset:0;width:1600px;height:900px;touch-action:none;z-index:3}
 #stgCv.off{pointer-events:none}
 #stg.norv .qn,#stg.norv .qbar{display:none!important}
 #stgTm{position:absolute;right:22px;top:16px;font:700 22px system-ui;color:#9CA3AF}
 #tb{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;background:rgba(24,24,27,.92);padding:8px;border-radius:999px;z-index:50;transition:opacity .3s}
 #tb.hid{opacity:0}#tb:hover{opacity:1}
+body.scrm{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+@media(pointer:coarse){#tb{bottom:10px;gap:4px;padding:6px;flex-wrap:wrap;justify-content:center;max-width:96vw;border-radius:30px}#tb button{min-width:50px;height:50px;font-size:17px}#tb.hid{opacity:1}}
+#ipQ{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;display:grid;place-items:center}
+#ipQ .ipC{background:#fff;color:#16181D;border-radius:24px;padding:28px;max-width:460px;text-align:center;font:16px/1.45 system-ui}#ipQ b{font-size:22px}
+#ipQ #ipImg svg{width:300px;height:300px}#ipQ .ipU{font-size:12px;color:#6B6F76;word-break:break-all}#ipQ button{border:0;border-radius:999px;background:#18181B;color:#fff;font:600 15px system-ui;padding:12px 22px;cursor:pointer}
 #tb button{white-space:nowrap;border:0;background:transparent;color:#fff;font:600 15px system-ui;min-width:42px;height:42px;border-radius:999px;cursor:pointer;padding:0 12px}
 #tb button.on{background:#fff;color:#18181B}#tb i{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:middle}
 #tb .sep{width:1px;background:#3F3F46;margin:6px 2px}
@@ -678,30 +683,50 @@ body.scrm>header,body.scrm>main,body.scrm>.nextbar,body.scrm>#demoN,body.scrm>#s
  const COL=["#EF4444","#2563EB","#16A34A"];
  const tb=document.createElement("div");tb.id="tb";tb.innerHTML=`<button data-k="prev" title="Previous (←)">◀</button><button data-k="next" title="Next (→ / Space)">▶</button><button data-k="rv" id="tbRv" title="Show / hide answer (A)">✅ Answer</button><span class="sep"></span>
 <button data-t="none" class="on" title="Pointer (Esc)">🖱</button>${COL.map((c,i)=>`<button data-t="pen" data-c="${c}" title="Pen (P)"><i style="background:${c}"></i></button>`).join("")}<button data-t="hl" title="Highlighter (H)">🖍</button><button data-t="laser" title="Laser (L)">🔴</button><button data-t="er" title="Eraser (E)">🧽</button>
-<span class="sep"></span><button data-k="undo" title="Undo (Z)">↶</button><button data-k="clr" title="Clear slide (C)">🗑</button><button data-k="wb" title="Blank whiteboard (W)">⬜</button><button data-k="blk" title="Black screen (B)">⬛</button><button data-k="fs" title="Full screen (F)">⛶</button>`;document.body.appendChild(tb);
- const fit=()=>{const s=Math.min(innerWidth/1600,innerHeight/900);st.style.transform=`translate(-50%,-50%) scale(${s})`};addEventListener("resize",fit);fit();
+<span class="sep"></span><button data-k="undo" title="Undo (Z)">↶</button><button data-k="clr" title="Clear slide (C)">🗑</button><button data-k="wb" title="Blank whiteboard (W)">⬜</button><button data-k="blk" title="Black screen (B)">⬛</button><button data-k="fs" title="Full screen (F)">⛶</button><span class="sep"></span><button data-k="ipad" title="Open this screen on the iPad">📱 iPad</button><button data-k="login" id="tbIn" title="Sign in to control the lesson from here">🔑 Sign in</button>`;document.body.appendChild(tb);
+ const fit=()=>{const tbH=matchMedia("(pointer:coarse)").matches?tb.offsetHeight+20:0,h=innerHeight-tbH,s=Math.min(innerWidth/1600,h/900);st.style.top=h/2+"px";st.style.transform=`translate(-50%,-50%) scale(${s})`};addEventListener("resize",fit);fit();
  let hideT;const wake=()=>{tb.classList.remove("hid");clearTimeout(hideT);hideT=setTimeout(()=>tb.classList.add("hid"),2500)};addEventListener("mousemove",wake);wake();
  // drawing
  const cv=$("stgCv"),cx=cv.getContext("2d"),INK={};let tool="none",col=COL[0],cur=null,key="",wb=false;
  const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*1600/r.width,(e.clientY-r.top)*900/r.height]};
  const strokes=()=>INK[key]||(INK[key]=[]);
+ // Sync with every other screen window of this lesson (Mac on the projector + teacher's iPad): admin/ink/<sid>/<slide>/<stroke>.
+ // Teacher-only path, so students' phones never download it. Points are packed "x,y x,y …" (integers).
+ const IR=()=>CLS.db.ref("admin/ink/"+SID);let sync=false,RINK={},rSt={};
+ const pack=a=>a.map(q=>Math.round(q[0])+","+Math.round(q[1])).join(" "),unpack=t=>String(t||"").split(" ").filter(Boolean).map(x=>x.split(",").map(Number));
+ function fromRemote(){if(!sync)return;Object.keys(INK).forEach(k=>{INK[k]=INK[k].filter(x=>!x.id)});Object.keys(RINK).forEach(k=>{if(k[0]=="_")return;const o=RINK[k]||{};INK[k]=(INK[k]||[]).concat(Object.keys(o).sort().map(id=>({id,t:o[id].t,c:o[id].c,p:unpack(o[id].p)})))});
+  if(cur&&cur.id){Object.keys(INK).forEach(k=>{INK[k]=INK[k].filter(x=>x.id!==cur.id)});strokes().push(cur)}redraw()}
+ function startSync(){if(sync)return;sync=true;INK[key]=[];IR().on("value",x=>{RINK=x.val()||{};const z=RINK._lz,lz=$("lz");
+  if(z&&z.on&&z.who!==ME&&tool!="laser"){lz.style.display="block";lz.style.left=z.x+"px";lz.style.top=z.y+"px"}else if(tool!="laser")lz.style.display="none";
+  const st2=RINK._st||{};if(!!st2.wb!==wb){wb=!!st2.wb;render()}blk.classList.toggle("on",!!st2.blk);fromRemote()})}
+ const ME=Math.random().toString(36).slice(2,8);let lzT=0,pT=0;
  function redraw(){cx.clearRect(0,0,1600,900);strokes().forEach(s=>{cx.save();cx.lineCap=cx.lineJoin="round";if(s.t=="hl"){cx.globalAlpha=.32;cx.lineWidth=34;cx.strokeStyle="#FACC15";cx.globalCompositeOperation="multiply"}else if(s.t=="er"){cx.globalCompositeOperation="destination-out";cx.lineWidth=46;cx.strokeStyle="#000"}else{cx.lineWidth=6;cx.strokeStyle=s.c}cx.beginPath();s.p.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));cx.stroke();cx.restore()})}
  function setTool(t,c){tool=t;if(c)col=c;cv.classList.toggle("off",t=="none");$("lz").style.display="none";cv.style.cursor=t=="laser"?"none":t=="none"?"":"crosshair";
   tb.querySelectorAll("[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t==t&&(t!="pen"||b.dataset.c==col)))}
- cv.addEventListener("pointerdown",e=>{if(tool=="laser")return;cur={t:tool,c:col,p:[pt(e)]};strokes().push(cur);cv.setPointerCapture(e.pointerId)});
- cv.addEventListener("pointermove",e=>{if(tool=="laser"){const r=st.getBoundingClientRect(),q=pt(e);const z=$("lz");z.style.display="block";z.style.left=q[0]+"px";z.style.top=q[1]+"px";return}if(!cur)return;cur.p.push(pt(e));redraw()});
- addEventListener("pointerup",()=>{cur=null});
+ const curRef=()=>IR().child(key+"/"+cur.id);
+ cv.addEventListener("pointerdown",e=>{e.preventDefault();if(tool=="laser")return;cur={t:tool,c:col,p:[pt(e)]};if(sync)cur.id=IR().push().key;strokes().push(cur);cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener("pointermove",e=>{if(tool=="laser"){const q=pt(e);const z=$("lz");z.style.display="block";z.style.left=q[0]+"px";z.style.top=q[1]+"px";
+   if(sync&&Date.now()-lzT>60){lzT=Date.now();IR().child("_lz").set({x:Math.round(q[0]),y:Math.round(q[1]),on:true,who:ME})}return}
+  if(!cur)return;cur.p.push(pt(e));redraw();if(sync&&Date.now()-pT>90){pT=Date.now();curRef().set({t:cur.t,c:cur.c||"",p:pack(cur.p)})}});
+ cv.addEventListener("pointerleave",()=>{if(sync&&tool=="laser")IR().child("_lz").set({on:false,who:ME})});
+ addEventListener("pointerup",()=>{if(cur&&sync)curRef().set({t:cur.t,c:cur.c||"",p:pack(cur.p)});cur=null;if(sync&&tool=="laser")IR().child("_lz").set({on:false,who:ME})});
  // navigation (teacher signed in on this computer can move slides from here too)
  const canNav=()=>firebase.auth&&firebase.auth().currentUser;
  function nav(d){if(!SESS||!canNav()||curPart()!="g")return;const i=Math.max(0,Math.min(lastI,(L.i||0)+d));if(i==L.i)return;L.i=i;CLS.db.ref("sessions/"+SID+"/sl/i").set(i)}
  function reveal(){if(!SESS||!canNav()||curPart()!="g")return;const i=L.i||0,sl=SL[i];if(!sl||!sl.q)return;const on=!L.rv[i];
   CLS.db.ref("sessions/"+SID+"/sl/rv/"+i).set(on);if(on)CLS.db.ref("sessions/"+SID+"/cnt/"+i).set(cntLV(i,sl))}
  // the screen window reads students' answers too (teacher signed in), so "Show answer" here saves the class counts like the main panel
- firebase.auth&&firebase.auth().onAuthStateChanged(u=>{if(u)CLS.db.ref("live/"+SID).on("value",x=>{LV=x.val()||{}})});
- function act(k){if(k=="rv")reveal();else if(k=="next")nav(1);else if(k=="prev")nav(-1);else if(k=="undo"){strokes().pop();redraw()}else if(k=="clr"){INK[key]=[];redraw()}
-  else if(k=="wb"){wb=!wb;render()}else if(k=="blk")blk.classList.toggle("on");else if(k=="fs"){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}}
+ firebase.auth&&firebase.auth().onAuthStateChanged(u=>{$("tbIn").style.display=u?"none":"";if(u){CLS.db.ref("live/"+SID).on("value",x=>{LV=x.val()||{}});startSync()}});
+ // open the same screen on the iPad: QR code of this page's address (teacher signs in there once)
+ function ipad(){let o=$("ipQ");if(o){o.remove();return}o=document.createElement("div");o.id="ipQ";o.innerHTML=`<div class="ipC"><b>Open on your iPad</b><p>Scan with the iPad camera. Slides, Show answer and drawing stay in sync with this screen.</p><div id="ipImg">Loading…</div><p class="ipU"></p><button class="btn">Close</button></div>`;document.body.appendChild(o);
+  const url=location.href;o.querySelector(".ipU").textContent=url;o.addEventListener("click",e=>{if(e.target==o||e.target.tagName=="BUTTON")o.remove()});
+  const go=()=>{const q=qrcode(0,"M");q.addData(url);q.make();$("ipImg").innerHTML=q.createSvgTag({cellSize:6,margin:2})};
+  if(window.qrcode)go();else{const sc=document.createElement("script");sc.src="../teacher/qrcode.min.js";sc.onload=go;sc.onerror=()=>{$("ipImg").textContent="QR could not load. Open the address below on the iPad."};document.head.appendChild(sc)}}
+ function act(k){if(k=="rv")reveal();else if(k=="next")nav(1);else if(k=="prev")nav(-1);else if(k=="undo"){const s0=strokes().pop();if(sync&&s0&&s0.id)IR().child(key+"/"+s0.id).remove();redraw()}else if(k=="clr"){INK[key]=[];if(sync)IR().child(key).remove();redraw()}
+  else if(k=="wb"){wb=!wb;if(sync)IR().child("_st/wb").set(wb);render()}else if(k=="blk"){const on=!blk.classList.contains("on");blk.classList.toggle("on",on);if(sync)IR().child("_st/blk").set(on)}
+  else if(k=="ipad")ipad();else if(k=="login")firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>alert("Sign-in failed: "+e.message));else if(k=="fs"){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}}
  tb.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.k)act(b.dataset.k);else setTool(b.dataset.t,b.dataset.c)});
- blk.addEventListener("click",()=>blk.classList.remove("on"));
+ blk.addEventListener("click",()=>act("blk"));
  addEventListener("keydown",e=>{const k=e.key;if(k=="ArrowRight"||k==" "||k=="PageDown"){e.preventDefault();act("next")}else if(k=="ArrowLeft"||k=="PageUp")act("prev");
   else if(k=="b"||k=="B")act("blk");else if(k=="f"||k=="F")act("fs");else if(k=="z"||k=="Z")act("undo");else if(k=="c"||k=="C")act("clr");else if(k=="w"||k=="W")act("wb");
   else if(k=="p"||k=="P")setTool("pen");else if(k=="h"||k=="H")setTool("hl");else if(k=="l"||k=="L")setTool("laser");else if(k=="e"||k=="E")setTool("er");else if(k=="a"||k=="A")act("rv");else if(k=="Escape")setTool("none")});
