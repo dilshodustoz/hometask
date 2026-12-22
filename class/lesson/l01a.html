@@ -302,7 +302,7 @@ function pres(){const a=WS().filter(x=>x.on);return `<div class="card"><div clas
 <p class="mut">${L.i?"Students are writing now.":"Press this when you finish explaining."}</p>
 ${G.items.map((it,i)=>{const d=a.filter(x=>x.S["g"+i]),ok=d.filter(x=>it.re.test(norm(x.S["g"+i].a)));return `<div class="item"><div class="mut">${i+1}. ${esc(it.t)}</div><div class="q">${esc(it.q)}</div><p style="margin:6px 0 0">Answer: <b>${esc(it.m)}</b></p>${LIVE?`<p style="margin:6px 0 0"><b>${ok.length} of ${a.length}</b> correct${d.length>ok.length?` · still wrong: ${d.filter(x=>!ok.includes(x)).map(x=>esc(x.n)).join(", ")}`:""}</p>`:""}</div>`}).join("")}</div>`}
 const ST=["Student 1","Student 2","Student 3","Student 4","Student 5","Student 6","Student 7","Student 8"];
-const TABS=[["w","Write","10"],["v","Quiz","10"],["g","Grammar","15"],["r","Reading","45"],["m","Fix mistakes","5"],["n","Write again","25"],["h","Finish","10"]];
+const TABS=[["w","Write","10"],["v","Quiz","10"],["g","Grammar","15"],["r","Reading","45"],["m","Fix mistakes","10"],["n","Write again","20"],["h","Finish","10"]];
 const SKEY=LIVE?"b2d1a_"+SID+"_"+KK:"b2d1a";
 let role=LT?"T":"S",tab="w",S={};try{S=JSON.parse(localStorage.getItem(SKEY)||"{}")}catch(e){}
 // answers are saved per part (ls/<part>), so only the changed part travels to the teacher
