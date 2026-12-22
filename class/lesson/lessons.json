@@ -1,6 +1,6 @@
 {"weeks":[["Education","🎓"],["Technology","💻"],["Environment","🌿"],["Health","🩺"],["Work","💼"],["Cities","🏙️"],["Media","📰"],["Science","🔬"]],
 "lessons":[
- {"n":"Day 1","id":"l01a","pilot":true,"start":"w","names":["Write","Quiz","Grammar","Reading","Fix","Write again","Finish"],"parts":[10,15,15,40,10,20,10],"title":"Online learning: reading and writing","deep":"Reading + Writing","ready":true,"grammar":"Whether … depends on … / It is widely believed that …"},
+ {"n":"Day 1","id":"l01a","pilot":true,"start":"w","names":["Write","Quiz","Grammar","Reading","Fix","Write again","Finish"],"parts":[10,15,15,40,10,20,10],"title":"Online learning: reading and writing","deep":"Reading + Writing","ready":true,"grammar":"Whether … depends on … / …, which allows …"},
  {"n":1,"w":1,"id":"l01","parts":[10,20,45,10,10,15],"title":"Online learning","deep":"Reading","ready":true,"grammar":"Noun clauses: What… / Whether… / It is … that…"},
  {"n":2,"w":1,"id":"l02","title":"University vs vocational","deep":"Writing","ready":false},
  {"n":3,"w":1,"id":"l03","title":"Children and discipline","deep":"Listening + Speaking","ready":false}
