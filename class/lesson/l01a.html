@@ -649,6 +649,7 @@ body.scrm{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 #tb button{white-space:nowrap;border:0;background:transparent;color:#fff;font:600 15px system-ui;min-width:42px;height:42px;border-radius:999px;cursor:pointer;padding:0 12px}
 #tb button.on{background:#fff;color:#18181B}#tb i{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:middle}
 #tb .sep{width:1px;background:#3F3F46;margin:6px 2px}
+#snH{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:45;border:0;border-radius:999px;background:#18181B;color:#fff;font:600 17px system-ui;padding:13px 24px;cursor:pointer}
 #blk{position:fixed;inset:0;background:#000;z-index:40;display:none}#blk.on{display:block}
 #lz{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:rgba(239,68,68,.85);box-shadow:0 0 18px 6px rgba(239,68,68,.55);pointer-events:none;display:none;z-index:5}`;
  css.textContent+=SXCSS;document.head.appendChild(css);document.body.classList.add("scrm");document.title="Lesson screen";
@@ -657,7 +658,7 @@ body.scrm{touch-action:manipulation;-webkit-user-select:none;user-select:none}
  const COL=["#EF4444","#2563EB","#16A34A"];
  const tb=document.createElement("div");tb.id="tb";tb.innerHTML=`<button data-k="prev" title="Previous (←)">◀</button><button data-k="next" title="Next (→ / Space)">▶</button><button data-k="rv" id="tbRv" title="Show / hide answer (A)">✅ Answer</button><span class="sep"></span>
 <button data-t="none" class="on" title="Pointer (Esc)">🖱</button>${COL.map((c,i)=>`<button data-t="pen" data-c="${c}" title="Pen (P)"><i style="background:${c}"></i></button>`).join("")}<button data-t="hl" title="Highlighter (H)">🖍</button><button data-t="laser" title="Laser (L)">🔴</button><button data-t="er" title="Eraser (E)">🧽</button>
-<span class="sep"></span><button data-k="undo" title="Undo (Z)">↶</button><button data-k="clr" title="Clear slide (C)">🗑</button><button data-k="wb" title="Blank whiteboard (W)">⬜</button><button data-k="blk" title="Black screen (B)">⬛</button><button data-k="fs" title="Full screen (F)">⛶</button><span class="sep"></span><button data-k="ipad" title="Open this screen on the iPad">📱 iPad</button><button data-k="login" id="tbIn" title="Sign in to control the lesson from here">🔑 Sign in</button>`;document.body.appendChild(tb);
+<span class="sep"></span><button data-k="undo" title="Undo (Z)">↶</button><button data-k="clr" title="Clear slide (C)">🗑</button><button data-k="wb" title="Blank whiteboard (W)">⬜</button><button data-k="blk" title="Black screen (B)">⬛</button><button data-k="fs" title="Full screen (F)">⛶</button><button data-k="snd" id="tbSnd" title="Quiz sounds on / off (S)">🔊</button><span class="sep"></span><button data-k="ipad" title="Open this screen on the iPad">📱 iPad</button><button data-k="login" id="tbIn" title="Sign in to control the lesson from here">🔑 Sign in</button>`;document.body.appendChild(tb);
  const fit=()=>{const tbH=matchMedia("(pointer:coarse)").matches?tb.offsetHeight+20:0,h=innerHeight-tbH,s=Math.min(innerWidth/1600,h/900);st.style.top=h/2+"px";st.style.transform=`translate(-50%,-50%) scale(${s})`};addEventListener("resize",fit);fit();
  let hideT;const wake=()=>{tb.classList.remove("hid");clearTimeout(hideT);hideT=setTimeout(()=>tb.classList.add("hid"),2500)};addEventListener("mousemove",wake);wake();
  // drawing
@@ -699,12 +700,21 @@ body.scrm{touch-action:manipulation;-webkit-user-select:none;user-select:none}
   if(window.qrcode)go();else{const sc=document.createElement("script");sc.src="../teacher/qrcode.min.js";sc.onload=go;sc.onerror=()=>{$("ipImg").textContent="QR could not load. Open the address below on the iPad."};document.head.appendChild(sc)}}
  function act(k){if(k=="rv")reveal();else if(k=="next"){if(curPart()=="v")vzAdv();else nav(1)}else if(k=="prev"){if(curPart()!="v")nav(-1)}else if(k=="undo"){const s0=strokes().pop();if(sync&&s0&&s0.id)IR().child(key+"/"+s0.id).remove();redraw()}else if(k=="clr"){INK[key]=[];if(sync)IR().child(key).remove();redraw()}
   else if(k=="wb"){wb=!wb;if(sync)IR().child("_st/wb").set(wb);render()}else if(k=="blk"){const on=!blk.classList.contains("on");blk.classList.toggle("on",on);if(sync)IR().child("_st/blk").set(on)}
-  else if(k=="ipad")ipad();else if(k=="login")firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>alert("Sign-in failed: "+e.message));else if(k=="fs"){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}}
+  else if(k=="snd"){snOn=!snOn;try{localStorage.setItem("b2_snd",snOn?"1":"0")}catch(e){}if(snOn&&snCtx())setTimeout(()=>snPlay("q"),150);snUI()}else if(k=="ipad")ipad();else if(k=="login")firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>alert("Sign-in failed: "+e.message));else if(k=="fs"){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}}
  tb.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.k)act(b.dataset.k);else setTool(b.dataset.t,b.dataset.c)});
  blk.addEventListener("click",()=>act("blk"));
  addEventListener("keydown",e=>{const k=e.key;if(k=="ArrowRight"||k==" "||k=="PageDown"){e.preventDefault();act("next")}else if(k=="ArrowLeft"||k=="PageUp")act("prev");
-  else if(k=="b"||k=="B")act("blk");else if(k=="f"||k=="F")act("fs");else if(k=="z"||k=="Z")act("undo");else if(k=="c"||k=="C")act("clr");else if(k=="w"||k=="W")act("wb");
+  else if(k=="b"||k=="B")act("blk");else if(k=="f"||k=="F")act("fs");else if(k=="s"||k=="S")act("snd");else if(k=="z"||k=="Z")act("undo");else if(k=="c"||k=="C")act("clr");else if(k=="w"||k=="W")act("wb");
   else if(k=="p"||k=="P")setTool("pen");else if(k=="h"||k=="H")setTool("hl");else if(k=="l"||k=="L")setTool("laser");else if(k=="e"||k=="E")setTool("er");else if(k=="a"||k=="A")act("rv");else if(k=="Escape")setTool("none")});
+ // two soft sounds in the quiz: a new word, and its answer. Browsers allow sound only after one click or key in this window.
+ let AC=null,snOn=!matchMedia("(pointer:coarse)").matches,snK=null;try{const v=localStorage.getItem("b2_snd");if(v)snOn=v=="1"}catch(e){}
+ const snCtx=()=>{const A=window.AudioContext||window.webkitAudioContext;if(!AC&&A)AC=new A();if(AC&&AC.state!="running")AC.resume().catch(()=>{});return AC};
+ const snTone=(f,t,d)=>{const o=AC.createOscillator(),g=AC.createGain(),at=AC.currentTime+t;o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.18,at+.03);g.gain.exponentialRampToValueAtTime(.0001,at+d);o.connect(g);g.connect(AC.destination);o.start(at);o.stop(at+d+.05)};
+ function snPlay(ph){if(!snOn||!AC||AC.state!="running")return;if(ph=="q")snTone(523.25,0,.5);else{snTone(659.25,0,.35);snTone(880,.16,.7)}document.body.dataset.snd=ph}
+ function snQuiz(){const z=curPart()=="v"?vzSt():{ph:"l"},k=z.ph+":"+z.i,first=snK===null;if(k===snK)return;snK=k;if(!first&&(z.ph=="q"||z.ph=="r"))snPlay(z.ph)}
+ const snH=document.createElement("button");snH.id="snH";snH.textContent="🔊 Click once to turn on the quiz sounds";document.body.appendChild(snH);
+ const snUI=()=>{$("tbSnd").textContent=snOn?"🔊":"🔇";snH.style.display=snOn&&AC&&AC.state!="running"&&"wv".includes(curPart())?"":"none"};
+ ["pointerdown","keydown"].forEach(t=>addEventListener(t,()=>{if(snOn){snCtx();setTimeout(snUI,150)}},true));if(snOn)snCtx();setInterval(snUI,1000);snUI();
  // content
  function shrink(){const inn=$("stgIn");if($("gpS")){inn.style.fontSize="";return}if(inn.querySelector(".sx")){inn.style.fontSize="";const x=inn.querySelector(".sx");let z=1;x.style.zoom=1;while(x.scrollHeight>900&&z>.7){z-=.04;x.style.zoom=z}return}let f=44;inn.style.fontSize=f+"px";while(inn.scrollHeight>900&&f>16){f-=2;inn.style.fontSize=f+"px"}}
  function render(){const inn=$("stgIn");let k;
@@ -720,7 +730,7 @@ body.scrm{touch-action:manipulation;-webkit-user-select:none;user-select:none}
  let lastR="";CLS.db.ref("sessions/"+SID).on("value",s=>{SESS=s.val();if(!SESS){$("stgIn").innerHTML="<div class='partS'><b>No lesson</b></div>";return}
   if(SESS.state=="closed"){$("stgIn").innerHTML="<div class='partS'><b>Thank you! 👋</b></div>";return}
   L={i:SESS.sl&&SESS.sl.i||0}
-  const sig=JSON.stringify([SESS.part,SESS.sl,SESS.cnt,SESS.scr,Object.assign({},SESS.vz||{},{na:0}),SESS.fx]);if(sig!==lastR){lastR=sig;render()}});
+  const sig=JSON.stringify([SESS.part,SESS.sl,SESS.cnt,SESS.scr,Object.assign({},SESS.vz||{},{na:0}),SESS.fx]);if(sig!==lastR){lastR=sig;render();snQuiz()}});
 }
 
 // ---------- vocabulary quiz: remember the word and type it, then use the 5 hardest words with a partner ----------
