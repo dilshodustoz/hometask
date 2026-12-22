@@ -1070,6 +1070,29 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
   <section data-pane="integrated" class="hide"><div id="igBox"></div></section>
 
   <section data-pane="hw" class="hide">
+    <style>
+      .hsRow{display:grid;grid-template-columns:24px 190px minmax(0,1fr) 150px 130px 40px;gap:8px;align-items:end;margin-bottom:8px;padding:8px;border:1px solid var(--border);border-radius:10px}
+      .hsRow b{padding-bottom:10px}.hsRow label{min-width:0}.hsRow select,.hsRow input{width:100%}
+      @media(max-width:1500px){.hsRow{grid-template-columns:24px 190px minmax(0,1fr) 40px}.hsRow label:nth-of-type(3){grid-column:2/3}.hsRow label:nth-of-type(4){grid-column:3/4;max-width:160px}.hsRow button{grid-row:1;grid-column:4}}
+      @media(max-width:600px){.hsRow{grid-template-columns:24px 1fr 1fr 40px}.hsRow label:nth-of-type(2){grid-column:2/4;grid-row:2}.hsRow label:nth-of-type(3){grid-column:2/3;grid-row:3}.hsRow label:nth-of-type(4){grid-column:3/4;grid-row:3;max-width:none}}
+    </style>
+    <div class="card" id="hsCard">
+      <div class="card-header"><h3 class="card-title">📦 Send a homework set <small class="muted">· all tasks in one click</small></h3></div>
+      <div class="row">
+        <label><span class="field-label">Set name (students see it)</span><input class="field" id="hsName" maxlength="40" placeholder="e.g. Day 1 homework" style="width:220px" autocomplete="off"></label>
+        <span class="field-label" style="margin:0">To:</span> <b id="hsWho">—</b>
+      </div>
+      <div id="hsRows" style="margin-top:10px"></div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn btn-secondary btn-sm" id="hsAdd" type="button">➕ Add task</button>
+        <span class="muted">Each task has its own deadline. The list is saved on this device, so you can prepare it now and send later.</span>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn btn-orange" id="hsSend" type="button">📤 Send the set</button>
+        <button class="btn btn-secondary btn-sm" id="hsClear" type="button">Clear</button>
+      </div>
+      <div class="msg" id="hsMsg" style="white-space:pre-line"></div>
+    </div>
     <div class="card">
       <div class="card-header"><h3 class="card-title">Send home task <small id="hwGroupName"></small></h3>
         <div class="seg" id="hwSkill"><button data-s="listening" class="active">🎧 Listening</button><button data-s="reading">📖 Reading</button><button data-s="writing">✍️ Writing</button><button data-s="speaking">🎙 Speaking</button><button data-s="drill">🎯 Personal Drill</button></div></div>
@@ -1896,7 +1919,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
   document.querySelectorAll("#hwScope button").forEach(b => b.onclick = () => {
     hwBoth = b.dataset.sc === "both";
     try { localStorage.setItem("cls_hw_both", hwBoth ? "1" : "0"); } catch (e) {}
-    $("hwPrevBox").classList.add("hide"); $("hwMsg").textContent = ""; hwWhoTxt();
+    $("hwPrevBox").classList.add("hide"); $("hwMsg").textContent = ""; hwWhoTxt(); try { hsDraw(); } catch (e) {}
   });
   function hwWhoTxt() {
     hwScopeDraw();
@@ -2009,6 +2032,81 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
     });
   };
   let hwBusy = false;
+  // 📦 HW_SET_ to'plamni bir bosishda yuborish (22.12, Dilshod: "send them all together in one click").
+  // Server o'zgarmagan: har vazifa uchun oddiy hw_send (ketma-ket), hammasida bir xil set nomi. Ro'yxat shu qurilmada saqlanadi (cls_hs_draft).
+  const HS_SK = [["listening", "🎧 Listening"], ["reading", "📖 Reading"], ["writing", "✍️ Writing"], ["speaking", "🎙 Speaking"], ["drill", "🎯 Personal Drill"]];
+  function hsDef() { const d = new Date(CLS.now() + 864e5); return { sk: "drill", t: "", date: d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"), time: "20:00" }; }
+  let HS = null;
+  try { HS = JSON.parse(localStorage.getItem("cls_hs_draft") || "null"); } catch (e) {}
+  if (!HS || !Array.isArray(HS.rows)) HS = { name: "", rows: [hsDef()] };
+  function hsSave() { try { localStorage.setItem("cls_hs_draft", JSON.stringify(HS)); } catch (e) {} }
+  function hsOpts(sk) {   // [value, label] ro'yxati
+    if (sk === "listening" || sk === "reading") return window.CLASS_TESTS.filter(t => t.skill === sk).map(t => [t.key, t.title.replace(/ · (Reading|Listening)$/, "")]);
+    if (sk === "drill") return wTasks ? wTasks.filter(t => isMM(t.t)).map(t => [t.t, t.title]) : null;
+    if (sk === "writing") return wTasks ? wTasks.filter(t => !isMM(t.t)).map(t => [t.t, t.title + " · " + (t.task || "Task 2")]) : null;
+    if (sk === "speaking") return sTasks ? sTasks.map(t => [t.t, (t.type === "prep" ? "📝 " : "🎙 ") + t.title + (t.type === "prep" ? " · preparation" : " · mock")]) : null;
+    return [];
+  }
+  function hsTargets() { return (hwBothOn() ? HW_BOTH : [group]).filter(g => CLS.GROUPS[g]); }
+  function hsDraw() {
+    if (!$("hsRows")) return;
+    if ((!wTasks && HS.rows.some(r => r.sk === "writing" || r.sk === "drill")) && !hsDraw.w) { hsDraw.w = 1; wLoad().then(hsDraw); }
+    if ((!sTasks && HS.rows.some(r => r.sk === "speaking")) && !hsDraw.s) { hsDraw.s = 1; sLoad().then(hsDraw); }
+    $("hsName").value = HS.name || "";
+    const T = hsTargets();
+    $("hsWho").textContent = T.map(g => CLS.GROUPS[g].name + " (" + hwGrpKeys(g).length + ")").join(" + ") + (T.length > 1 ? " · both groups" : " · change with the Group switch below");
+    $("hsRows").innerHTML = HS.rows.map((r, i) => {
+      const o = hsOpts(r.sk);
+      return `<div class="hsRow">
+        <b style="min-width:22px">${i + 1}.</b>
+        <label><span class="field-label">Type</span><select class="field" data-i="${i}" data-f="sk">${HS_SK.map(([v, l]) => `<option value="${v}" ${v === r.sk ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+        <label><span class="field-label">Task</span><select class="field" data-i="${i}" data-f="t" style="width:100%">${o === null ? '<option value="">Loading…</option>' : '<option value="">— choose —</option>' + o.map(([v, l]) => `<option value="${CLS.esc(v)}" ${v === r.t ? "selected" : ""}>${CLS.esc(l)}</option>`).join("")}</select></label>
+        <label><span class="field-label">Deadline: date</span><input class="field" type="date" data-i="${i}" data-f="date" value="${CLS.esc(r.date)}"></label>
+        <label><span class="field-label">Time</span><input class="field" type="time" data-i="${i}" data-f="time" value="${CLS.esc(r.time)}" style="width:100%"></label>
+        <button class="btn btn-secondary btn-sm" data-rm="${i}" type="button" title="Remove">✕</button></div>`;
+    }).join("") || '<div class="muted">No tasks yet. Press ➕ Add task.</div>';
+    $("hsRows").querySelectorAll("[data-f]").forEach(el => el.onchange = () => {
+      const r = HS.rows[+el.dataset.i]; r[el.dataset.f] = el.value;
+      if (el.dataset.f === "sk") { r.t = ""; hsDraw(); }
+      hsSave(); $("hsMsg").textContent = "";
+    });
+    $("hsRows").querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { HS.rows.splice(+b.dataset.rm, 1); hsSave(); hsDraw(); });
+  }
+  $("hsName").oninput = () => { HS.name = $("hsName").value; hsSave(); };
+  $("hsAdd").onclick = () => { const last = HS.rows[HS.rows.length - 1], r = hsDef(); if (last) { r.date = last.date; r.time = last.time; } HS.rows.push(r); hsSave(); hsDraw(); };
+  $("hsClear").onclick = () => { if (!confirm("Clear the set list?")) return; HS = { name: "", rows: [hsDef()] }; hsSave(); hsDraw(); $("hsMsg").textContent = ""; };
+  $("hsSend").onclick = () => {
+    const name = (HS.name || "").replace(/\s+/g, " ").trim().slice(0, 40), rows = HS.rows, T = hsTargets(), btn = $("hsSend"), msg = $("hsMsg");
+    if (!name) { msg.textContent = "⚠️ Write the set name (e.g. Day 1 homework)"; return; }
+    if (!rows.length) { msg.textContent = "⚠️ Add at least one task"; return; }
+    const bad = rows.findIndex(r => !r.t || !r.date || !r.time);
+    if (bad >= 0) { msg.textContent = `⚠️ Task ${bad + 1}: choose the task and its deadline`; return; }
+    const past = rows.findIndex(r => new Date(r.date + "T" + r.time + ":00+05:00").getTime() < CLS.now());
+    if (past >= 0) { msg.textContent = `⚠️ Task ${past + 1}: the deadline is in the past`; return; }
+    const lab = r => ((hsOpts(r.sk) || []).find(o => o[0] === r.t) || [0, r.t])[1];
+    const fmt = r => { const d = new Date(r.date + "T12:00:00"); return d.getDate() + " " + d.toLocaleString("en", { month: "short" }) + ", " + r.time; };
+    const was = rows.filter(r => T.some(g => (((hwLog || {})[(r.sk === "drill" ? "writing" : r.sk) + "_" + r.t] || { chats: {} }).chats[String(CLS.GROUPS[g].chat)])));
+    if (!confirm(`Send the set "${name}" to ${T.map(g => CLS.GROUPS[g].name).join(" + ")}?\n\n` + rows.map((r, i) => `${i + 1}. ${lab(r)} · deadline ${fmt(r)}`).join("\n") +
+      (was.length ? `\n\n⚠️ Already sent before (deadline will be updated and the message goes again): ${was.map(lab).join(", ")}` : ""))) return;
+    btn.disabled = true;
+    const jobs = []; rows.forEach(r => T.forEach(g => jobs.push({ r: r, g: g })));
+    const out = []; let i = 0;
+    const next = () => {
+      if (i >= jobs.length) return Promise.resolve();
+      const j = jobs[i++];
+      msg.textContent = `Sending ${i}/${jobs.length}: ${lab(j.r)} → ${CLS.GROUPS[j.g].name}…`;
+      return api({ admin: "hw_send", skill: j.r.sk === "drill" ? "writing" : j.r.sk, t: j.r.t, chat: CLS.GROUPS[j.g].chat, date: j.r.date, time: j.r.time, set: name })
+        .then(x => out.push({ j: j, ok: !!x.ok, n: x.sent || 0, err: x.error, fail: x.fail || [] }), e => out.push({ j: j, ok: false, err: e.message }))
+        .then(next);
+    };
+    next().then(() => {
+      btn.disabled = false;
+      const okN = out.filter(x => x.ok).length;
+      msg.textContent = (okN === out.length ? `✅ The set "${name}" was sent: ${okN} of ${out.length}.` : `⚠️ Sent ${okN} of ${out.length}. Press "Send the set" again only after removing the tasks that were sent, or press "Refresh" in a minute to check.`) + "\n" +
+        out.map(x => `${x.ok ? "✅" : "⚠️"} ${lab(x.j.r)} → ${CLS.GROUPS[x.j.g].name}: ${x.ok ? x.n + " students" + (x.fail.length ? ", not delivered: " + x.fail.map(f => f.name).join(", ") : "") : x.err}`).join("\n");
+      hwLoad();
+    });
+  };
   // ---------- Dars materiallari ----------
   let matData = null;
   function matSize(b) { return b > 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB"; }
@@ -2191,7 +2289,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
     $("hwList").querySelectorAll("button[data-id]").forEach(b => b.onclick = () => hwStatus(b.dataset.id));
     $("hwList").querySelectorAll("button[data-dl]").forEach(b => b.onclick = () => hwDlOpen(b.dataset.dl, chat));   // MUDDAT_OZG_ (30.11)
     $("hwList").querySelectorAll("button[data-set]").forEach(b => b.onclick = () => hwSetEdit(b.dataset.set, chat));   // HW_SET_ (22.12)
-    hwSetFill();
+    hwSetFill(); try { hsDraw(); } catch (e) {}
     $("hwList").querySelectorAll("button[data-del]").forEach(b => b.onclick = () => {
       const id = b.dataset.del, h = hwLog[id], gname = CLS.GROUPS[group].name;
       if (!confirm(`Delete the task "${h.title}" from the ${gname} list?\n\nThe task is removed from this list and from student cabinets. Submitted results stay in the sheet.`)) return;
