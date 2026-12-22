@@ -527,7 +527,8 @@ $("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-t]"
 // The teacher view holds all the answers, so on the site only the signed-in teacher can open it
 // (reading admin/ is allowed only for the teacher's account). A copy without Firebase is a private try-out.
 const toT=()=>{role="T";$("rS").classList.remove("on");$("rT").classList.add("on")};
-const isTeacher=u=>u?CLS.db.ref("admin/ink/_me").get().then(()=>true,()=>false):Promise.resolve(false);
+// a lost connection is not a "no": only the server's own refusal means that this is not the teacher
+const isTeacher=u=>u?CLS.db.ref("admin/ink/_me").get().then(()=>true,e=>/offline|network|disconnect/i.test(e&&e.message||"")?new Promise(r=>setTimeout(r,1500)).then(()=>isTeacher(u)):false):Promise.resolve(false);
 const askT=/[?&]role=t/i.test(location.search);
 if(LT)toT();
 else if(!window.CLS){if(askT)toT()}
@@ -848,7 +849,15 @@ function nOn(){return studs().filter(x=>x.on).length}
 function curPart(){return SESS&&SESS.part||"w"}
 function partClock(){if(!SESS||!SESS.partAt)return "";const t=TABS[PI(curPart())],el=(CLS.now()-SESS.partAt)/1000,pl=(+t[2]||0)*60;return pl?`${mmss(el)} / ${mmss(pl)}`:mmss(el)}
 function lessonClock(){return SESS&&SESS.startAt?mmss((CLS.now()-SESS.startAt)/1000)+" / 120:00":""}
-function liveStrip(){if(!SESS)return `<div class="card"><b>Connecting…</b></div>`;
+// Teacher page: if the lesson does not arrive, open a new connection, then reload the page (twice at most).
+let LSLOW=false,LWAIT=true,SGONE=false;
+function liveWatch(){const K="b2_rel_"+SID,t0=Date.now();let kick=0;const iv=setInterval(()=>{
+  if(SESS||!LWAIT){clearInterval(iv);if(SESS)try{sessionStorage.removeItem(K)}catch(e){}return}
+  const s=(Date.now()-t0)/1000;
+  if(s>6&&!LSLOW){LSLOW=true;draw()}
+  if(s>6*(kick+1)&&kick<2){kick++;CLS.db.goOffline();CLS.db.goOnline()}
+  if(s>20){clearInterval(iv);let n=2;try{n=+sessionStorage.getItem(K)||0;sessionStorage.setItem(K,n+1)}catch(e){}if(n<2)location.reload()}},500)}
+function liveStrip(){if(!SESS&&SGONE)return `<div class="card"><h2>This lesson is not open any more</h2><p class="mut">Press "End lesson" on the teacher page, then start the lesson again.</p></div>`;if(!SESS)return `<div class="card"><b>Connecting…</b>${LSLOW?`<p class="mut" style="margin:6px 0 12px">This is taking longer than usual. The page is trying again by itself. Check the internet connection.</p><button class="btn sm" onclick="location.reload()">Reload now</button>`:""}</div>`;
  const p=curPart(),pi=PI(p),t=TABS[pi],st=studs(),on=st.filter(x=>x.on),dn=on.filter(x=>x.S.dn&&x.S.dn[p]);
  const pl=(+t[2]||0)*60,el=SESS.partAt?(CLS.now()-SESS.partAt)/1000:0,over=pl&&el>pl;
  const wait=on.filter(x=>!(x.S.dn&&x.S.dn[p]));const nx=TABS[pi+1];
@@ -880,7 +889,7 @@ function liveStart(){
  if(QP.get("embed")){const tb=document.querySelector(".topb");if(tb)tb.style.display="none";document.body.style.background="transparent"}
  const dn=$("demoN");if(dn)dn.style.display="none";const rl=document.querySelector(".role");if(rl)rl.style.display="none";
  const db=CLS.db;
- const onSess=s=>{SESS=s.val();if(!SESS){$("app").innerHTML=`<div class="card"><h2>This lesson is not open</h2></div>`;return}
+ const onSess=s=>{SESS=s.val();LWAIT=false;SGONE=!SESS;if(!SESS){if(LT){draw();return}$("app").innerHTML=`<div class="card"><h2>This lesson is not open</h2></div>`;return}
   if(SESS.state=="closed"&&!LT){$("app").innerHTML=`<div class="card"><h2>The lesson has ended 👋</h2><p class="mut">Thank you! Your answers are saved.</p></div>`;$("nb").style.display="none";return}
   L={i:SESS.sl&&SESS.sl.i||0}
   const p=curPart(),sl=JSON.stringify(SESS.sl||{}),cn=JSON.stringify(SESS.cnt||{}),vz=JSON.stringify(Object.assign({},SESS.vz||{},{na:0}));
@@ -893,9 +902,9 @@ function liveStart(){
   else if(sl!==lastSl||cn!==lastCnt){if(tab=="g")softDraw();else tabs()}
   lastSl=sl;lastCnt=cn};
  if(LT){
-  mirrorScr();
-  firebase.auth().onAuthStateChanged(async u=>{if(!await isTeacher(u)){$("app").innerHTML=`<div class="card"><h2>Please sign in</h2><p class="mut">Open the teacher page (IELTS Practice) and sign in, then open this lesson again from the Integrated tab.</p></div>`;return}
-   db.ref("sessions/"+SID).on("value",onSess);
+  liveWatch();mirrorScr();
+  firebase.auth().onAuthStateChanged(async u=>{if(!await isTeacher(u)){LWAIT=false;$("app").innerHTML=`<div class="card"><h2>Please sign in</h2><p class="mut">Open the teacher page (IELTS Practice) and sign in, then open this lesson again from the Integrated tab.</p></div>`;return}
+   LWAIT=!SESS;db.ref("sessions/"+SID).on("value",onSess);
    gRef().on("value",x=>{const v=x.val();if(v&&v.who!==GME){GY=v.y||0;gApply($("gpT"),v)}});
    db.ref("live/"+SID).on("value",s=>{LV=s.val()||{};const now=Date.now();if(now-rdT>1500){rdT=now;softDraw()}else{clearTimeout(liveStart.t);liveStart.t=setTimeout(()=>{rdT=Date.now();softDraw()},1500)}})});
   setInterval(()=>{const c=document.querySelector(".lvs");if(c&&SESS){const t=document.createElement("div");t.innerHTML=liveStrip();c.replaceWith(t.firstElementChild)}},1000);
