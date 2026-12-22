@@ -1077,6 +1077,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
         <label><span class="field-label" id="hwTestLbl">Test</span><select class="field" id="hwTest"></select></label>
         <label><span class="field-label">Deadline: date</span><input class="field" id="hwDate" type="date"></label>
         <label><span class="field-label">Time</span><input class="field" id="hwTime" type="time" value="20:00" style="width:110px"></label>
+        <label title="Tasks with the same set name show as one card in the student cabinet (e.g. Day 1 homework). Leave empty for a separate task."><span class="field-label">📦 Homework set (optional)</span><input class="field" id="hwSet" list="hwSetList" maxlength="40" placeholder="e.g. Day 1 homework" style="width:190px" autocomplete="off"><datalist id="hwSetList"></datalist></label>
         <button class="btn btn-secondary" id="hwPreview" style="min-height:38px">👁 Preview</button>
         <button class="btn btn-secondary hide" id="sView" style="min-height:38px">👁 View questions</button>
       </div>
@@ -1907,9 +1908,32 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
   $("hwWhoBtn").onclick = () => { const box = $("hwWhoBox"); box.classList.toggle("hide"); if (!box.classList.contains("hide")) hwWhoDraw(); };
   $("hwWhoAll").onclick = () => { hwPick = null; hwWhoDraw(); $("hwPrevBox").classList.add("hide"); };
   $("hwWhoNone").onclick = () => { hwPick = new Set(); hwWhoDraw(); $("hwPrevBox").classList.add("hide"); };
+  // 📦 HW_SET_ (22.12, Dilshod): bir xil to'plam nomli vazifalar kabinetda bitta "Day 1 homework" kartochkasida (har birining o'z muddati bor)
+  function hwSetVal() { return ($("hwSet").value || "").replace(/\s+/g, " ").trim().slice(0, 40); }
+  try { $("hwSet").value = localStorage.getItem("cls_hw_set") || ""; } catch (e) {}
+  $("hwSet").onchange = () => { try { localStorage.setItem("cls_hw_set", hwSetVal()); } catch (e) {} $("hwPrevBox").classList.add("hide"); };
+  function hwSetNames() {   // oxirgi ishlatilgan to'plam nomlari (yangisi birinchi)
+    const m = {};
+    Object.values(hwLog || {}).forEach(h => Object.values(h.chats || {}).forEach(c => { if (c.set && !(m[c.set] > (c.at || ""))) m[c.set] = c.at || ""; }));
+    return Object.keys(m).sort((a, b) => m[b].localeCompare(m[a]));
+  }
+  function hwSetFill() { const dl = $("hwSetList"); if (dl) dl.innerHTML = hwSetNames().slice(0, 12).map(n => `<option value="${CLS.esc(n)}">`).join(""); }
+  // yuborilgan vazifaning to'plamini o'zgartirish (qayta yubormasdan)
+  function hwSetEdit(id, chat) {
+    const h = hwLog[id], info = h && h.chats[chat]; if (!info) return;
+    const v = prompt(`📦 Homework set for "${h.title}" (${CLS.GROUPS[group].name}).\nTasks with the same set name show as one card in the cabinet. Leave empty to show it as a separate task.\n\nUsed sets: ${hwSetNames().slice(0, 6).join(", ") || "none yet"}`, info.set || hwSetVal());
+    if (v === null) return;
+    const set = v.replace(/\s+/g, " ").trim().slice(0, 40);
+    api({ admin: "hw_set", skill: h.skill || "reading", t: h.t, chat: chat, set: set }).then(r => {
+      if (!r.ok) { alert("⚠️ " + (r.error || "Error")); return; }
+      if (set) info.set = set; else delete info.set;
+      try { localStorage.setItem("hw_log_c", JSON.stringify(hwLog)); } catch (e) {}
+      hwShowList();
+    }).catch(e => alert("⚠️ " + e.message));
+  }
   function hwBody() {
     hwWhoTxt();
-    const b = { skill: hwReal(), t: $("hwTest").value, chat: CLS.GROUPS[group].chat, date: $("hwDate").value, time: $("hwTime").value };
+    const b = { skill: hwReal(), t: $("hwTest").value, chat: CLS.GROUPS[group].chat, date: $("hwDate").value, time: $("hwTime").value, set: hwSetVal() };
     if (hwPick && !hwBothOn()) b.keys = Array.from(hwPick);
     return b;
   }
@@ -1932,6 +1956,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
       $("hwPrevInfo").innerHTML = (T.length > 1
         ? `Goes to <b>both groups</b>: ${T.map((x, i) => `<b>${CLS.esc(CLS.GROUPS[x.g].name)}</b> ${R[i].n}`).join(" + ")} = <b>${N}</b> students. Same deadline for both. Sample (for the first student):`
         : `Goes to <b>${r.n}</b> ${b.keys ? "selected " : ""}student(s) in the <b>${CLS.esc(CLS.GROUPS[group].name)}</b> group. Sample (for the first student):`) +
+        (b.set ? `<br>📦 In the cabinet it goes into the set <b>${CLS.esc(b.set)}</b> with its own deadline.` : "") +
         was.map(x => `<br>⚠️ This test was already sent to ${T.length > 1 ? "the " + CLS.esc(CLS.GROUPS[x.g].name) + " group" : "this group"} at ${fmtAt(x.w.at)}. If you send it again, the deadline is updated and the message goes out again.`).join("");
       r.n_cab = R.reduce((s, x) => s + (x.n_cab || 0), 0);
       $("hwPrevText").innerHTML = r.sample;
@@ -2158,13 +2183,15 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
     const chat = String(CLS.GROUPS[group].chat);
     const rows = Object.keys(hwLog).filter(id => hwLog[id].chats[chat] && (hwLog[id].skill || "reading") === hwReal() && (hwReal() !== "writing" || isMM(hwLog[id].t) === (hwSk === "drill"))).map(id => Object.assign({ id: id, t: hwLog[id].t, skill: hwLog[id].skill || "reading", title: hwLog[id].title, cls: hwLog[id].cls || "" }, hwLog[id].chats[chat]))
       .sort((a, b) => (b.at || "").localeCompare(a.at || ""));
-    $("hwList").innerHTML = rows.length ? rows.map((h, i) => `<tr><td>${i + 1}</td><td>${h.skill === "speaking" ? (/^prep/.test(h.t) ? "📝" : "🎙") : h.skill === "writing" && isMM(h.t) ? "🎯" : HW_IC[h.skill] || "📖"} ${h.cls ? `<span class="badge b-warn" title="Test done in class: result and error log">🏫 In class</span> ` : ""}${CLS.esc(h.title)}${hwAlias[h.t] && (h.skill === "reading" || h.skill === "listening") ? ` <span class="muted" style="font-size:.8rem" title="Students see this name in the cabinet and on the test page">· 👁 ${CLS.esc(hwAlias[h.t])}</span>` : ""}${h.skill === "speaking" ? ` <span class="muted">· ${/^prep/.test(h.t) ? "preparation" : "mock"}</span>` : ""}</td><td>${CLS.esc(h.deadline_text)}${(n => n ? ` <span class="badge b-warn" title="This many students have a personal deadline">⏰ ${n}</span>` : "")(Object.keys(hwExt[h.id] || {}).filter(k => (h.sent || []).indexOf(k) >= 0).length)}</td>
+    $("hwList").innerHTML = rows.length ? rows.map((h, i) => `<tr><td>${i + 1}</td><td>${h.skill === "speaking" ? (/^prep/.test(h.t) ? "📝" : "🎙") : h.skill === "writing" && isMM(h.t) ? "🎯" : HW_IC[h.skill] || "📖"} ${h.cls ? `<span class="badge b-warn" title="Test done in class: result and error log">🏫 In class</span> ` : ""}${CLS.esc(h.title)}${hwAlias[h.t] && (h.skill === "reading" || h.skill === "listening") ? ` <span class="muted" style="font-size:.8rem" title="Students see this name in the cabinet and on the test page">· 👁 ${CLS.esc(hwAlias[h.t])}</span>` : ""}${h.skill === "speaking" ? ` <span class="muted">· ${/^prep/.test(h.t) ? "preparation" : "mock"}</span>` : ""}${h.set ? ` <span class="badge b-ok" title="Homework set: shown as one card in the cabinet">📦 ${CLS.esc(h.set)}</span>` : ""}</td><td>${CLS.esc(h.deadline_text)}${(n => n ? ` <span class="badge b-warn" title="This many students have a personal deadline">⏰ ${n}</span>` : "")(Object.keys(hwExt[h.id] || {}).filter(k => (h.sent || []).indexOf(k) >= 0).length)}</td>
       <td>${fmtAt(h.at)} · ${h.sent.length}${h.fail && h.fail.length ? ` <span class="badge b-bad">${h.fail.length} not delivered</span>` : ""}</td>
-      <td id="hwc_${h.id}">—</td><td style="white-space:nowrap"><button class="btn btn-secondary btn-sm" data-id="${h.id}">Who submitted</button> ${h.cls ? "" : `<button class="btn btn-secondary btn-sm" data-dl="${h.id}" title="Change the deadline (without resending)">⏰</button> `}${h.cls ? "" : `<button class="btn btn-secondary btn-sm" data-del="${h.id}" title="Delete the task from the list (and from student cabinets)">🗑</button>`}</td></tr>`).join("")
+      <td id="hwc_${h.id}">—</td><td style="white-space:nowrap"><button class="btn btn-secondary btn-sm" data-id="${h.id}">Who submitted</button> ${h.cls ? "" : `<button class="btn btn-secondary btn-sm" data-dl="${h.id}" title="Change the deadline (without resending)">⏰</button> `}${h.cls ? "" : `<button class="btn btn-secondary btn-sm" data-set="${h.id}" title="Put into a homework set (one card in the cabinet)">📦</button> `}${h.cls ? "" : `<button class="btn btn-secondary btn-sm" data-del="${h.id}" title="Delete the task from the list (and from student cabinets)">🗑</button>`}</td></tr>`).join("")
       : `<tr><td colspan="6" class="muted">No ${HW_IC[hwSk] || ""} ${hwName(hwSk)} home task has been sent to this group yet.</td></tr>`;
     $("hwListSk").textContent = "· " + (HW_IC[hwSk] || "") + " " + hwName(hwSk);
     $("hwList").querySelectorAll("button[data-id]").forEach(b => b.onclick = () => hwStatus(b.dataset.id));
     $("hwList").querySelectorAll("button[data-dl]").forEach(b => b.onclick = () => hwDlOpen(b.dataset.dl, chat));   // MUDDAT_OZG_ (30.11)
+    $("hwList").querySelectorAll("button[data-set]").forEach(b => b.onclick = () => hwSetEdit(b.dataset.set, chat));   // HW_SET_ (22.12)
+    hwSetFill();
     $("hwList").querySelectorAll("button[data-del]").forEach(b => b.onclick = () => {
       const id = b.dataset.del, h = hwLog[id], gname = CLS.GROUPS[group].name;
       if (!confirm(`Delete the task "${h.title}" from the ${gname} list?\n\nThe task is removed from this list and from student cabinets. Submitted results stay in the sheet.`)) return;
