@@ -229,7 +229,7 @@ button.ut,button.uop{cursor:pointer}button.ut:disabled,button.uop:disabled{curso
 #gpS{position:absolute;inset:0;overflow-y:auto;background:#fff;scrollbar-width:none}#gpS img{display:block;width:100%;height:auto}
 .xo{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
 .xo button{border:0;background:var(--soft);color:var(--ink);border-radius:999px;padding:11px 16px;font:600 15px inherit;font-family:inherit;cursor:pointer;min-height:44px}.xo button.on{background:var(--p);color:#fff}
-.xs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.xs div{background:var(--soft);border-radius:16px;padding:14px;font-size:14px;color:var(--muted)}.xs b{display:block;font-size:24px;color:var(--ink)}
+.xsc button{min-width:46px;padding:11px 8px}.xs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.xs div{background:var(--soft);border-radius:16px;padding:14px;font-size:14px;color:var(--muted)}.xs b{display:block;font-size:24px;color:var(--ink)}
 @media(max-width:600px){.xs{grid-template-columns:1fr}}
 </style>
 </head>
@@ -302,7 +302,10 @@ function pres(){const a=WS().filter(x=>x.on);return `<div class="card"><div clas
 <p class="mut">${L.i?"Students are writing now.":"Press this when you finish explaining."}</p>
 ${G.items.map((it,i)=>{const d=a.filter(x=>x.S["g"+i]),ok=d.filter(x=>it.re.test(norm(x.S["g"+i].a)));return `<div class="item"><div class="mut">${i+1}. ${esc(it.t)}</div><div class="q">${esc(it.q)}</div><p style="margin:6px 0 0">Answer: <b>${esc(it.m)}</b></p>${LIVE?`<p style="margin:6px 0 0"><b>${ok.length} of ${a.length}</b> correct${d.length>ok.length?` · still wrong: ${d.filter(x=>!ok.includes(x)).map(x=>esc(x.n)).join(", ")}`:""}</p>`:""}</div>`}).join("")}</div>`}
 const ST=["Student 1","Student 2","Student 3","Student 4","Student 5","Student 6","Student 7","Student 8"];
-const TABS=[["w","Write","10"],["v","Quiz","10"],["g","Grammar","15"],["r","Reading","45"],["m","Fix mistakes","10"],["n","Write again","20"],["h","Finish","10"]];
+// "k": grammar, reading and fixing mistakes are on paper (project files print/), so nothing has to be pressed for 65 minutes.
+// The on-screen versions (g, r, m) are still below but not in the lesson.
+const TABS=[["w","Write","10"],["v","Quiz","15"],["k","On paper","65"],["n","Write again","20"],["h","Finish","10"]];
+const PAPER=[["Grammar",15],["Reading",40],["Fix ten mistakes",10]];
 const SKEY=LIVE?"b2d1a_"+SID+"_"+KK:"b2d1a";
 let role=LT?"T":"S",tab="w",S={};try{S=JSON.parse(localStorage.getItem(SKEY)||"{}")}catch(e){}
 // answers are saved per part (ls/<part>), so only the changed part travels to the teacher
@@ -317,7 +320,7 @@ function tabs(){tabs0();if(LIVE)liveTabs()}
 function tabs0(){const t=role=="T"?TABS.concat([["p","Progress",""]]):TABS;if(!t.some(x=>x[0]==tab))tab=t[0][0];const ci=t.findIndex(x=>x[0]==tab);
  $("tabs").innerHTML=t.map((x,i)=>`<button data-t="${x[0]}" class="${i==ci?"on":i<ci?"done":""}"><i></i><span>${x[1]}${x[2]?` · ${x[2]} min`:""}</span></button>`).join("");
  const nb=$("nb");nb.style.display=ci<t.length-1&&t[ci][0]!="h"?"":"none";$("nbT").textContent=`${ci+1} / ${t.length} · ${t[ci][1]}`;$("nbB").dataset.next=ci<t.length-1?t[ci+1][0]:""}
-function draw(){tabs();const f=(role=="T"?{v:tVocab,w:tFirst,g:pres,r:tRead,m:tFix,n:tAgain,h:tFinish,p:prog}:{v:vocab,w:first,g:gram,r:reading,m:fix,n:again,h:finish})[tab],html=(LT?liveStrip():"")+f();if(!(role=="T"&&tab=="g"&&gKeep(html)))$("app").innerHTML=html;if(role=="S"&&tab=="r"&&(S.rs||0)==1)rT();if(role=="S"&&tab=="v"){const q=$("vzI");if(q)q.focus({preventScroll:true})}if(role=="T"&&T.scroll){const m=document.querySelector("#app mark.pf");if(m)m.scrollIntoView({block:"center",behavior:"smooth"});T.scroll=0}}
+function draw(){tabs();const f=(role=="T"?{v:tVocab,w:tFirst,k:tPaper,g:pres,r:tRead,m:tFix,n:tAgain,h:tFinish,p:prog}:{v:vocab,w:first,k:paper,g:gram,r:reading,m:fix,n:again,h:finish})[tab],html=(LT?liveStrip():"")+f();if(!(role=="T"&&tab=="g"&&gKeep(html)))$("app").innerHTML=html;if(role=="S"&&tab=="r"&&(S.rs||0)==1)rT();if(role=="S"&&tab=="v"){const q=$("vzI");if(q)q.focus({preventScroll:true})}if(role=="T"&&T.scroll){const m=document.querySelector("#app mark.pf");if(m)m.scrollIntoView({block:"center",behavior:"smooth"});T.scroll=0}}
 let T={rs:0,pf:0,ans:{},ex:{},ua:{},hs:-1,va:0};try{T=Object.assign(T,JSON.parse(localStorage.getItem("b2d1a_t")||"{}"))}catch(e){}
 const saveT=()=>{try{localStorage.setItem("b2d1a_t",JSON.stringify(T))}catch(e){}};
 const MOCK_TF=[55,85,40,62,70,48,90,52,45];
@@ -419,6 +422,8 @@ function wchk(t){t=t||"";const tips=[];
 const HLRE=()=>new RegExp("(\\bwhether\\b|\\bdepends? (?:\\w+ )?on\\b|\\bit is (?:\\w+ ){1,2}that\\b|"+KW.map(k=>k[1].source.replace(/\((?!\?)/g,"(?:")+"\\w*").join("|")+")","gi");
 const whl=t=>esc(t).replace(HLRE(),"<mark>$1</mark>");
 const wLock=()=>LIVE&&!LT?PI(curPart())>PI("w"):!!S.w1S;
+function paper(){return `<div class="card"><div class="qk">On paper</div><h2>Put your phone away</h2><p>Now you work on paper. You need your phone again for writing.</p></div>`}
+function tPaper(){let t=0;return `<div class="card"><div class="qk">On paper</div><h2>Nothing to press here</h2><p>Give out the paper. Students put their phones away.</p><table><tr><th>Minutes</th><th>Part</th></tr>${PAPER.map(x=>{const a=t;t+=x[1];return `<tr><td>${a}–${t}</td><td><b>${x[0]}</b></td></tr>`}).join("")}</table><p class="mut">When you finish, press the button at the top for Write again.</p></div>`}
 function first(){const t=S.w1||"",lock=wLock();return `<div class="card"><div class="qk">First paragraph</div><div class="wq">${WQ}</div><p class="mut">${W1R} You will write it again at the end of the lesson and see the difference.</p>
 ${lock?`<div class="wp">${t?esc(t):"You have no first paragraph. That's OK, go on with the class."}</div>`:`<textarea class="wt" id="w1" maxlength="4000" spellcheck="false" autocorrect="off" autocomplete="off" placeholder="Write here…">${esc(t)}</textarea>`}
 <div class="wc"><span id="w1N">${wn(t)} words</span><span>${lock?"Saved ✓":"Saved automatically"}</span></div>
@@ -443,10 +448,11 @@ function tAgain(){const a=WS(),c=a.map(x=>[x,wchk(x.b)]),st=c.filter(x=>x[1].n>=
 ${T.md?`<div class="wp" style="margin-top:10px">${whl(WMODEL)}</div>`:""}</div>
 <div class="card"><h3 style="margin-top:0">Before and after</h3><p class="mut">Press a name to see both paragraphs side by side. ✓ means the pattern is there, not that the grammar is correct.</p>
 ${c.map(([x,k])=>`<button class="wst" data-two="${x.k}"><b>${esc(x.n)}</b><span class="s">${wn(x.a)} → ${k.n} words</span>${y(k.a,"Whether")}${y(k.b,"It is … that")}${y(k.ws.length>=4,k.ws.length+" new words")}</button>${T.two==x.k?`<div class="wcmp"><div><h3>Before</h3><div class="wp">${x.a?esc(x.a):"Nothing written."}</div></div><div><h3>After</h3><div class="wp">${x.b?whl(x.b):"Nothing yet."}</div></div></div>${k.tips.map(t=>`<div class="wtip">🔎 ${t}</div>`).join("")}<div class="row"><button class="btn g sm" data-tws="${x.k}">🖥 Show on screen (no name)</button></div>`:""}`).join("")||`<p class="mut">No students yet.</p>`}</div>`}
-function finish(){const a=wchk(S.w1),b=wchk(S.w2),o=(k,v,l)=>`<button class="${S[k]==v?"on":""}" data-xk="${k}" data-xv="${v}">${l}</button>`;return `<div class="card"><h2>Your day in numbers</h2><div class="xs"><div><b>${S.rd?rScore()+" / "+NQ:"—"}</b>Reading</div><div><b>${a.n} → ${b.n}</b>words in your paragraph</div><div><b>${a.ws.length} → ${b.ws.length}</b>new words used</div></div></div>
+function finish(){const a=wchk(S.w1),b=wchk(S.w2),o=(k,v,l)=>`<button class="${S[k]==v?"on":""}" data-xk="${k}" data-xv="${v}">${l}</button>`;return `<div class="card"><h2>Your day in numbers</h2><div class="xs"><div><b>${S.xr!=null&&S.xr!==""?S.xr+" / "+NQ:"—"}</b>Reading</div><div><b>${a.n} → ${b.n}</b>words in your paragraph</div><div><b>${a.ws.length} → ${b.ws.length}</b>new words used</div></div></div>
 <div class="card"><h2>Homework before Day 2</h2><table><tr><th>Task</th><th>Time</th></tr><tr><td><b>20 phrases for Day 2</b> (listening and speaking)</td><td>15 min</td></tr><tr><td><b>Personal Drill</b> from your mistakes today</td><td>20 min</td></tr></table><p class="mut">Notes on your two paragraphs will come to your kabinet.</p></div>
-<div class="card"><h2>Tell your teacher</h2><p style="margin:0">Today's lesson was…</p><div class="xo">${o("xe","easy","too easy")}${o("xe","ok","just right")}${o("xe","hard","too hard")}</div><p style="margin:0">Will it help you in IELTS?</p><div class="xo">${o("xu","yes","yes, a lot")}${o("xu","bit","a little")}${o("xu","no","not really")}</div><p style="margin:0 0 6px">What question do you still have?</p><textarea id="xt" maxlength="600" placeholder="Write here… (optional)">${esc(S.xt||"")}</textarea></div>`}
-function tFinish(){const a=WS(),c=(k,v)=>a.filter(x=>x.S[k]==v).length,q=a.filter(x=>x.S.xt);return `<div class="card"><h2>What students say</h2><p>Today's lesson was…</p><div class="xs"><div><b>${c("xe","easy")}</b>too easy</div><div><b>${c("xe","ok")}</b>just right</div><div><b>${c("xe","hard")}</b>too hard</div></div><p>Will it help you in IELTS?</p><div class="xs"><div><b>${c("xu","yes")}</b>yes, a lot</div><div><b>${c("xu","bit")}</b>a little</div><div><b>${c("xu","no")}</b>not really</div></div>
+<div class="card"><h2>Tell your teacher</h2><p style="margin:0">Your reading score (from your paper)</p><div class="xo xsc">${[...Array(NQ+1).keys()].map(n=>o("xr",String(n),n)).join("")}</div><p style="margin:0">Today's lesson was…</p><div class="xo">${o("xe","easy","too easy")}${o("xe","ok","just right")}${o("xe","hard","too hard")}</div><p style="margin:0">Will it help you in IELTS?</p><div class="xo">${o("xu","yes","yes, a lot")}${o("xu","bit","a little")}${o("xu","no","not really")}</div><p style="margin:0 0 6px">What question do you still have?</p><textarea id="xt" maxlength="600" placeholder="Write here… (optional)">${esc(S.xt||"")}</textarea></div>`}
+function tFinish(){const a=WS(),c=(k,v)=>a.filter(x=>x.S[k]==v).length,q=a.filter(x=>x.S.xt);return `<div class="card"><h2>Reading scores</h2>${(r=>r.length?`<p><b>Average ${(r.reduce((t,x)=>t+ +x.S.xr,0)/r.length).toFixed(1)} / ${NQ}</b></p>${r.map(x=>`<div class="fxa"><b>${esc(x.n)}</b> ${esc(x.S.xr)} / ${NQ}</div>`).join("")}`:`<p class="mut">Students choose their score on this page. No scores yet.</p>`)(a.filter(x=>x.S.xr!=null))}</div>
+<div class="card"><h2>What students say</h2><p>Today's lesson was…</p><div class="xs"><div><b>${c("xe","easy")}</b>too easy</div><div><b>${c("xe","ok")}</b>just right</div><div><b>${c("xe","hard")}</b>too hard</div></div><p>Will it help you in IELTS?</p><div class="xs"><div><b>${c("xu","yes")}</b>yes, a lot</div><div><b>${c("xu","bit")}</b>a little</div><div><b>${c("xu","no")}</b>not really</div></div>
 <h3>Their questions</h3>${q.map(x=>`<div class="wp" style="margin-top:8px"><b>${esc(x.n)}:</b> ${esc(x.S.xt)}</div>`).join("")||`<p class="mut">No questions yet.</p>`}</div>
 <div class="card"><h2>Homework before Day 2</h2><p>1. 20 phrases for Day 2 (15 min)<br>2. Personal Drill from today's mistakes (20 min)</p></div>`}
 const scP=(h,t)=>`<div style="flex:1;background:rgba(255,255,255,.16);border-radius:20px;padding:20px"><b>${h}</b><p style="font-size:.8em;line-height:1.4;margin:.4em 0 0;white-space:pre-wrap">${t}</p></div>`;
@@ -513,7 +519,7 @@ function fixClick(d){const o=FX();
  else if(d.tc1)copyText(WS().map(x=>x.a.trim()).filter(Boolean).map((x,i)=>`${i+1}. ${x}`).join("\n\n"));
  else return false;
  return true}
-function prog(){if(LIVE)return progLive();const st=["Write","Quiz","Grammar","Reading","Fix mistakes","Write again"];return `<div class="card"><h2>Who is where</h2><p class="mut">Which part each student has finished, with results.</p><div class="scroll"><table><tr><th>Student</th>${st.map(s=>`<th>${s}</th>`).join("")}</tr>${ST.map((n,i)=>`<tr><td>${esc(n)}</td>${st.map((s,j)=>{const v=(i*7+j*3)%10;return `<td>${j>i%6+1?"<span class=mut>—</span>":j==3?(6+v%7)+"/13":j==1?(12+v%8)+"/20":"✓"}</td>`}).join("")}</tr>`).join("")}</table></div></div>`}
+function prog(){if(LIVE)return progLive();const st=["Write","Quiz","On paper","Write again"];return `<div class="card"><h2>Who is where</h2><p class="mut">Which part each student has finished, with results.</p><div class="scroll"><table><tr><th>Student</th>${st.map(s=>`<th>${s}</th>`).join("")}</tr>${ST.map((n,i)=>`<tr><td>${esc(n)}</td>${st.map((s,j)=>{const v=(i*7+j*3)%10;return `<td>${j>i%6+1?"<span class=mut>—</span>":j==1?(12+v%8)+"/20":"✓"}</td>`}).join("")}</tr>`).join("")}</table></div></div>`}
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(!b)return;tab=b.dataset.t;draw();scrollTo(0,0)});
 ["rS","rT"].forEach(id=>$(id).addEventListener("click",()=>{role=id=="rS"?"S":"T";$("rS").classList.toggle("on",role=="S");$("rT").classList.toggle("on",role=="T");draw()}));
 // The teacher view holds all the answers, so on the site only the signed-in teacher can open it
@@ -704,9 +710,10 @@ body.scrm{touch-action:manipulation;-webkit-user-select:none;user-select:none}
   else if(curPart()=="g"){k="gp";if(!$("gpS")){inn.innerHTML=`<div id="gpS">${gPages()}</div>`;const g=$("gpS");g.addEventListener("scroll",()=>{gSend(g);redraw()},{passive:true});if(RINK._gp)gApply(g,RINK._gp);else gSet(g)}}
   else if(curPart()=="v"){const z=vzSt();k="vz:"+z.ph+":"+z.i+":"+(z.ti||0);inn.innerHTML=vzScreen()}
   else if(curPart()=="m"){const o=FX();k="fx:"+((o.l[o.i]||{}).k||"");inn.innerHTML=fxScreen()}
+  else if(curPart()=="k"){k="p:k";inn.innerHTML=`<div class="partS"><b>On paper</b><p class="scR">Phones away. Work with your paper.</p></div>`}
   else{const t=TABS[PI(curPart())]||["","Lesson"];k="p:"+curPart();inn.innerHTML=`<div class="partS"><div class="mut">${esc(SESS?SESS.title||"":"")}</div><b>${t[1]}</b>${"wn".includes(curPart())?`<p class="scQ">${WQ}</p><p class="scR">${curPart()=="w"?W1R:W2R}</p>`:""}<div class="tmr" id="ptm">${partClock()}</div></div>`}
   {const fm=curPart()=="m"&&!wb&&!(SESS&&SESS.scr)&&FX().l.length,on=FX().rv,rb=$("tbRv");rb.style.display=fm?"":"none";rb.textContent=on?"🙈 Hide answer":"✅ Show answer";rb.classList.toggle("on",on)}shrink();if(k!==key){key=k;redraw()}}
- setInterval(()=>{const p=$("ptm");if(p)p.textContent=partClock();$("stgTm").textContent=""},1000);
+ setInterval(()=>{const p=$("ptm");if(p){const t=TABS[PI(curPart())],over=SESS&&SESS.partAt&&"wn".includes(curPart())&&CLS.now()-SESS.partAt>=t[2]*60000;p.textContent=over?"Time is up":partClock()}$("stgTm").textContent=""},1000);
  let lastR="";CLS.db.ref("sessions/"+SID).on("value",s=>{SESS=s.val();if(!SESS){$("stgIn").innerHTML="<div class='partS'><b>No lesson</b></div>";return}
   if(SESS.state=="closed"){$("stgIn").innerHTML="<div class='partS'><b>Thank you! 👋</b></div>";return}
   L={i:SESS.sl&&SESS.sl.i||0}
@@ -739,8 +746,9 @@ const VZ=[
 const VZLIM=25000,VZT=5;
 const vzNow=()=>LIVE&&window.CLS?CLS.now():Date.now();
 let DZ=null,VZDK=null,VZD="";// demo state (no live lesson); what the student is typing now
-let VZAU=false;try{VZAU=localStorage.getItem("lq_auto")=="1"}catch(e){}
-const VZAUT={r:7000};// auto mode: show the answer 7 s, then the next word
+let VZAU=true;try{VZAU=localStorage.getItem("b2_auto")!="0"}catch(e){}
+// auto mode (on at first): start, answer, next word, partner part and "On paper" follow by themselves, in ms
+const VZAUT={l:8000,r:7000,t:10000,tr:30000,e:15000};let vzRan=false;
 let vzPh="",vzPhAt=0,vzKT=0;
 function vzSt(){return LIVE?(SESS&&SESS.vz)||{ph:"l"}:(DZ||{ph:"l",r:1})}
 const vzN=t=>norm(String(t||"")).toLowerCase().replace(/[-–]/g," ").replace(/[^a-z' ]/g,"").replace(/\s+/g," ").trim();
@@ -773,18 +781,25 @@ function vzAdv(){const z=vzSt();if(Date.now()-vzKT<600)return;vzKT=Date.now();
  if(z.ph=="l")vzGo("start");else if(z.ph=="q")vzGo("r");else if(z.ph=="r")vzGo(z.i>=VZ.length-1?"t":"next");else if(z.ph=="t")vzGo(!z.rv?"tr":z.ti<z.t.length-1?"tn":"e")}
 const vzLeft=z=>Math.max(0,VZLIM-(vzNow()-(z.at||vzNow())));
 function vzSubmit(){const z=vzSt(),t=VZD.trim();if(z.ph!="q"||!t)return;if(!S.vz||S.vz.r!=z.r)S.vz={r:z.r,a:{}};if(S.vz.a[z.i]!=null)return;S.vz.a[z.i]=t.slice(0,60);VZD="";save();draw()}
-function vzTick(){const z=vzSt(),k=(z.r||0)+":"+z.i+":"+z.ph;if(k!==vzPh){vzPh=k;vzPhAt=Date.now()}
+function vzTick(){const z=vzSt(),k=[LIVE?curPart():"",z.r||0,z.i,z.ph,z.ti,z.rv].join(":");if(k!==vzPh){vzPh=k;vzPhAt=Date.now()}
  const lead=LT||(!LIVE&&(role=="T"||z.ph=="q"));
- if(VZAU&&(LT||(!LIVE&&role=="T"))&&z.ph=="r"&&Date.now()-vzPhAt>VZAUT.r){vzPhAt=Date.now()+60000;vzGo(z.i>=VZ.length-1?"t":"next");return}
+ if(VZAU&&(LT?SESS&&curPart()=="v":!LIVE&&role=="T"&&z.ph!="l")){const w=VZAUT[z.ph=="t"&&z.rv?"tr":z.ph];if(w&&Date.now()-vzPhAt>w){vzPhAt=Date.now()+60000;
+  if(z.ph=="l")vzGo("start");
+  else if(z.ph=="r")vzGo(z.i>=VZ.length-1?"t":"next");
+  else if(z.ph=="t"){vzRan=true;vzGo(!z.rv?"tr":z.ti<z.t.length-1?"tn":"e")}
+  else if(z.ph=="e"&&LT&&vzRan){vzRan=false;toPart("k")}
+  return}}
  if(z.ph!="q")return;const l=vzLeft(z),t=$("vzT"),bar=$("vzBar");if(t)t.textContent=Math.ceil(l/1000);if(bar)bar.style.width=l/VZLIM*100+"%";
  if(role=="S"&&!SCR&&l<=0&&VZD.trim())vzSubmit();
  if(lead){const pl=vzPlayers(),na=pl.filter(p=>p.a[z.i]!=null).length,c=$("vzN");if(c)c.textContent=na+" / "+pl.length;
   if(LT&&z.na!==na)CLS.db.ref("sessions/"+SID+"/vz/na").set(na);
   if(pl.length&&na>=pl.length){if(!vzTick.w)vzTick.w=setTimeout(()=>{vzTick.w=0;const y=vzSt();if(y.ph=="q"&&y.i==z.i)vzGo("r")},900)}
   else if(l<=0&&vzNow()-z.at>VZLIM+1500)vzGo("r")}}
-setInterval(vzTick,250);
+// The teacher's page is often behind the big-screen window, and browsers slow down timers in hidden pages.
+// A worker keeps ticking there, so the quiz does not stop.
+(()=>{if(LT)try{const w=new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),250)"],{type:"text/javascript"})));w.onmessage=vzTick;w.onerror=()=>setInterval(vzTick,250);return}catch(e){}setInterval(vzTick,250)})();
 document.addEventListener("change",e=>{const fk=e.target.dataset&&e.target.dataset.fxe;if(fk){const o=FX();fxSet({l:o.l.map(x=>x.k==fk?Object.assign({},x,{r:e.target.value.trim()}):x),i:o.i,rv:o.rv});return}
- if(e.target.id!="vzAu")return;VZAU=e.target.checked;try{localStorage.setItem("lq_auto",VZAU?"1":"0")}catch(x){}vzPhAt=Date.now();e.target.blur()});
+ if(e.target.id!="vzAu")return;VZAU=e.target.checked;try{localStorage.setItem("b2_auto",VZAU?"1":"0")}catch(x){}vzPhAt=Date.now();e.target.blur()});
 addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="vzI"){e.preventDefault();vzSubmit();return}if(SCR||role!="T"||tab!="v"||busyInput())return;
  if(e.key==" "||e.key=="ArrowRight"||e.key=="PageDown"){e.preventDefault();vzAdv()}});
 const vzGap=(i,ans)=>esc(VZ[i][1]).replace("______",ans?`<span class="hl">${esc(VZ[i][2][0])}</span>`:`<span class="vzgap">${esc(vzHint(i))}</span>`);
@@ -809,7 +824,7 @@ function tVocab(){const z=vzSt(),pl=vzPlayers(),n=VZ.length;let btn,body;
  else{btn=`<button class="btn" data-vzg="start">▶ Start quiz</button>`;body=`<p>1. Students read a new sentence and <b>type the word from memory</b>. They see the first letters and the meaning.<br>2. The ${VZT} hardest words come back, and students <b>use them with a partner</b>.</p>`}
  const st=z.ph=="l"?"":`<div class="card"><h2>Words students know</h2>${[...Array(z.ph=="q"?z.i:z.i+1).keys()].map(i=>[i,vzStat(pl,i)]).sort((a,b)=>a[1].ok-b[1].ok).map(([i,d])=>`<div class="dr vzr"><span>${esc(W[VZ[i][0]][0])}</span><span class="bar"><div style="width:${d.n?d.ok/d.n*100:0}%"></div></span><b>${d.ok}/${d.n}</b></div>`).join("")||`<p class="mut">After the first word, results appear here.</p>`}</div>
 <div class="card"><h2>Students</h2>${pl.map(p=>[p,VZ.filter((x,i)=>vzOK(i,p.a[i])==2).length]).sort((a,b)=>a[1]-b[1]).map(([p,c])=>`<div class="fxa"><b>${esc(p.n)}</b> ${c} / ${z.ph=="q"?z.i:z.i+1}</div>`).join("")||`<p class="mut">No students yet.</p>`}</div>`;
- return `<div class="card"><div class="row" style="justify-content:space-between;margin:0 0 10px"><h2 style="margin:0">Vocabulary quiz</h2><div class="row" style="margin:0">${btn}${z.ph!="l"?`<button class="btn g sm" data-vzg="l">Reset</button>`:""}${LIVE?`<button class="btn g sm" id="pFull">🖥 Big screen</button>`:""}<label class="vzau"><input type="checkbox" id="vzAu" ${VZAU?"checked":""}> Auto</label></div></div>${body}<p class="mut" style="margin:10px 0 0">Space or → = next step. Auto: 7 seconds after each answer, the next word starts by itself.</p></div>${st?`<div class="grid2">${st}</div>`:""}
+ return `<div class="card"><div class="row" style="justify-content:space-between;margin:0 0 10px"><h2 style="margin:0">Vocabulary quiz</h2><div class="row" style="margin:0">${btn}${z.ph!="l"?`<button class="btn g sm" data-vzg="l">Reset</button>`:""}${LIVE?`<button class="btn g sm" id="pFull">🖥 Big screen</button>`:""}<label class="vzau"><input type="checkbox" id="vzAu" ${VZAU?"checked":""}> Auto</label></div></div>${body}<p class="mut" style="margin:10px 0 0">With Auto on, the quiz runs by itself: you don't need to press anything. Turn Auto off to stop and explain; then Space or → is the next step.</p></div>${st?`<div class="grid2">${st}</div>`:""}
 <div class="card"><details><summary style="cursor:pointer;font-weight:700">All 20 words</summary><table class="vtab" style="margin-top:8px"><tr><th>Word</th><th>Meaning (Uzbek)</th><th>Example</th></tr>${W.map(w=>`<tr><td><b>${esc(w[0])}</b></td><td>${esc(w[1])}</td><td class="mut">${esc(w[2])}</td></tr>`).join("")}</table></details></div>`}
 // student
 function vocab(){const z=vzSt(),my=vzMine(S),bt=(p,l)=>LIVE?"":`<div class="row"><button class="btn" data-vzg="${p}">${l}</button></div>`;let h;
@@ -836,21 +851,22 @@ function liveStrip(){if(!SESS)return `<div class="card"><b>Connecting…</b></di
  const pl=(+t[2]||0)*60,el=SESS.partAt?(CLS.now()-SESS.partAt)/1000:0,over=pl&&el>pl;
  const wait=on.filter(x=>!(x.S.dn&&x.S.dn[p]));const nx=TABS[pi+1];
  const ti=PI(tab),away=ti>=0&&tab!=p;
- const btn=away?`<button class="lvN" id="lvNext" data-go="${tab}">Move class to ${TABS[ti][1]} ▶</button>`:nx?`<button class="lvN" id="lvNext" data-go="${nx[0]}">Next part for all: ${nx[1]} ▶</button>`:"";
+ const btn=away?`<button class="lvN" id="lvNext" data-go="${tab}">Move class to ${TABS[ti][1]} ▶</button>`:nx?`<button class="lvN" id="lvNext" data-go="${nx[0]}">Next: ${nx[1]} ▶</button>`:"";
  return `<div class="card lvs"><div class="lvTop"><div class="lvL"><div class="mut sm">🟢 LIVE · ${esc(SESS.title||"")}</div><div class="lvP">${t[1]} <span class="${over?"ov":"tm"}">${mmss(el)}</span>${pl?`<span class="pl"> / ${mmss(pl)}</span>`:""}</div><div class="mut sm">Lesson ${lessonClock()} · ${on.length} student${on.length==1?"":"s"} online</div></div>
-<div class="lvR"><div class="lvc"><b>${dn.length}/${on.length}</b><span>done</span></div>${btn}</div></div>
-${wait.length?`<div class="lvw">${wait.map(x=>`<span class="${over?"late":""}">${esc(x.n)}${over?` · ${Math.ceil((el-pl)/60)} min over`:""}${x.part&&x.part!=p?` <i>(${esc((TABS[PI(x.part)]||[0,"?"])[1])})</i>`:""}</span>`).join("")}</div>`:on.length?`<div class="lvw"><span class="ok">Everyone is done ✓</span></div>`:`<p class="mut sm" style="margin:10px 0 0">No students yet. They join with the usual class button.</p>`}</div>`}
+<div class="lvR">${"vk".includes(p)?"":`<div class="lvc"><b>${dn.length}/${on.length}</b><span>done</span></div>`}${btn}</div></div>
+${"vk".includes(p)?"":wait.length?`<div class="lvw">${wait.map(x=>`<span class="${over?"late":""}">${esc(x.n)}${over?` · ${Math.ceil((el-pl)/60)} min over`:""}${x.part&&x.part!=p?` <i>(${esc((TABS[PI(x.part)]||[0,"?"])[1])})</i>`:""}</span>`).join("")}</div>`:on.length?`<div class="lvw"><span class="ok">Everyone is done ✓</span></div>`:`<p class="mut sm" style="margin:10px 0 0">No students yet. They join with the usual class button.</p>`}</div>`}
 function progLive(){const st=studs(),pp=TABS.filter(x=>x[0]!="h");return `<div class="card"><h2>Who is where</h2><p class="mut">✓ = pressed "I'm done" for that part. Green dot = online now.</p><div class="scroll"><table><tr><th>Student</th><th>Now on</th>${pp.map(x=>`<th>${x[1]}</th>`).join("")}</tr>${st.map(x=>`<tr><td>${x.on?"🟢":"⚪"} ${esc(x.n)}</td><td>${esc((TABS[PI(x.part)]||[0,"—"])[1])}</td>${pp.map(t=>`<td>${x.S.dn&&x.S.dn[t[0]]?"✓":"<span class=mut>—</span>"}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="9" class="mut">No students yet.</td></tr>`}</table></div></div>`}
 function liveTabs(){const nb=$("nb"),B=$("nbB"),p=curPart(),pi=PI(p);delete B.dataset.go;delete B.dataset.next;nb.style.display="";
  if(LT){nb.style.display="none";return;const ti=PI(tab);if(ti>=0&&tab!=p){$("nbT").textContent=`Class is on: ${TABS[pi][1]} · ⏱ ${partClock()}`;B.textContent=`Move class to ${TABS[ti][1]} ▶`;B.dataset.go=tab}
   else if(ti<0){$("nbT").textContent=`Class is on: ${TABS[pi][1]}`;B.textContent=`Back to ${TABS[pi][1]}`;B.dataset.back=p}
   else{delete B.dataset.back;$("nbT").textContent=`${TABS[pi][1]} · ⏱ ${partClock()}`;if(pi<TABS.length-1){B.textContent=`Next part for all: ${TABS[pi+1][1]} ▶`;B.dataset.go=TABS[pi+1][0]}else{nb.style.display="none"}}return}
  document.querySelectorAll("#tabs button[data-t]").forEach(b=>{const i=PI(b.dataset.t);if(i>pi){b.disabled=true;b.style.opacity=.35}});
- if(p=="v"&&tab=="v"){nb.style.display="none";return}// quiz: the teacher moves everyone on, no "I'm done"
+ if("vk".includes(p)&&tab==p){nb.style.display="none";return}// quiz: the teacher moves everyone on, no "I'm done"
  if(tab!=p){$("nbT").textContent="You are looking back.";B.textContent=`Go to ${TABS[pi][1]} →`;B.dataset.go=p;return}
  const d=S.dn&&S.dn[p];$("nbT").textContent=`${NAME?NAME+" · ":""}${TABS[pi][1]} · ⏱ ${partClock()}`;B.textContent=d?"✓ Done. Wait for your teacher":"✅ I'm done";B.disabled=!!d}
+function toPart(p){CLS.db.ref("sessions/"+SID).update({part:p,partAt:firebase.database.ServerValue.TIMESTAMP});tab=p;draw();scrollTo(0,0)}
 function liveNext(B){const d=Object.assign({},B.dataset);
- if(LT){if(d.back){tab=d.back;draw();scrollTo(0,0);return}if(!d.go)return;CLS.db.ref("sessions/"+SID).update({part:d.go,partAt:firebase.database.ServerValue.TIMESTAMP});tab=d.go;draw();scrollTo(0,0);return}
+ if(LT){if(d.back){tab=d.back;draw();scrollTo(0,0);return}if(!d.go)return;toPart(d.go);return}
  if(d.go){tab=d.go;draw();scrollTo(0,0);return}
  S.dn=S.dn||{};S.dn[curPart()]=1;save();draw()}
 let lastPart=null,lastSl="",lastCnt="",lastVz="",lastFx="",lastVzc=null,rdT=0;
