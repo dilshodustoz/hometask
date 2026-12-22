@@ -785,13 +785,13 @@ body.scrm{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 const VZ=[
 [3,"The museum has a new lift, so it is now ______ to people in wheelchairs.",["accessible"],"accessible <b>to</b> somebody","Which places in your town are not accessible to everyone?"],
 [7,"I put my phone in another room because it is my biggest ______.",["distraction"],"a distraction <b>from</b> your work","What is your biggest distraction when you study at home?"],
-[13,"Many teachers earn little, so they give private lessons to ______ their income.",["supplement"],"supplement = add to it, not replace it","How do students in your city supplement their income?"],
-[4,"Rents are so high that few young families can find ______ housing.",["affordable"],"affordable ≠ free","What was affordable five years ago but is expensive now?"],
+[13,"Many teachers earn little, so they give private lessons to ______ their income.",["supplement"],"supplement your income / your diet / your lessons","How do students in your city supplement their income?"],
+[4,"Rents are so high that few young families can find ______ housing.",["affordable"],"affordable housing / prices / education","What was affordable five years ago but is expensive now?"],
 [9,"Video calls are fine, but babies need ______ with their parents.",["face-to-face interaction"],"interaction <b>with</b> somebody","When is face-to-face interaction better than a message?"],
 [5,"Getting up at 5 a.m. to study every day takes a lot of ______.",["self-discipline"],"No <b>a</b>: it is uncountable","When do you need the most self-discipline?"],
 [19,"Please check all the doors to ______ that nobody can get in.",["ensure"],"ensure <b>that</b> + sentence","How do you ensure that you don't forget new words?"],
 [1,"I pause the video and take notes, because I like to study ______.",["at my own pace"],"at <b>my / your / their</b> own pace","What do you prefer to do at your own pace?"],
-[14,"If parents argue with a teacher in front of the class, they ______ the teacher's authority.",["undermine"],"undermine = make it weaker, slowly","What can undermine a teacher's authority?"],
+[14,"If parents argue with a teacher in front of the class, they ______ the teacher's authority.",["undermine"],"undermine somebody's authority / confidence / trust","What can undermine a teacher's authority?"],
 [8,"He had to ______ of university because he couldn't pay the fees.",["drop out"],"drop out <b>of</b> university","Why do some students drop out of university?"],
 [17,"The new metro line will ______ to jobs in the city centre.",["widen access"],"widen access <b>to</b> something","How can we widen access to good schools in villages?"],
 [2,"My job has no fixed hours, and I love that ______.",["flexibility"],"adjective: <b>flexible</b>","Which job gives people the most flexibility?"],
@@ -799,8 +799,8 @@ const VZ=[
 [15,"For short trips, the bicycle is ______ to the car.",["a genuine alternative","genuine alternative"],"a genuine alternative <b>to</b> something","Is the bus a genuine alternative to a car in your town?"],
 [10,"Many old people who live alone suffer from ______.",["isolation"],"adjective: <b>isolated</b>","Who suffers more from isolation: the young or the old?"],
 [12,"The two schools use different methods, but their ______ are the same: most students pass.",["learning outcomes"],"Usually plural: outcome<b>s</b>","What improves learning outcomes more: a good teacher or more homework?"],
-[18,"A fast train could completely ______ this quiet little town.",["transform"],"transform = change it completely","What has transformed your city in the last ten years?"],
-[0,"When the school was closed because of snow, ______ kept the lessons going.",["remote learning"],"remote = from a distance","Did remote learning work well for you? Why?"],
+[18,"A fast train could completely ______ this quiet little town.",["transform"],"transform a city / a life / education","What has transformed your city in the last ten years?"],
+[0,"When the school was closed because of snow, ______ kept the lessons going.",["remote learning"],"also: remote work, a remote village","Did remote learning work well for you? Why?"],
 [16,"Wearing the team shirt gives fans ______.",["a sense of belonging","sense of belonging"],"a sense of belonging <b>to</b> a group","Where do you feel a sense of belonging?"],
 [6,"The teacher speaks so fast that I can't ______ her.",["keep up with"],"keep up <b>with</b> somebody or something","What is hard for you to keep up with: the news, fashion or your lessons?"]];
 const VZLIM=25000,VZT=5;
@@ -815,7 +815,9 @@ function lev(a,b){let p=Array.from({length:b.length+1},(x,i)=>i);for(let i=1;i<=
 // 2 = right, 1 = right word, wrong spelling, 0 = wrong or empty
 function vzOK(i,t){const v=vzN(t);if(!v)return 0;const a=VZ[i][2].map(vzN);if(a.includes(v))return 2;return a.some(x=>x.length>5&&lev(x,v)<=(x.length>11?2:1))?1:0}
 const vzHint=i=>VZ[i][2][0].split(" ").map(w=>w.split("-").map(p=>p[0]+"…").join("-")).join(" ");
-const vzUz=i=>W[VZ[i][0]][1];
+// simple English meanings, in the order of W (Uzbek stays only in the word lists for home)
+const VEN=["studying from a distance, usually online","as fast or as slowly as you like","freedom to change your times or plans","easy to reach, enter or use","not too expensive for most people","the ability to make yourself work","stay at the same speed or level as somebody","something that takes your attention away","leave a course before the end","talking and being together in person","being alone, without contact with other people","practical, learning by doing","what students know or can do after a course","add something extra to","slowly make weaker","another choice that is really as good","the feeling that you are part of a group","let more people reach or use something","change completely","make certain"];
+const vzEn=i=>VEN[VZ[i][0]];
 const vzMine=X=>{const z=vzSt();return X.vz&&X.vz.r==z.r?X.vz.a||{}:{}};
 function vzPlayers(){const z=vzSt();if(LIVE)return studs().filter(x=>x.on||(x.S.vz&&x.S.vz.r==z.r)).map(x=>({k:x.k,n:x.n,a:vzMine(x.S)}));
  return vzBots().concat(role=="S"?[{k:"me",n:"You",a:vzMine(S)}]:[])}
@@ -855,13 +857,13 @@ addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="vzI"){e.preventD
 const vzGap=(i,ans)=>esc(VZ[i][1]).replace("______",ans?`<span class="hl">${esc(VZ[i][2][0])}</span>`:`<span class="vzgap">${esc(vzHint(i))}</span>`);
 const vzBarH=z=>`<div class="vztm"><div class="vzbarw"><i id="vzBar" style="width:${vzLeft(z)/VZLIM*100}%"></i></div><b id="vzT">${Math.ceil(vzLeft(z)/1000)}</b></div>`;
 const vzHd=z=>`<div class="qk">${z.ph=="t"?`Use the word · ${z.ti+1} / ${z.t.length}`:`Word ${z.i+1} / ${VZ.length}`}</div>`;
-const vzTalk=(i,rv)=>rv?`<div class="vzw">${esc(VZ[i][2][0])}</div><p class="vzask">Ask your partner. Use the word in your answer:</p><div class="wp fxw">${esc(VZ[i][4])}</div>`:`<p class="vzask">What was this word? Tell your partner.</p><div class="vzw">${esc(vzHint(i))}</div><div class="wp fxw">🇺🇿 ${esc(vzUz(i))}</div>`;
+const vzTalk=(i,rv)=>rv?`<div class="vzw">${esc(VZ[i][2][0])}</div><p class="vzask">Ask your partner. Use the word in your answer:</p><div class="wp fxw">${esc(VZ[i][4])}</div>`:`<p class="vzask">What was this word? Tell your partner.</p><div class="vzw">${esc(vzHint(i))}</div><div class="wp fxw">= ${esc(vzEn(i))}</div>`;
 // big screen
 function vzScreen(){const z=vzSt(),n=VZ.length,wrap=(p,num,w,b)=>`<div class="sx"><div class="sxTop"><span class="sxK">${p}</span><span class="sxN">${num}</span></div><div class="sxPg"><i style="width:${w}%"></i></div>${b}</div>`;
- if(z.ph=="q")return wrap("Vocabulary quiz",`${z.i+1} / ${n}`,(z.i+1)/n*100,`<h2 class="sxT">${vzGap(z.i)}</h2><div class="sxSrc">🇺🇿 ${esc(vzUz(z.i))}</div><div class="vzSt"><b id="vzT">${Math.ceil(vzLeft(z)/1000)}</b><span>Type the missing word on your phone</span></div>`);
+ if(z.ph=="q")return wrap("Vocabulary quiz",`${z.i+1} / ${n}`,(z.i+1)/n*100,`<h2 class="sxT">${vzGap(z.i)}</h2><div class="sxSrc">= ${esc(vzEn(z.i))}</div><div class="vzSt"><b id="vzT">${Math.ceil(vzLeft(z)/1000)}</b><span>Type the missing word on your phone</span></div>`);
  if(z.ph=="r")return wrap("Vocabulary quiz",`${z.i+1} / ${n}`,(z.i+1)/n*100,`<h2 class="sxT">${vzGap(z.i,1)}</h2><div class="sxSrc">${VZ[z.i][3]}</div><div class="sxNote ok">${z.ok||0} of ${z.n||0} students knew it</div>`);
- if(z.ph=="t"){const i=z.t[z.ti];return wrap("Use the word",`${z.ti+1} / ${z.t.length}`,(z.ti+1)/z.t.length*100,z.rv?`<h2 class="sxT vzSw">${esc(VZ[i][2][0])}</h2><div class="sxNote say">Ask your partner. Use the word in your answer.</div><div class="sxSrc vzSq">${esc(VZ[i][4])}</div>`:`<h2 class="sxT vzSw">${esc(vzHint(i))}</h2><div class="sxSrc vzSq">🇺🇿 ${esc(vzUz(i))}</div><div class="sxNote">What was this word? Tell your partner.</div>`)}
- if(z.ph=="e")return wrap("Vocabulary quiz","",100,`<h2 class="sxT">Learn these again at home</h2><div class="sxSum vzSl">${(z.t||[]).map(i=>`<div class="sxTile"><b>${esc(W[VZ[i][0]][0])}</b><span>${esc(vzUz(i))}</span></div>`).join("")}</div>`);
+ if(z.ph=="t"){const i=z.t[z.ti];return wrap("Use the word",`${z.ti+1} / ${z.t.length}`,(z.ti+1)/z.t.length*100,z.rv?`<h2 class="sxT vzSw">${esc(VZ[i][2][0])}</h2><div class="sxNote say">Ask your partner. Use the word in your answer.</div><div class="sxSrc vzSq">${esc(VZ[i][4])}</div>`:`<h2 class="sxT vzSw">${esc(vzHint(i))}</h2><div class="sxSrc vzSq">= ${esc(vzEn(i))}</div><div class="sxNote">What was this word? Tell your partner.</div>`)}
+ if(z.ph=="e")return wrap("Vocabulary quiz","",100,`<h2 class="sxT">Learn these again at home</h2><div class="sxSum vzSl">${(z.t||[]).map(i=>`<div class="sxTile"><b>${esc(W[VZ[i][0]][0])}</b><span>${esc(vzEn(i))}</span></div>`).join("")}</div>`);
  return `<div class="partS"><b>Vocabulary quiz</b><p class="scR">${n} words from home. Read the sentence and type the missing word.</p></div>`}
 // teacher
 function tVocab(){const z=vzSt(),pl=vzPlayers(),n=VZ.length;let btn,body;
@@ -878,7 +880,7 @@ function tVocab(){const z=vzSt(),pl=vzPlayers(),n=VZ.length;let btn,body;
 <div class="card"><details><summary style="cursor:pointer;font-weight:700">All 20 words</summary><table class="vtab" style="margin-top:8px"><tr><th>Word</th><th>Meaning (Uzbek)</th><th>Example</th></tr>${W.map(w=>`<tr><td><b>${esc(w[0])}</b></td><td>${esc(w[1])}</td><td class="mut">${esc(w[2])}</td></tr>`).join("")}</table></details></div>`}
 // student
 function vocab(){const z=vzSt(),my=vzMine(S),bt=(p,l)=>LIVE?"":`<div class="row"><button class="btn" data-vzg="${p}">${l}</button></div>`;let h;
- if(z.ph=="q"){const a=my[z.i];h=`${vzHd(z)}<div class="vzqq">${vzGap(z.i)}</div><p class="mut">🇺🇿 ${esc(vzUz(z.i))}</p>${vzBarH(z)}${a!=null?`<div class="wp">Your answer: <b>${esc(a)}</b></div><p class="mut">Wait for the others.</p>`:`<form class="row" style="margin:0;flex-wrap:nowrap" onsubmit="return false"><input type="text" id="vzI" value="${esc(VZD)}" maxlength="60" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type the word…" aria-label="Missing word"><button type="button" class="btn" data-vzs="1">Send</button></form>`}`}
+ if(z.ph=="q"){const a=my[z.i];h=`${vzHd(z)}<div class="vzqq">${vzGap(z.i)}</div><p class="mut">= ${esc(vzEn(z.i))}</p>${vzBarH(z)}${a!=null?`<div class="wp">Your answer: <b>${esc(a)}</b></div><p class="mut">Wait for the others.</p>`:`<form class="row" style="margin:0;flex-wrap:nowrap" onsubmit="return false"><input type="text" id="vzI" value="${esc(VZD)}" maxlength="60" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type the word…" aria-label="Missing word"><button type="button" class="btn" data-vzs="1">Send</button></form>`}`}
  else if(z.ph=="r"){const a=my[z.i],k=vzOK(z.i,a);h=`${vzHd(z)}<div class="fb ${k?"ok":"bad"} fxw">${k==2?"✓ Correct":k==1?"Right word. Check the spelling.":a==null?"No answer this time.":"Not this time."}${k<2&&a!=null?`<br><span class="dim">You wrote: ${esc(a)}</span>`:""}</div><div class="vzqq" style="margin-top:14px">${vzGap(z.i,1)}</div><p>${VZ[z.i][3]}</p>${bt(z.i>=VZ.length-1?"t":"next",z.i>=VZ.length-1?`The ${VZT} hardest words ▶`:"Next word ▶")}`}
  else if(z.ph=="t"){const last=z.ti>=z.t.length-1;h=`${vzHd(z)}${vzTalk(z.t[z.ti],z.rv)}${z.rv?bt(last?"e":"tn",last?"Finish":"Next ▶"):bt("tr","Show word")}`}
  else if(z.ph=="e"){const bad=VZ.map((x,i)=>i).filter(i=>vzOK(i,my[i])<2);h=`<div class="qk">Quiz finished</div><h2>You knew ${VZ.length-bad.length} of ${VZ.length} words</h2>${bad.length?`<h3>Learn these again at home</h3><table class="vtab">${bad.map(i=>{const w=W[VZ[i][0]];return `<tr><td>${esc(w[0])}</td><td>${esc(w[1])}</td></tr>`}).join("")}</table>`:"<p>You knew all of them. Now try to use 4 or more in Write again.</p>"}${bt("start","Start again")}`}
