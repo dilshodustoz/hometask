@@ -290,6 +290,9 @@ body.gtab .topb{display:none}body.gtab header{padding-top:6px}body.gtab .tabs{pa
 .wst b{min-width:120px}.wst .s{color:var(--muted);font-size:14px}.wst .s.y{color:var(--ok);font-weight:700}
 .wcmp{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}@media(max-width:700px){.wcmp{grid-template-columns:1fr}}
 .wcmp h3{margin:0 0 6px;font-size:15px}
+.fxw{font-size:18px;font-weight:600;line-height:1.5}body.scrm .sx .fxB{font-size:54px;line-height:1.35;font-weight:700}.fxa{padding:8px 0;border-bottom:1px solid var(--line)}.fxa b{margin-right:8px}.fxc{box-shadow:inset 0 0 0 2px var(--p)}
+.scroll{overflow-x:auto}
+.fxs{display:flex;flex-direction:column;gap:6px;margin:6px 0 0 14px}.fxs button{border:0;background:var(--pbg);color:var(--ink);border-radius:12px;padding:10px 12px;text-align:left;font:15px inherit;font-family:inherit;cursor:pointer;min-height:44px}.fxs button:disabled{opacity:.45}
 .xo{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
 .xo button{border:0;background:var(--soft);color:var(--ink);border-radius:999px;padding:11px 16px;font:600 15px inherit;font-family:inherit;cursor:pointer;min-height:44px}.xo button.on{background:var(--p);color:#fff}
 .xs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.xs div{background:var(--soft);border-radius:16px;padding:14px;font-size:14px;color:var(--muted)}.xs b{display:block;font-size:24px;color:var(--ink)}
@@ -413,11 +416,11 @@ function pres(){return `<div class="card"><div class="row" style="justify-conten
 <p class="mut">When you change the slide, it changes on every student's phone too.${LIVE?"":" To test: open this page in a second window and choose \"Student\"."}</p>
 ${slideHTML(L.i,true)}<div class="dots">${SL.map((x,j)=>`<button class="dot ${j==L.i?"on":""} ${x.q?"q":""}" data-go="${j}" aria-label="${j+1}-slayd"></button>`).join("")}</div></div>`}
 const ST=["Student 1","Student 2","Student 3","Student 4","Student 5","Student 6","Student 7","Student 8"];
-const TABS=[["v","Quiz","10"],["w","Write","10"],["g","Grammar","15"],["r","Reading","45"],["n","Write again","30"],["h","Finish","10"]];
+const TABS=[["v","Quiz","10"],["w","Write","10"],["g","Grammar","15"],["r","Reading","45"],["m","Fix mistakes","5"],["n","Write again","25"],["h","Finish","10"]];
 const SKEY=LIVE?"b2d1a_"+SID+"_"+KK:"b2d1a";
 let role=LT?"T":"S",tab="v",S={};try{S=JSON.parse(localStorage.getItem(SKEY)||"{}")}catch(e){}
 // answers are saved per part (ls/<part>), so only the changed part travels to the teacher
-const PK=k=>/^(vq|vz)/.test(k)?"v":/^(sa|sb|g\d)/.test(k)?"g":/^(tf|sc|rd|rs|u\d|h\d|hfl|t0|show)/.test(k)?"r":/^w1/.test(k)?"w":/^w2/.test(k)?"n":k=="dn"?"d":"x";
+const PK=k=>/^(vq|vz)/.test(k)?"v":/^(sa|sb|g\d)/.test(k)?"g":/^(tf|sc|rd|rs|u\d|h\d|hfl|t0|show)/.test(k)?"r":/^w1/.test(k)?"w":/^w2/.test(k)?"n":/^fx/.test(k)?"m":k=="dn"?"d":"x";
 const LSENT={};
 function chunks(o){const c={};Object.keys(o).forEach(k=>{const p=PK(k);(c[p]=c[p]||{})[k]=o[k]});const r={};Object.keys(c).forEach(p=>r[p]=JSON.stringify(c[p]));return r}
 const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}if(LIVE&&!LT&&KK){clearTimeout(save.t);save.t=setTimeout(()=>{const c=chunks(S),u={};Object.keys(c).forEach(p=>{if(LSENT[p]!==c[p])u[p]=c[p]});Object.keys(LSENT).forEach(p=>{if(!(p in c))u[p]=null});if(!Object.keys(u).length)return;CLS.db.ref("live/"+SID+"/"+KK+"/ls").update(u).then(()=>Object.keys(u).forEach(p=>{if(u[p]==null)delete LSENT[p];else LSENT[p]=u[p]})).catch(()=>{})},400)}};
@@ -435,7 +438,7 @@ let gMaxH=0,gW=innerWidth;
 function gFit(){const g=document.querySelector(".gfit");if(!g)return;const sl=g.firstElementChild;g.style.zoom=1;g.style.minHeight="";const nb=$("nb"),nbH=nb&&nb.style.display!="none"?nb.offsetHeight:0;
  const vh=Math.max(gMaxH=Math.max(gMaxH,innerHeight),0);const avail=vh-nbH-(g.getBoundingClientRect().top+scrollY)-12;let z=1;while(sl.offsetHeight*z>avail&&z>.72){z-=.04;g.style.zoom=z}g.style.minHeight=Math.max(0,avail/z)+"px"}
 addEventListener("resize",()=>{if(innerWidth!==gW){gW=innerWidth;gMaxH=0}else if(innerHeight<=gMaxH)return;if(document.body.classList.contains("gtab"))gFit()});
-function draw(){tabs();const f=(role=="T"?{v:tVocab,w:tFirst,g:pres,r:tRead,n:tAgain,h:tFinish,p:prog}:{v:vocab,w:first,g:gram,r:reading,n:again,h:finish})[tab];$("app").innerHTML=(LT?liveStrip():"")+f();if(role=="S"&&tab=="r"&&(S.rs||0)==1)rT();document.body.classList.toggle("gtab",role=="S"&&tab=="g");if(role=="S"&&tab=="g")gFit();if(role=="T"&&T.scroll){const m=document.querySelector("#app mark.pf");if(m)m.scrollIntoView({block:"center",behavior:"smooth"});T.scroll=0}}
+function draw(){tabs();const f=(role=="T"?{v:tVocab,w:tFirst,g:pres,r:tRead,m:tFix,n:tAgain,h:tFinish,p:prog}:{v:vocab,w:first,g:gram,r:reading,m:fix,n:again,h:finish})[tab];$("app").innerHTML=(LT?liveStrip():"")+f();if(role=="S"&&tab=="r"&&(S.rs||0)==1)rT();document.body.classList.toggle("gtab",role=="S"&&tab=="g");if(role=="S"&&tab=="g")gFit();if(role=="T"&&T.scroll){const m=document.querySelector("#app mark.pf");if(m)m.scrollIntoView({block:"center",behavior:"smooth"});T.scroll=0}}
 let T={rs:0,pf:0,ans:{},ex:{},ua:{},hs:-1,va:0};try{T=Object.assign(T,JSON.parse(localStorage.getItem("b2d1a_t")||"{}"))}catch(e){}
 const saveT=()=>{try{localStorage.setItem("b2d1a_t",JSON.stringify(T))}catch(e){}};
 const MOCK_TF=[55,85,40,62,70,48,90,52,45];
@@ -567,9 +570,60 @@ function writeClick(b,d){
  else if(d.tmd){T.md=!T.md;saveT();draw()}
  else if(d.tms)showScr(`<h2>${WQ}</h2><p style="font-size:.9em;line-height:1.45">${esc(WMODEL)}</p>`);
  else if(d.tws!=null){const x=WS().find(y=>y.k==d.tws);if(x)showScr(`<div style="display:flex;gap:20px;align-items:stretch">${scP("Before",esc(x.a||"—"))}${scP("After",esc(x.b||"—"))}</div>`)}
- else if(d.tcp){const t=WS().filter(x=>x.a||x.b).map(x=>`### ${x.n}\nBEFORE: ${x.a||"-"}\nAFTER: ${x.b||"-"}`).join("\n\n"),ok=m=>{const e=$("cpS");if(e)e.textContent=m};
-  navigator.clipboard.writeText(t).then(()=>ok("Copied ✓"),()=>{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();ok(document.execCommand("copy")?"Copied ✓":"Copy did not work");a.remove()})}}
-function prog(){if(LIVE)return progLive();const st=["Quiz","Write","Grammar","Reading","Write again"];return `<div class="card"><h2>Who is where</h2><p class="mut">Which part each student has finished, with results.</p><div class="scroll"><table><tr><th>Student</th>${st.map(s=>`<th>${s}</th>`).join("")}</tr>${ST.map((n,i)=>`<tr><td>${esc(n)}</td>${st.map((s,j)=>{const v=(i*7+j*3)%10;return `<td>${j>i%6+1?"<span class=mut>—</span>":j==3?(6+v%7)+"/13":j==0?(12+v%8)+"/20":"✓"}</td>`}).join("")}</tr>`).join("")}</table></div></div>`}
+ else if(d.tcp)copyText(WS().filter(x=>x.a||x.b).map(x=>`### ${x.n}\nBEFORE: ${x.a||"-"}\nAFTER: ${x.b||"-"}`).join("\n\n"));
+ else fixClick(d)}
+// ---------- fix mistakes: 4-5 real sentences from the first paragraphs, no names ----------
+// sessions/<sid>/fx = {l:[{k,w,r}],i,rv}: list (wrong, right), sentence on screen, answer shown
+const FXDEMO=[["I think online learning is good for many people. Because it is cheap.","I think online learning is good for many people because it is cheap."],["But some people is lazy and they don't study.","But some people are lazy and they don't study."],["Some students need teacher near them.","Some students need a teacher near them."],["The main advantage is you save time.","The main advantage is that you save time."],["Yes, I think so because everybody have internet.","Yes, I think so because everybody has internet."]];
+const FXMAX=10,fxKey=()=>Math.random().toString(36).slice(2,8);
+function FX(){let o;if(LIVE)o=SESS&&SESS.fx||{};else o=T.fx||(T.fx={l:FXDEMO.map((x,i)=>({k:"d"+i,w:x[0],r:x[1]})),i:0,rv:false});
+ const l=Object.values(o.l||{}).filter(x=>x&&x.w);return{l,i:Math.max(0,Math.min(l.length-1,o.i||0)),rv:!!o.rv}}
+function fxSet(o){if(LIVE)CLS.db.ref("sessions/"+SID+"/fx").set(o);else{T.fx=o;saveT();draw()}}
+const fxMove=d=>{const o=FX(),i=Math.max(0,Math.min(o.l.length-1,o.i+d));if(i!=o.i)fxSet({l:o.l,i,rv:false})};
+const fxReveal=()=>{const o=FX();if(o.l.length)fxSet({l:o.l,i:o.i,rv:!o.rv})};
+const fxNorm=t=>norm(String(t||"")).toLowerCase().replace(/[.,!?;:"“”]/g,"").replace(/\s+/g," ").trim();
+// one sentence per line: wrong → right
+function fxParse(t){return String(t||"").split(/\n+/).map(x=>x.replace(/^\s*(?:\d+[.)]|[-*•])\s*/,"").replace(/`/g,"").split(/\s*(?:→|⇒|=+>|-+>)\s*/)).filter(x=>x.length>1&&x[0].trim()&&x[1].trim()).map(x=>({k:fxKey(),w:x[0].trim().slice(0,300),r:x[1].trim().slice(0,300)}))}
+// correct sentence with the new or changed words marked
+function fxDiff(w,r){const a=w.split(/\s+/),b=r.split(/\s+/),m=Array.from({length:a.length+1},()=>Array(b.length+1).fill(0));
+ for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)m[i][j]=a[i]==b[j]?m[i+1][j+1]+1:Math.max(m[i+1][j],m[i][j+1]);
+ let i=0,j=0;const o=[];while(j<b.length){if(i<a.length&&a[i]==b[j]){o.push(esc(b[j]));i++;j++}else if(i<a.length&&m[i+1][j]>=m[i][j+1])i++;else{o.push(`<span class="hl">${esc(b[j])}</span>`);j++}}
+ return o.join(" ")}
+function fix(){const o=FX(),x=o.l[o.i];if(!x)return `<div class="card"><div class="qk">Fix mistakes</div><h2>Get ready</h2><p class="mut">Your teacher will show sentences from today's first paragraphs. No names.</p></div>`;
+ const my=S["fx"+x.k]||"",ok=my&&fxNorm(my)==fxNorm(x.r);
+ return `<div class="card"><div class="qk">Fix mistakes · ${o.i+1} / ${o.l.length}</div><h2>Correct this sentence with your partner</h2><div class="wp fxw">${esc(x.w)}</div>
+${o.rv?`${my?`<h3>Your correction</h3><div class="wp">${esc(my)}</div>`:""}<h3>Correct sentence</h3><div class="fb ok fxw">${fxDiff(x.w,x.r)}</div><p class="mut">${ok?"✓ The same as yours.":my?"Compare it with yours. A different correction can also be right: ask your teacher.":""}</p>`
+:`<textarea id="fxI" data-fxk="${esc(x.k)}" maxlength="400" spellcheck="false" autocorrect="off" autocomplete="off" placeholder="Write the correct sentence…">${esc(my)}</textarea><p class="mut">Saved automatically. Your teacher will show the answer.</p>`}
+${!LIVE?`<div class="row"><button class="btn g" data-fxg="-1" ${o.i?"":"disabled"}>◀</button><button class="btn g" data-fxr="1">${o.rv?"Hide answer":"Show answer"}</button><button class="btn" data-fxg="1" ${o.i<o.l.length-1?"":"disabled"}>Next ▶</button></div>`:""}</div>`}
+function fxScreen(){const o=FX(),x=o.l[o.i];if(!x)return `<div class="partS"><b>Fix mistakes</b><p class="scR">Sentences from today's first paragraphs. No names.</p></div>`;
+ return `<div class="sx"><div class="sxTop"><span class="sxK">Fix mistakes</span><span class="sxN">${o.i+1} / ${o.l.length}</span></div><div class="sxPg"><i style="width:${(o.i+1)/o.l.length*100}%"></i></div><h2 class="sxT sm">Correct this sentence with your partner</h2><div class="sxSrc fxB">${esc(x.w)}</div>${o.rv?`<div class="sxNote ok fxB">${fxDiff(x.w,x.r)}</div>`:""}</div>`}
+function tFix(){const o=FX(),x=o.l[o.i],a=WS(),an=x?a.filter(s=>(s.S["fx"+x.k]||"").trim()):[];
+ return `<div class="card"><div class="row" style="justify-content:space-between;margin:0"><div class="qk" style="margin:0">Fix mistakes${x?` · ${o.i+1} / ${o.l.length}`:""}</div>${x?`<div class="row" style="margin:0"><button class="btn g" data-fxg="-1" ${o.i?"":"disabled"}>◀</button><button class="btn g" data-fxr="1">${o.rv?"Hide answer":"Show answer"}</button><button class="btn" data-fxg="1" ${o.i<o.l.length-1?"":"disabled"}>Next ▶</button></div>`:""}</div>
+${x?`<div class="wp fxw" style="margin-top:12px">${esc(x.w)}</div>${o.rv?`<div class="fb ok fxw">${x.r?fxDiff(x.w,x.r):"No correct version yet. Type it in the list below."}</div>`:`<p class="mut">Students can't see the answer yet. ${x.r?`Answer: ${esc(x.r)}`:"⚠️ No correct version yet: type it in the list below."}</p>`}
+<h3>Students' corrections <span class="mut">· ${an.length} / ${a.filter(s=>s.on).length}</span></h3>${an.map(s=>`<div class="fxa"><b>${esc(s.n)}</b> ${esc(s.S["fx"+x.k])}${x.r&&fxNorm(s.S["fx"+x.k])==fxNorm(x.r)?` <span class="ok">✓</span>`:""}</div>`).join("")||`<p class="mut">Nothing yet.</p>`}`
+:`<h2>No sentences yet</h2><p class="mut">Add 4 or 5 below while students are reading.</p>`}</div>
+<div class="grid2"><div><div class="card"><h2>Paste a list</h2><p class="mut">1. Copy the first paragraphs (no names) and send them to Claude.<br>2. Paste the answer here, one sentence on each line: <b>wrong → right</b></p>
+<div class="row" style="margin-bottom:10px"><button class="btn g" data-tc1="1">📋 Copy first paragraphs</button><span class="mut" id="cpS"></span></div>
+<textarea id="fxP" rows="5" placeholder="Some people is lazy. → Some people are lazy.">${esc(T.fxp||"")}</textarea><div class="row"><button class="btn" data-fxadd="1">Add</button><span class="mut" id="fxM"></span></div></div>
+<div class="card"><h2>Or pick sentences</h2><p class="mut">Press a name, then press a sentence to add it to the list.</p>${a.filter(s=>s.a.trim()).map(s=>`<button class="wst" data-fxo="${s.k}"><b>${esc(s.n)}</b><span class="s">${wn(s.a)} words</span></button>${T.fxo==s.k?`<div class="fxs">${sents(s.a).map((q,n)=>`<button data-fxs="${s.k}" data-n="${n}" ${o.l.some(y=>y.w==q.slice(0,300))?"disabled":""}>${esc(q)}</button>`).join("")}</div>`:""}`).join("")||`<p class="mut">No paragraphs yet.</p>`}</div></div>
+<div class="card"><h2>My list · ${o.l.length}</h2>${o.l.map((y,n)=>`<div class="item ${n==o.i?"fxc":""}"><div class="row" style="margin:0;flex-wrap:nowrap;align-items:flex-start"><div style="flex:1">${n+1}. ${esc(y.w)}</div><button class="btn g sm" data-fxgo="${n}" title="Show this sentence">🖥</button><button class="btn g sm" data-fxd="${y.k}" title="Remove">✕</button></div><input type="text" id="fxR${n}" data-fxe="${y.k}" value="${esc(y.r)}" maxlength="300" placeholder="Correct sentence" aria-label="Correct sentence ${n+1}" autocomplete="off" style="margin-top:8px"></div>`).join("")||`<p class="mut">Empty.</p>`}</div></div>`}
+const sents=t=>String(t||"").split(/(?<=[.!?])\s+|\n+/).map(x=>x.trim()).filter(x=>x.length>3);
+function copyText(t){const ok=m=>{const e=$("cpS");if(e)e.textContent=m};
+ navigator.clipboard.writeText(t).then(()=>ok("Copied ✓"),()=>{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();ok(document.execCommand("copy")?"Copied ✓":"Copy did not work");a.remove()})}
+function fixClick(d){const o=FX();
+ if(d.fxg)fxMove(+d.fxg);
+ else if(d.fxr)fxReveal();
+ else if(d.fxgo!=null)fxSet({l:o.l,i:+d.fxgo,rv:false});
+ else if(d.fxd){const n=o.l.findIndex(x=>x.k==d.fxd);if(n<0)return;fxSet({l:o.l.filter(x=>x.k!=d.fxd),i:n<o.i?o.i-1:o.i,rv:n==o.i?false:o.rv})}
+ else if(d.fxo){T.fxo=T.fxo==d.fxo?"":d.fxo;saveT();draw()}
+ else if(d.fxs){if(o.l.length>=FXMAX)return;const s=WS().find(x=>x.k==d.fxs),q=s&&sents(s.a)[+d.n];if(q)fxSet({l:o.l.concat({k:fxKey(),w:q.slice(0,300),r:""}),i:o.i,rv:o.rv})}
+ else if(d.fxadd){const l=fxParse($("fxP").value),e=$("fxM");if(!l.length){e.textContent="Write each line like this: wrong → right";return}
+  if(o.l.length+l.length>FXMAX){e.textContent=`The list can hold ${FXMAX} sentences. Remove some first.`;return}
+  T.fxp="";$("fxP").value="";saveT();fxSet({l:(LIVE||!o.l.every(x=>/^d\d$/.test(x.k))?o.l:[]).concat(l),i:LIVE?o.i:0,rv:false})}
+ else if(d.tc1)copyText(WS().map(x=>x.a.trim()).filter(Boolean).map((x,i)=>`${i+1}. ${x}`).join("\n\n"));
+ else return false;
+ return true}
+function prog(){if(LIVE)return progLive();const st=["Quiz","Write","Grammar","Reading","Fix mistakes","Write again"];return `<div class="card"><h2>Who is where</h2><p class="mut">Which part each student has finished, with results.</p><div class="scroll"><table><tr><th>Student</th>${st.map(s=>`<th>${s}</th>`).join("")}</tr>${ST.map((n,i)=>`<tr><td>${esc(n)}</td>${st.map((s,j)=>{const v=(i*7+j*3)%10;return `<td>${j>i%6+1?"<span class=mut>—</span>":j==3?(6+v%7)+"/13":j==0?(12+v%8)+"/20":"✓"}</td>`}).join("")}</tr>`).join("")}</table></div></div>`}
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(!b)return;tab=b.dataset.t;draw();scrollTo(0,0)});
 ["rS","rT"].forEach(id=>$(id).addEventListener("click",()=>{role=id=="rS"?"S":"T";$("rS").classList.toggle("on",role=="S");$("rT").classList.toggle("on",role=="T");draw()}));
 if(LT||/[?&]role=t/i.test(location.search)){role="T";$("rS").classList.remove("on");$("rT").classList.add("on")}
@@ -608,7 +662,7 @@ $("app").addEventListener("click",e=>{const b=e.target.closest("button,[data-hs]
  else if(b.id=="rDone"){SC.q.forEach((q,i)=>{const e=$("sc"+i);if(e)S["sc"+i]=e.value});S.rd=1;save();draw()}else if(b.id=="rRe"){TF.forEach((q,i)=>delete S["tf"+i]);SC.q.forEach((q,i)=>delete S["sc"+i]);delete S.rd;delete S.t0;delete S.show;save();draw()}
  else if(d.sh){S.show=d.sh;save();draw()}
  else writeClick(b,d)});
-$("app").addEventListener("input",e=>{if(e.target.dataset&&e.target.dataset.sci!=null){S["sc"+e.target.dataset.sci]=e.target.value;save()}if(e.target.id=="w1"||e.target.id=="w2")writeInput(e.target);if(e.target.id=="xt"){S.xt=e.target.value.slice(0,600);save()}});
+$("app").addEventListener("input",e=>{if(e.target.dataset&&e.target.dataset.sci!=null){S["sc"+e.target.dataset.sci]=e.target.value;save()}if(e.target.id=="w1"||e.target.id=="w2")writeInput(e.target);if(e.target.id=="fxI"){S["fx"+e.target.dataset.fxk]=e.target.value;save()}if(e.target.id=="fxP"){T.fxp=e.target.value;saveT()}if(e.target.id=="xt"){S.xt=e.target.value.slice(0,600);save()}});
 $("nbB").addEventListener("click",e=>{if(LIVE){liveNext(e.currentTarget);return}const n=e.currentTarget.dataset.next;if(n){tab=n;draw();scrollTo(0,0)}});
 $("scrX").addEventListener("click",()=>$("scr").classList.remove("on"));
 // ---------- presentation window (?screen=1&s=SID): mirror to the big screen over HDMI ----------
@@ -754,8 +808,8 @@ body.scrm{touch-action:manipulation;-webkit-user-select:none;user-select:none}
  addEventListener("pointerup",()=>{if(cur&&sync)curRef().set({t:cur.t,c:cur.c||"",p:pack(cur.p)});cur=null;if(sync&&tool=="laser")IR().child("_lz").set({on:false,who:ME})});
  // navigation (teacher signed in on this computer can move slides from here too)
  const canNav=()=>firebase.auth&&firebase.auth().currentUser;
- function nav(d){if(!SESS||!canNav()||curPart()!="g")return;const i=Math.max(0,Math.min(lastI,(L.i||0)+d));if(i==L.i)return;L.i=i;CLS.db.ref("sessions/"+SID+"/sl/i").set(i)}
- function reveal(){if(!SESS||!canNav()||curPart()!="g")return;const i=L.i||0,sl=SL[i];if(!sl||!sl.q)return;const on=!L.rv[i];
+ function nav(d){if(SESS&&canNav()&&curPart()=="m"){fxMove(d);return}if(!SESS||!canNav()||curPart()!="g")return;const i=Math.max(0,Math.min(lastI,(L.i||0)+d));if(i==L.i)return;L.i=i;CLS.db.ref("sessions/"+SID+"/sl/i").set(i)}
+ function reveal(){if(SESS&&canNav()&&curPart()=="m"){fxReveal();return}if(!SESS||!canNav()||curPart()!="g")return;const i=L.i||0,sl=SL[i];if(!sl||!sl.q)return;const on=!L.rv[i];
   CLS.db.ref("sessions/"+SID+"/sl/rv/"+i).set(on);if(on)CLS.db.ref("sessions/"+SID+"/cnt/"+i).set(cntLV(i,sl))}
  // the screen window reads students' answers too (teacher signed in), so "Show answer" here saves the class counts like the main panel
  firebase.auth&&firebase.auth().onAuthStateChanged(u=>{$("tbIn").style.display=u?"none":"";if(u){CLS.db.ref("live/"+SID).on("value",x=>{LV=x.val()||{}});startSync()}});
@@ -779,13 +833,14 @@ body.scrm{touch-action:manipulation;-webkit-user-select:none;user-select:none}
   else if(SESS&&SESS.scr){k="scr:"+(SESS.scr.h||"").length+":"+(SESS.scr.l||"").length;inn.innerHTML=`<div class="scrv">${SESS.scr.h||""}${SESS.scr.l?`<ol>${SESS.scr.l}</ol>`:""}</div>`}
   else if(curPart()=="g"){k="g:"+L.i;inn.innerHTML=scrHTML(L.i)}
   else if(curPart()=="v"){const z=vzSt();k="vz:"+z.ph+":"+z.i;inn.innerHTML=vzScreen()}
+  else if(curPart()=="m"){const o=FX();k="fx:"+((o.l[o.i]||{}).k||"");inn.innerHTML=fxScreen()}
   else{const t=TABS[PI(curPart())]||["","Lesson"];k="p:"+curPart();inn.innerHTML=`<div class="partS"><div class="mut">${esc(SESS?SESS.title||"":"")}</div><b>${t[1]}</b>${"wn".includes(curPart())?`<p class="scQ">${WQ}</p><p class="scR">${curPart()=="w"?W1R:W2R}</p>`:""}<div class="tmr" id="ptm">${partClock()}</div></div>`}
-  st.classList.toggle("norv",curPart()=="g"&&!wb&&!(SESS&&SESS.scr)&&!L.rv[L.i]);{const q=curPart()=="g"&&!wb&&!(SESS&&SESS.scr)&&SL[L.i]&&SL[L.i].q,rb=$("tbRv");rb.style.display=q?"":"none";rb.textContent=L.rv[L.i]?"🙈 Hide answer":"✅ Show answer";rb.classList.toggle("on",!!L.rv[L.i])}shrink();if(k!==key){key=k;redraw()}}
+  st.classList.toggle("norv",curPart()=="g"&&!wb&&!(SESS&&SESS.scr)&&!L.rv[L.i]);{const q=curPart()=="g"&&!wb&&!(SESS&&SESS.scr)&&SL[L.i]&&SL[L.i].q,fm=curPart()=="m"&&!wb&&!(SESS&&SESS.scr)&&FX().l.length,on=fm?FX().rv:!!L.rv[L.i],rb=$("tbRv");rb.style.display=q||fm?"":"none";rb.textContent=on?"🙈 Hide answer":"✅ Show answer";rb.classList.toggle("on",on)}shrink();if(k!==key){key=k;redraw()}}
  setInterval(()=>{const p=$("ptm");if(p)p.textContent=partClock();$("stgTm").textContent=""},1000);
  let lastR="";CLS.db.ref("sessions/"+SID).on("value",s=>{SESS=s.val();if(!SESS){$("stgIn").innerHTML="<div class='partS'><b>No lesson</b></div>";return}
   if(SESS.state=="closed"){$("stgIn").innerHTML="<div class='partS'><b>Thank you! 👋</b></div>";return}
   L={i:0,rv:{}};if(SESS.sl){L.i=SESS.sl.i||0;L.rv=SESS.sl.rv||{}}
-  const sig=JSON.stringify([SESS.part,SESS.sl,SESS.cnt,SESS.scr,SESS.vz]);if(sig!==lastR){lastR=sig;render()}});
+  const sig=JSON.stringify([SESS.part,SESS.sl,SESS.cnt,SESS.scr,SESS.vz,SESS.fx]);if(sig!==lastR){lastR=sig;render()}});
 }
 
 // ---------- vocabulary quiz (live, points + rating after every question) ----------
@@ -874,7 +929,8 @@ function vzTgl(k){const X=window.SFX;if(!X)return;X.unlock();if(k=="s")X.setOn(!
  document.querySelectorAll("[data-vsnd]").forEach(b=>b.textContent=X.on?"🔊":"🔇");document.querySelectorAll("[data-vmus]").forEach(b=>{b.style.opacity=X.music?1:.4})}
 function vzTglH(phone){const X=window.SFX;if(!X)return"";return `<button class="btn g sm vztg" data-vsnd="1" title="Sound on/off">${X.on?"🔊":"🔇"}</button>${phone?"":`<button class="btn g sm vztg" data-vmus="1" title="Music on/off" style="opacity:${X.music?1:.4}">🎵</button>`}`}
 addEventListener("pointerdown",()=>{if(window.SFX)SFX.unlock()},true);
-document.addEventListener("change",e=>{if(e.target.id!="vzAu")return;VZAU=e.target.checked;try{localStorage.setItem("lq_auto",VZAU?"1":"0")}catch(x){}vzPhAt=Date.now();e.target.blur()});
+document.addEventListener("change",e=>{const fk=e.target.dataset&&e.target.dataset.fxe;if(fk){const o=FX();fxSet({l:o.l.map(x=>x.k==fk?Object.assign({},x,{r:e.target.value.trim()}):x),i:o.i,rv:o.rv});return}
+ if(e.target.id!="vzAu")return;VZAU=e.target.checked;try{localStorage.setItem("lq_auto",VZAU?"1":"0")}catch(x){}vzPhAt=Date.now();e.target.blur()});
 addEventListener("keydown",e=>{if(window.SFX)SFX.unlock();if(SCR||role!="T"||tab!="v"||busyInput())return;
  if(e.key==" "||e.key=="ArrowRight"||e.key=="PageDown"){e.preventDefault();vzAdv()}});
 
@@ -975,7 +1031,7 @@ function liveNext(B){const d=Object.assign({},B.dataset);
  if(LT){if(d.back){tab=d.back;draw();scrollTo(0,0);return}if(!d.go)return;CLS.db.ref("sessions/"+SID).update({part:d.go,partAt:firebase.database.ServerValue.TIMESTAMP});tab=d.go;draw();scrollTo(0,0);return}
  if(d.go){tab=d.go;draw();scrollTo(0,0);return}
  S.dn=S.dn||{};S.dn[curPart()]=1;save();draw()}
-let lastPart=null,lastSl="",lastCnt="",lastVz="",lastVzc=null,rdT=0;
+let lastPart=null,lastSl="",lastCnt="",lastVz="",lastFx="",lastVzc=null,rdT=0;
 function busyInput(){const a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
 function softDraw(){if(busyInput()){tabs();return}const y=scrollY;draw();scrollTo(0,y)}
 function liveStart(){
@@ -990,6 +1046,9 @@ function liveStart(){
   const p=curPart(),sl=JSON.stringify(SESS.sl||{}),cn=JSON.stringify(SESS.cnt||{}),vz=JSON.stringify(Object.assign({},SESS.vz||{},{na:0}));
   if(LT){const c=SESS.vzc||0;if(lastVzc!==null&&c!==lastVzc)vzAdv();lastVzc=c}
   if(vz!==lastVz){lastVz=vz;if(tab=="v"&&p===lastPart){softDraw()}}
+  // a new sentence or its answer must appear even while a student is typing (typed text is already saved)
+  const fo=FX(),fc=fo.l[fo.i],fx=LT?JSON.stringify(SESS.fx||{}):JSON.stringify([fo.i,fo.l.length,fc&&fc.k,fo.rv&&fc?fc.r:0]);
+  if(fx!==lastFx){lastFx=fx;if(tab=="m"&&p===lastPart){if(LT)softDraw();else{const y=scrollY;draw();scrollTo(0,y)}}}
   if(p!==lastPart){const first=lastPart===null;lastPart=p;if(!LT||first){tab=p;draw();scrollTo(0,0)}else softDraw()}
   else if(sl!==lastSl||cn!==lastCnt){if(tab=="g")softDraw();else tabs()}
   lastSl=sl;lastCnt=cn};
