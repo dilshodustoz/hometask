@@ -110,6 +110,17 @@
   .btn{border:0;border-radius:11px;padding:9px 14px;font-weight:700;font-size:.88rem;cursor:pointer;background:var(--primary);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
   .btn.sec{background:var(--soft);color:var(--ink)}
   .btn:disabled{opacity:.5}
+  /* 📦 HW_SET_ (22.12): "Day 1 homework" to'plam kartochkasi */
+  .card.set{border:1.5px solid var(--primary);cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+  .ic.set{background:var(--soft)}
+  .sprog{display:flex;align-items:center;gap:10px;margin-top:10px}
+  .sprog .tbar{flex:1;margin-top:0}.sprog b{font:600 .9rem 'JetBrains Mono',monospace;white-space:nowrap}
+  .sdl{list-style:none;margin:10px 0 0;padding:0;border-top:1px dashed var(--line)}
+  .sdl li{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:.84rem}
+  .sdl li .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+  .sdl li .dl{color:var(--muted);white-space:nowrap;font-size:.78rem}
+  .sdl li .st{flex:none;font-size:.95rem}
+  .sback{margin-bottom:12px}
   .score{flex:none;text-align:right}.score b{display:block;font:600 1.15rem 'JetBrains Mono',monospace}.score span{color:var(--muted);font-size:.74rem}
   .note{border-left:3px solid var(--line)}.note.new{border-left-color:var(--primary);background:#FFFCFA}
   .note .when{color:var(--muted);font-size:.76rem;margin-bottom:4px}
@@ -422,6 +433,41 @@
       ${seen ? `<span class="chip ok">✅ Opened</span>` : `<span class="chip ${urgent(SURVEY.deadline) ? "urg" : "todo"}">⏳ ${left(SURVEY.deadline)}</span>`}</div></div>${seen ? "" : tbar(SURVEY.at, SURVEY.deadline)}
       ${TV ? "" : `<div class="act"><a class="btn${seen ? " sec" : ""}" href="${esc(SURVEY.url)}" target="_blank" rel="noopener" onclick="try{localStorage.setItem('${lk}','1')}catch(e){}">${seen ? "📝 Open again" : "📝 Fill in the survey"}</a></div>`}</div>`;
   }
+  // 📦 HW_SET_ (22.12, Dilshod): ustoz bir nechta vazifani bitta to'plam qilib yuboradi ("Day 1 homework").
+  // Ro'yxatda to'plam bitta kartochka: umumiy bajarilish, har vazifaning muddati; bosilsa ichidagi vazifalar (har birining o'z muddati).
+  let openSet = null;
+  const setDone = x => x.done && !(x.mq && (x.phase === "retry"));
+  function hwSetOpen(n) { openSet = n; try { history.pushState({ set: n }, ""); } catch (e) {} renderTasks(); window.scrollTo(0, 0); }
+  function hwSetClose() { if (history.state && history.state.set) history.back(); else { openSet = null; renderTasks(); } }
+  window.addEventListener("popstate", () => { if (openSet && !(history.state && history.state.set) && !(history.state && history.state.layer)) { openSet = null; renderTasks(); } });
+  $("tasks").addEventListener("click", e => { const c = e.target.closest(".card.set"); if (c) hwSetOpen(c.dataset.set); });
+  $("tasks").addEventListener("keydown", e => { const c = e.target.closest(".card.set"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); hwSetOpen(c.dataset.set); } });
+  function setInfo(L) {   // L: to'plamdagi vazifalar
+    const n = L.length, d = L.filter(setDone).length, open = L.filter(x => !setDone(x) && left(x.deadline)), miss = L.filter(x => !setDone(x) && !left(x.deadline));
+    const next = open.slice().sort((a, b) => String(a.deadline).localeCompare(String(b.deadline)))[0];
+    const at = L.map(x => x.at).filter(Boolean).sort()[0];
+    let chip;
+    if (d === n) chip = `<span class="chip ok">✅ All ${n} submitted</span>`;
+    else if (next) chip = `<span class="chip ${urgent(next.deadline) ? "urg" : "todo"}">⏳ Next deadline: ${esc(next.deadline_text || dt(next.deadline))} · ${left(next.deadline)}</span>`;
+    else chip = `<span class="chip late">⛔ Deadlines passed</span>`;
+    if (miss.length && d < n && next) chip += ` <span class="chip late">⛔ ${miss.length} missed</span>`;
+    const pct = n ? Math.round(100 * d / n) : 0, col = pct === 100 ? "var(--ok)" : pct >= 50 ? "#F59E0B" : "var(--primary)";
+    const bar = `<div class="sprog"><div class="tbar"><i style="width:${pct}%;background:${col}"></i></div><b>${d} / ${n} done</b></div>`;
+    return { n: n, d: d, pct: pct, at: at, chip: chip, bar: bar };
+  }
+  function setRow(x) {   // to'plam kartochkasidagi qisqa qator: vazifa · muddat · holat
+    const [ic] = skOf(x), ok = setDone(x), l = left(x.deadline);
+    const st = ok ? "✅" : x.mq && x.phase === "retry" ? "🔁" : l ? (urgent(x.deadline) ? "🔴" : "⏳") : "⛔";
+    return `<li><span class="st">${st}</span><span class="nm">${ic} ${esc(x.title)}</span><span class="dl">⏰ ${esc(x.deadline_text || "—")}</span></li>`;
+  }
+  function setCard(name, L) {
+    const I = setInfo(L), ord = L.slice().sort((a, b) => String(a.deadline).localeCompare(String(b.deadline)));
+    return `<div class="card set" data-set="${esc(name)}" role="button" tabindex="0"><div class="row"><div class="ic set">📦</div><div style="flex:1;min-width:0">
+      <div class="tt">${esc(name)}</div><div class="mt">${I.n} task${I.n === 1 ? "" : "s"}${I.at ? " · 📨 sent: " + dt(I.at) : ""}</div>${I.chip}
+      </div><div class="score"><b>${I.pct}%</b><span>complete</span></div></div>${I.bar}
+      <ul class="sdl">${ord.map(setRow).join("")}</ul>
+      <div class="act"><span class="btn${I.d === I.n ? " sec" : ""}">${I.d === I.n ? "👁 Open" : "▶ Open"} (${I.n} task${I.n === 1 ? "" : "s"})</span></div></div>`;
+  }
   function renderTasks() {
     // darsdagi test (🏫): natija bor, vazifa = error log (muddat ustoz belgilagan)
     const elOpen = x => x.klass && !x.nolog && !(x.log >= 100) && left(x.deadline);   // nolog (9.12): listening darsidan keyin error log so'ralmaydi
@@ -453,9 +499,25 @@
         </div>${scoreHtml(x)}</div>${x.done ? "" : tbar(x.at, x.deadline)}
         ${can && !(TV && !x.done) ? `<div class="act"><a class="btn${x.done ? " sec" : ""}" href="${esc(x.url)}">${btn}</a></div>` : ""}</div>`;
     };
+    // 📦 to'plamlar: guruhlab, to'plam ro'yxatda o'zining eng yangi vazifasi turgan joyda chiqadi
+    const SETS = {};
+    T.forEach(x => { if (x.set && !x.klass) (SETS[x.set] = SETS[x.set] || []).push(x); });
+    if (openSet && !SETS[openSet]) openSet = null;
+    if (openSet) {
+      const L = SETS[openSet].slice().sort((a, b) => String(a.deadline).localeCompare(String(b.deadline))), I = setInfo(L);
+      $("tasks").innerHTML = `<button class="btn sec sback" id="setBack" type="button">← All tasks</button>
+        <div class="card"><div class="row"><div class="ic set">📦</div><div style="flex:1;min-width:0"><div class="tt">${esc(openSet)}</div>
+        <div class="mt">${I.n} task${I.n === 1 ? "" : "s"}, each with its own deadline${I.at ? " · 📨 sent: " + dt(I.at) : ""}</div>${I.chip}</div>
+        <div class="score"><b>${I.pct}%</b><span>complete</span></div></div>${I.bar}</div>
+        <h3>Tasks in this set</h3>` + L.map(card).join("");
+      $("setBack").onclick = hwSetClose;
+      return;
+    }
+    const seen = {}, items = [];
+    T.forEach(x => { if (x.set && !x.klass) { if (!seen[x.set]) { seen[x.set] = 1; items.push(setCard(x.set, SETS[x.set])); } } else items.push(card(x)); });
     $("tasks").innerHTML =
       `<div class="stats"><div class="stat"><b>${todo.length}</b><span>to do</span></div><div class="stat"><b>${done.length}</b><span>submitted</span></div><div class="stat"><b>${T.length ? Math.round(100 * done.length / T.length) : 0}%</b><span>completion</span></div></div>` + surveyCard() + kkHtml(D.kk) + dictCard() +
-      (T.length ? `<h3>All tasks</h3>` + T.map(card).join("") : `<div class="empty">No tasks yet. They will appear here when the teacher sends them.</div>`);
+      (T.length ? `<h3>All tasks</h3>` + items.join("") : `<div class="empty">No tasks yet. They will appear here when the teacher sends them.</div>`);
   }
   function renderNotes() {
     const N = D.notes.slice().reverse();   // eskisi tepada, yangisi pastda (suhbat kabi)
