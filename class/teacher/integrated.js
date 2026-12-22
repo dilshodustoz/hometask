@@ -67,7 +67,7 @@
     CLS.db.ref("current/" + group).get().then(cs => {
       if (cs.val() && cs.val().sid) throw new Error("Another lesson is open in this group. Reload the page.");
       const d = new Date(CLS.now()), sid = `g_${id}_${group}_${d.toISOString().slice(0, 10).replace(/-/g, "")}_${randKey(5)}`;
-      const s = { skill: "lesson", test: id, title: `${x.n} · ${x.title}`, group: group, chat: CLS.GROUPS[group].chat, state: "run", created: CLS.TS, startAt: CLS.TS, part: "v", partAt: CLS.TS, sl: { i: 0 } };
+      const s = { skill: "lesson", test: id, title: `${x.n} · ${x.title}`, group: group, chat: CLS.GROUPS[group].chat, state: "run", created: CLS.TS, startAt: CLS.TS, part: x.start || "v", partAt: CLS.TS, sl: { i: 0 } };
       return CLS.db.ref("sessions/" + sid).set(s).then(() => CLS.db.ref("current/" + group).set({ sid: sid, skill: "lesson", test: id, title: s.title })).then(() => sid);
     }).then(sid => {
       $("igMsg").textContent = ""; cur = { sid: sid, skill: "lesson", test: id, title: `${x.n} · ${x.title}` }; draw();
