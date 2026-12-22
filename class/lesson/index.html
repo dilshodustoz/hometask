@@ -12,7 +12,7 @@
   const s = CLS.P.get("s") || "", k = CLS.P.get("k") || "";
   CLS.db.ref("sessions/" + s + "/test").get().then(t => {
     const id = t.val();
-    if (!/^l\d{2}$/.test(id || "")) { document.getElementById("t").textContent = "⛔ This lesson is not open."; return; }
+    if (!/^l\d{2}[a-z]?$/.test(id || "")) { document.getElementById("t").textContent = "⛔ This lesson is not open."; return; }
     location.replace(`${id}.html?k=${encodeURIComponent(k)}&s=${encodeURIComponent(s)}${CLS.emu}`);
   }).catch(() => { document.getElementById("t").textContent = "⚠️ No internet. Reload the page."; });
 })();
