@@ -21,11 +21,14 @@
       if (b.id === "igEnd") endLesson(); else startLesson(b.dataset.start);
     });
   }
-  function parts(deep, mins) { return `<div class="ig-parts">${PARTS.map((p0, i) => [p0[0], mins && mins[i] != null ? mins[i] : p0[1]]).map(p => `<div class="${deep.indexOf(p[0]) === 0 || (deep.indexOf("Listening") === 0 && p[0] === "Speaking") ? "dp" : ""}" style="flex:${p[1] + 14}">${p[0]} ${p[1]}′</div>`).join("")}</div>`; }
+  function parts(deep, mins, names) { return `<div class="ig-parts">${(names ? names.map(x => [x, 10]) : PARTS).map((p0, i) => [p0[0], mins && mins[i] != null ? mins[i] : p0[1]]).map(p => `<div class="${deep.indexOf(p[0]) === 0 || (deep.indexOf("Listening") === 0 && p[0] === "Speaking") ? "dp" : ""}" style="flex:${p[1] + 14}">${p[0]} ${p[1]}′</div>`).join("")}</div>`; }
   function drawList() {
-    const L = D.lessons, nx = L.find(x => x.ready) || L[0], wk = D.weeks[nx.w - 1] || ["", ""];
+    const pilots = D.lessons.filter(x => x.pilot), L = D.lessons.filter(x => !x.pilot), nx = L.find(x => x.ready) || L[0], wk = D.weeks[nx.w - 1] || ["", ""];
     $("igMain").classList.remove("muted");
     $("igMain").innerHTML = `<div class="ig-head"><div><h2>Integrated lessons</h2><div class="muted">Stage 2 · 8 weeks · 24 lessons · one topic a week</div></div></div>
+    ${pilots.map(x => `<div class="card ig-pilot"><div class="ig-k">Pilot lesson</div><div class="ig-h">${esc(x.n)} · ${esc(x.title)}</div>
+      <div class="muted">2 hours</div>${parts("", x.parts, x.names)}<div class="ig-sm"><b>Grammar:</b> ${esc(x.grammar)}</div>
+      <div class="ig-btns"><button class="btn btn-primary" data-start="${x.id}">▶ Start for ${esc(gName())}</button><a class="btn btn-secondary" target="_blank" href="${base}${x.id}.html">👁 Preview</a></div></div>`).join("")}
     <div class="ig-hero"><div class="card ig-next"><div class="ig-k">Next lesson</div><div class="ig-h">${nx.n} · ${esc(nx.title)}</div>
       <div class="muted">Week ${nx.w} · ${esc(wk[0])} · ${IC[nx.deep] || ""} ${esc(nx.deep)} deep · 2 hours</div>${parts(nx.deep, nx.parts)}
       ${nx.grammar ? `<div class="ig-sm"><b>Grammar:</b> ${esc(nx.grammar)}</div>` : ""}
@@ -64,7 +67,7 @@
     CLS.db.ref("current/" + group).get().then(cs => {
       if (cs.val() && cs.val().sid) throw new Error("Another lesson is open in this group. Reload the page.");
       const d = new Date(CLS.now()), sid = `g_${id}_${group}_${d.toISOString().slice(0, 10).replace(/-/g, "")}_${randKey(5)}`;
-      const s = { skill: "lesson", test: id, title: `${x.n} · ${x.title}`, group: group, chat: CLS.GROUPS[group].chat, state: "run", created: CLS.TS, startAt: CLS.TS, part: "v", partAt: CLS.TS, sl: { i: 0 } };
+      const s = { skill: "lesson", test: id, title: `${x.n} · ${x.title}`, group: group, chat: CLS.GROUPS[group].chat, state: "run", created: CLS.TS, startAt: CLS.TS, part: x.start || "v", partAt: CLS.TS, sl: { i: 0 } };
       return CLS.db.ref("sessions/" + sid).set(s).then(() => CLS.db.ref("current/" + group).set({ sid: sid, skill: "lesson", test: id, title: s.title })).then(() => sid);
     }).then(sid => {
       $("igMsg").textContent = ""; cur = { sid: sid, skill: "lesson", test: id, title: `${x.n} · ${x.title}` }; draw();
@@ -86,6 +89,7 @@
   const st = document.createElement("style");
   st.textContent = `#igBox h2{margin:0 0 2px;font-size:1.6rem;letter-spacing:-.02em}
 .ig-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px}
+.ig-pilot{margin-bottom:18px}
 .ig-hero{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;margin-bottom:22px}
 .ig-next{background:linear-gradient(135deg,#FFF4EC,#fff 60%)!important;border:2px solid #FFD9C2!important}
 .ig-k{font-size:.8rem;font-weight:700;color:var(--primary,#E8590C);letter-spacing:.06em;text-transform:uppercase}

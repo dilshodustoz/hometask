@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 1: Online learning (reading and writing)</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6F6F4,#14161B);--card:light-dark(#fff,#1E2128);--ink:light-dark(#16181D,#ECEDEF);--muted:light-dark(#6B6F76,#9DA1A8);--line:light-dark(#E4E4E0,#2E323A);--soft:light-dark(#F1F1EE,#262A32);--p:#E8590C;--pbg:light-dark(#FFF1E8,#3A2416);--ok:light-dark(#15803D,#4ADE80);--okbg:light-dark(#F0FDF4,#12291B);--bad:light-dark(#DC2626,#F87171);--badbg:light-dark(#FEF2F2,#2F1617);--hl:light-dark(#FFE8A3,#5A4A12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:clip}
+header{background:var(--p);color:#fff;padding:22px 16px 0}
+.w{max-width:980px;margin:0 auto}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.05;margin:4px 0 6px}
+.sub{opacity:.92;font-size:15px;margin:0 0 14px}
+.role{display:flex;gap:6px;margin-bottom:14px}
+.role button,.tabs button{font:600 14px inherit;font-family:inherit;border:0;border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer}
+.role button{background:rgba(255,255,255,.18);color:#fff}.role button.on{background:#fff;color:var(--p)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:0 0 14px;scroll-snap-type:x mandatory}
+.tabs button{background:rgba(255,255,255,.18);color:#fff;flex:none;scroll-snap-align:start}
+.tabs button.on{background:#fff;color:var(--p)}.tabs button .t{opacity:.75;font-weight:500;margin-left:4px}
+main{padding:18px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 14px}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px}h3{font-size:18px;margin:18px 0 8px}
+.mut{color:var(--muted);font-size:14px}
+.note{background:var(--pbg);border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600;font-size:13px}
+input[type=text],textarea{width:100%;font:16px inherit;font-family:inherit;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+textarea{min-height:96px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--p);outline-offset:1px}
+.btn{font:700 15px inherit;font-family:inherit;background:var(--p);color:#fff;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer}
+.btn.g{background:var(--soft);color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.fb{border-radius:10px;padding:8px 11px;font-size:14px;margin-top:8px}.fb.ok{background:var(--okbg)}.fb.bad{background:var(--badbg)}
+.item{border-top:1px solid var(--line);padding:14px 0}.item:first-of-type{border-top:0}
+.q{font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;background:var(--card);color:var(--ink);font-family:inherit;min-height:40px}
+.chip.on{background:var(--p);border-color:var(--p);color:#fff}
+.chip.used{background:var(--okbg);border-color:var(--ok);color:var(--ok)}
+.tf{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.tf button{font:600 14px inherit;font-family:inherit;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;min-height:44px;cursor:pointer}
+.tf button.on{border-color:var(--p);background:var(--pbg)}
+.tf button.r{border-color:var(--ok);background:var(--okbg)}.tf button.x{border-color:var(--bad);background:var(--badbg)}
+.pass p{margin:0 0 12px}.pass b.L{display:inline-block;width:24px;color:var(--p)}
+mark{background:var(--hl);color:inherit;border-radius:3px;padding:0 2px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.stick{position:sticky;top:10px}
+.timer{font:800 22px inherit;font-family:inherit;color:var(--p)}
+.form td:first-child{width:46%}
+.big{font-size:clamp(20px,3vw,28px);line-height:1.3;font-weight:600}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.sent{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:var(--card);text-align:left;font:15px inherit;font-family:inherit;color:var(--ink)}
+.sent.on{border-color:var(--p);background:var(--pbg)}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;margin-right:6px}
+.tag.ok{background:var(--okbg)}.tag.bad{background:var(--badbg)}
+.screen{position:fixed;inset:0;background:var(--p);color:#fff;z-index:20;padding:clamp(16px,4vw,48px);overflow:auto;display:none}
+.screen.on{display:block}
+.screen ol{font-size:clamp(20px,3.2vw,34px);line-height:1.35;padding-left:1.2em}.screen li{margin:0 0 .6em}
+.bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.bar div{height:8px;background:var(--p)}
+.vtab td:nth-child(1){font-weight:700}
+.slide{border:1.5px solid var(--line);border-radius:14px;padding:clamp(14px,3vw,28px);margin-top:12px;background:var(--card)}
+.slide h2{font-size:clamp(22px,3.4vw,32px)}.sb{font-size:clamp(17px,2.4vw,22px);line-height:1.45;padding-left:1.1em}.sb li{margin:0 0 .5em}
+.opts{display:grid;gap:8px;margin-top:10px}.opt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;text-align:left;font:600 17px inherit;font-family:inherit;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 14px;min-height:52px;cursor:pointer}
+.opt b{color:var(--p)}.opt.on{border-color:var(--p);background:var(--pbg)}.opt.r{border-color:var(--ok);background:var(--okbg)}.opt.x{border-color:var(--bad);background:var(--badbg)}
+.opt .cnt{margin-left:auto;display:flex;gap:6px;align-items:center;font-size:14px;color:var(--muted)}.opt .cnt .bar{width:90px}
+.dots{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.dot{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);cursor:pointer}.dot.q{border-color:var(--p)}.dot.on{background:var(--p);border-color:var(--p)}
+.screen .slide{background:#fff;color:#16181D;border:0}.screen .slide .mut{color:#6B6F76}
+.hide{display:none}
+@media(prefers-reduced-motion:no-preference){.card{transition:none}}
+@media(max-width:600px){table{font-size:14px}}
+
+/* KARTA OQIMI dizayni (16.12, Dilshod tanlovi) */
+:root{--bg:light-dark(#F3F3F0,#121419);--card:light-dark(#fff,#1C1F26);--soft:light-dark(#F7F7F5,#252932);--line:light-dark(#EBEBE7,#2B2F38)}
+header{background:var(--bg);color:var(--ink);padding:20px 16px 4px}
+.topb{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:14px;background:var(--p);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px;flex:none}
+.tt{display:flex;flex-direction:column;line-height:1.25}.tt b{font-size:18px}.tt span{color:var(--muted);font-size:13px}
+.role{margin:0 0 0 auto;background:var(--card);border-radius:999px;padding:4px;gap:2px}
+.role button{background:none;color:var(--muted);padding:8px 14px;min-height:38px}.role button.on{background:var(--ink);color:var(--bg)}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;padding:16px 0 6px;overflow:visible}
+.tabs button{background:none;color:var(--muted);padding:0;min-height:44px;border-radius:0;display:flex;flex-direction:column;gap:8px;text-align:left;font-size:13px}
+.tabs button i{display:block;height:6px;border-radius:3px;background:var(--line)}
+.tabs button.done i{background:var(--p)}.tabs button.on i{background:linear-gradient(90deg,var(--p) 45%,var(--line) 45%)}
+.tabs button.on{color:var(--ink);background:none}.tabs button.done{color:var(--ink)}
+main{padding:8px 16px 110px}
+.card{border:0;border-radius:24px;padding:24px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.04)}
+h2{font-size:26px;letter-spacing:-.01em}
+.item{border-top:0;background:var(--soft);border-radius:16px;padding:14px;margin-top:10px}
+.tf button{border:0;background:var(--card);border-radius:999px;padding:9px 15px}.tf button.on{background:var(--p);color:#fff}
+.tf button.r{background:var(--okbg);box-shadow:inset 0 0 0 2px var(--ok)}.tf button.x{background:var(--badbg);box-shadow:inset 0 0 0 2px var(--bad)}
+.opt{border:0;background:var(--soft);border-radius:16px}.opt.on{background:var(--pbg);box-shadow:inset 0 0 0 2px var(--p)}.opt.r{box-shadow:inset 0 0 0 2px var(--ok)}.opt.x{box-shadow:inset 0 0 0 2px var(--bad)}
+.slide{border:0;background:var(--soft);border-radius:20px}
+.btn{border-radius:999px;padding:11px 20px}.chip{border:0;background:var(--soft)}
+input[type=text],textarea{border:0;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);border-radius:12px}
+.item input[type=text]{background:var(--card)}
+.timer{background:var(--pbg);border-radius:999px;padding:3px 12px;font-size:16px}
+.pass p{line-height:1.65}.pass b.L{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--pbg);font-size:13px;margin-right:8px}
+.nextbar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.nextbar .w{display:flex;justify-content:space-between;align-items:center;gap:10px}.nextbar span{color:var(--muted);font-size:14px}
+.nbB{font:700 15px inherit;font-family:inherit;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:12px 22px;min-height:44px;cursor:pointer}
+.tt{flex:1;min-width:0}.role{flex:none}
+@media(max-width:700px){.tabs{gap:4px;padding:14px 0 4px}.tabs button{min-height:20px;gap:0}.tabs button span{display:none}.tt small,.tt .m{font-size:12px}.tt b{font-size:16px}.card{padding:18px;border-radius:20px}.role button{padding:8px 10px}}
+
+/* vizual slaydlar (sodda) */
+.vis{font-size:clamp(17px,2.4vw,22px);display:flex;flex-direction:column;gap:14px;margin:10px 0 6px;line-height:1.45}
+.vis p{margin:0}
+.hl{border-bottom:3px solid var(--p);background:rgba(232,89,12,.10);border-radius:4px;padding:0 .15em}
+.x{color:#DC2626;text-decoration-thickness:2px}
+.exs{display:flex;flex-direction:column;gap:8px}
+.fm{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:700}.fm span{border:2px solid var(--ink);border-radius:10px;padding:.2em .7em}.fm i{font-style:normal;color:var(--muted)}
+.tr{display:flex;flex-direction:column;gap:2px}.tr .was{color:var(--muted)}.tr .ar{color:var(--p);font-weight:800;font-size:1.2em;padding-left:.3em}
+.mn{display:flex;gap:14px;align-items:center;background:#FFF4E6;color:#3b2a1a;border-radius:16px;padding:12px 16px}
+.mn .mi{font-size:2.2em;line-height:1;flex:none;width:1.25em;text-align:center}
+.okno{display:flex;flex-direction:column;gap:4px}.okno .ok{color:#16A34A}.okno .no{color:#DC2626}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}.tile{background:var(--card);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px}.tile .ic{font-size:1.8em}.tile span{color:var(--muted);font-size:.9em}
+.screen .vis{--card:#F6F6F3;--muted:#6B6F76;--ink:#16181D;color:#16181D}
+@media(max-width:700px){.tiles{grid-template-columns:1fr}}
+
+/* Duolingo uslubidagi tezkor savollar */
+.qslide h2{margin:.2em 0 .6em}
+.qk{display:inline-block;font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--p);background:var(--pbg);border-radius:999px;padding:5px 12px;margin-top:6px}
+.qs{font-size:clamp(20px,2.8vw,28px);font-weight:600;line-height:1.5;margin:4px 0 18px}.qs.big{background:var(--card);border-radius:18px;padding:18px 20px}
+.gapb{display:inline-block;min-width:3.5em;border-bottom:4px solid var(--p);text-align:center;margin:0 .2em;color:var(--p);font-weight:800}.gapb.r{color:var(--ok);border-color:var(--ok)}
+.qt{font-family:inherit;font-weight:700;font-size:clamp(18px,2.4vw,24px);color:var(--ink);background:var(--card);border:2px solid var(--line);border-bottom-width:5px;border-radius:16px;padding:14px 22px;min-height:64px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;transition:transform .08s}
+.qt:not(:disabled):active{transform:translateY(3px);border-bottom-width:2px}
+.qt.sm{min-height:52px;padding:10px 16px;font-size:clamp(17px,2.2vw,22px)}
+.qt.on{border-color:var(--p);background:var(--pbg);color:var(--p)}
+.qt.r{border-color:var(--ok);background:var(--okbg);color:var(--ok)}.qt.x{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
+.qt.used{opacity:.25}.qt:disabled{cursor:default}
+.qtiles{display:flex;flex-wrap:wrap;gap:12px}
+.qopts{display:grid;gap:12px}.qt.wide{justify-content:flex-start;text-align:left;width:100%;flex-wrap:nowrap}.qt.wide .qn{margin-left:auto;flex:none}.qt .lt{width:1.6em;height:1.6em;border-radius:8px;border:2px solid var(--line);display:inline-grid;place-items:center;font-size:.8em;color:var(--muted)}
+.qtf{display:grid;grid-template-columns:1fr 1fr;gap:14px}.qtf .qt{min-height:90px;font-size:clamp(20px,2.8vw,28px)}
+.qtf .yes:not(.x):not(.r):not(.on){color:var(--ok)}.qtf .no:not(.x):not(.r):not(.on){color:var(--bad)}
+.qn{font-size:13px;font-weight:700;color:var(--muted);background:var(--soft);border-radius:999px;padding:2px 8px}
+.bline{min-height:72px;border-bottom:2px solid var(--line);border-top:2px solid var(--line);display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 0;margin-bottom:16px}.bline.r{border-color:var(--ok)}.bline.x{border-color:var(--bad)}
+.qcheck{margin-top:18px;width:100%;font-family:inherit;font-weight:800;font-size:20px;color:#fff;background:var(--ok);border:0;border-bottom:5px solid #0f5e2c;border-radius:16px;min-height:60px;cursor:pointer}.qcheck:disabled{background:var(--line);border-color:var(--line);color:var(--muted)}
+.qbar{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:700}.qbar .bar{flex:1}
+.qfb{margin-top:18px;border-radius:18px;padding:16px 18px;font-size:clamp(17px,2.2vw,21px);line-height:1.45}.qfb .h{font-size:1.15em;font-weight:800;display:block;margin-bottom:4px}
+.qfb.ok{background:var(--okbg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ok)}.qfb.bad{background:var(--badbg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--bad)}
+.qwait{font-weight:700;color:var(--ok);margin-top:16px}
+.screen .qslide{--card:#F6F6F3;--soft:#EEEEEA;--line:#E2E2DC;--muted:#6B6F76;--ink:#16181D;--pbg:#FFF1E8;--okbg:#F0FDF4;--badbg:#FEF2F2;--ok:#15803D;--bad:#DC2626}
+@media(max-width:700px){.qtf .qt{min-height:76px}.qt{padding:12px 16px}}
+
+.dlg{display:flex;flex-direction:column;gap:8px;margin:12px 0 4px}
+.bub{align-self:flex-start;max-width:85%;background:var(--card);border-radius:18px 18px 18px 4px;padding:12px 16px;font-size:clamp(18px,2.4vw,23px);font-weight:600;line-height:1.4;box-shadow:0 1px 0 var(--line)}
+.bub .who{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:2px}
+.bub.me{align-self:flex-end;border-radius:18px 18px 4px 18px;background:var(--pbg);color:var(--p);font-weight:800;padding:8px 18px}
+.qfb.say{background:#EEF4FF;box-shadow:inset 0 0 0 2px #2563EB;color:#16181D}
+
+.use{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 4px}
+.uc{display:flex;flex-direction:column;gap:2px;border-radius:14px;padding:8px 14px;background:#EEF4FF;box-shadow:inset 0 0 0 2px #2563EB;color:#16181D;font-size:clamp(14px,1.7vw,17px)}
+.uc b{font-size:1.05em}.uc.sec{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);color:var(--muted)}.uc.sec b{color:var(--muted)}
+
+.rsteps{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}.rsteps button{font-family:inherit;font-weight:700;font-size:15px;border:0;border-radius:999px;padding:10px 16px;min-height:44px;background:var(--card);color:var(--muted);cursor:pointer}
+.rsteps button.on{background:var(--ink);color:var(--bg)}.rsteps button.done{color:var(--ok)}
+.hs{cursor:pointer;border-radius:6px;transition:background .15s}.hs:hover{background:var(--soft)}.hs.hf{background:var(--okbg);box-shadow:inset 0 -2px 0 var(--ok)}.hs.hx{background:var(--badbg);box-shadow:inset 0 -2px 0 var(--bad)}
+.hl2{display:flex;gap:10px;padding:10px 12px;border-radius:14px;margin:6px 0;background:var(--soft)}.hl2.cur{background:var(--pbg);box-shadow:inset 0 0 0 2px var(--p)}.hl2.ok{opacity:.75}
+.hcur{position:sticky;top:8px;z-index:3;background:var(--pbg);box-shadow:inset 0 0 0 2px var(--p);border-radius:14px;padding:10px 14px;margin:8px 0 12px;font-size:16px}
+
+.btn.sm{min-height:38px;padding:6px 12px;font-size:14px}.btn.g.on{background:var(--ink);color:var(--bg)}
+.tbtn{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.tq.cur{box-shadow:inset 0 0 0 2px var(--p)}.tqh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}.tqh h3{margin:10px 0 6px}
+.tq{margin-top:10px}
+mark.pf{background:var(--hl);box-shadow:0 0 0 3px var(--hl);border-radius:4px;color:inherit}
+.dist{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:14px}.dr{display:grid;grid-template-columns:7.5em 1fr 3em;gap:8px;align-items:center}.dr .bar{height:8px}.dr.r{color:var(--ok);font-weight:700}.dr.r .bar div{background:var(--ok)}
+mark.dx{background:#FFE8A3;border-radius:3px;color:#16181D}b.ans{color:var(--ok)}
+.aud{width:100%;margin:6px 0 4px}
+.wuw{font-size:14px;border-collapse:collapse}.wuw th,.wuw td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--line)}.wuw td:first-child,.wuw th:first-child{text-align:left;white-space:nowrap}
+.wuw td.y{color:var(--ok);font-weight:800}.wuw td.n{color:var(--muted)}.wuw td.col{background:var(--pbg)}.wuw tr.tot td{font-weight:700}
+.wh{font:inherit;font-size:12px;font-weight:700;border:0;background:var(--soft);border-radius:8px;padding:4px 6px;cursor:pointer;color:var(--ink);max-width:7.5em;line-height:1.2}.wh.on{background:var(--p);color:#fff}
+.scbox{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:12px 16px}.scbox h3{margin:2px 0 4px;text-align:center}.scp{line-height:2.3;margin:0}.scg{display:inline-flex;align-items:center;gap:4px;margin:0 4px;white-space:nowrap}.scg b{font-size:.72rem;background:var(--ink);color:var(--card);border-radius:6px;padding:1px 6px;line-height:1.5}.scg input{width:185px;max-width:44vw;border:0;border-bottom:2px solid var(--muted);background:transparent;color:var(--ink);font:inherit;font-weight:600;padding:0 4px;outline:none;border-radius:0}.scg input:focus{border-color:var(--p)}.scg input.ok{border-color:#16A34A;color:#15803D}.scg input.bad{border-color:#DC2626;color:#B91C1C;text-decoration:line-through}.scl{display:inline-block;min-width:110px;border-bottom:2px solid var(--muted);font-weight:700;color:#15803D;padding:0 4px}
+.lsT sup{font-size:.68em;font-weight:800;margin-right:2px;color:var(--p)}.lsT b.ans{color:#15803D}
+.lqd .dr{grid-template-columns:minmax(0,1fr) 80px 3em}
+.vzqq{font-size:clamp(20px,2.6vw,26px);font-weight:700;line-height:1.4;margin:6px 0 10px}
+.vzgap{display:inline-block;min-width:4em;border-bottom:3px solid var(--p);margin:0 .15em;color:var(--p);text-align:center;font-weight:600}
+.vztm{display:flex;align-items:center;gap:12px;margin:0 0 14px}.vzbarw{flex:1;height:8px;background:var(--line);border-radius:999px;overflow:hidden}.vzbarw i{display:block;height:100%;background:var(--p)}.vztm>b{min-width:1.6em;text-align:right;font-variant-numeric:tabular-nums}
+.vzw{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-.01em;margin:6px 0 10px}.vzask{margin:0 0 6px}
+.vzr{margin-top:6px}
+.vzSt{display:flex;align-items:center;gap:28px;font-size:32px;color:#6B6F76;margin-top:auto}.vzSt b{font-size:84px;color:#E8590C;font-variant-numeric:tabular-nums;line-height:1}
+.sx .vzSw{font-size:110px}.sx .vzSq{font-size:50px}.sxSum.vzSl{grid-template-columns:1fr 1fr 1fr;flex:0 1 auto}
+.vzau{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;background:var(--soft);border-radius:999px;padding:8px 14px;cursor:pointer;user-select:none}.vzau input{width:18px;height:18px;accent-color:var(--p);margin:0}#vzAuT{color:var(--p);font-weight:600}
+
+/* Day 1: write, write again, finish */
+.wq{font-size:clamp(20px,2.6vw,26px);font-weight:800;line-height:1.25;letter-spacing:-.01em;margin:4px 0 8px}
+.wt{min-height:220px;font-size:17px;line-height:1.55}
+.wc{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:14px;color:var(--muted)}
+.wp{background:var(--soft);border-radius:16px;padding:14px 16px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.wp mark{background:var(--pbg);color:inherit;font-weight:700;border-radius:4px}
+.wtip{background:#FFF4E6;color:#3b2a1a;border-radius:12px;padding:10px 12px;margin-top:8px;font-size:15px}
+.wgoal{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.wgoal div{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:13px;color:var(--muted);line-height:1.3}.wgoal b{display:block;font-size:16px;color:var(--ink)}
+.wgoal div.y{background:var(--okbg)}.wgoal div.y b{color:var(--ok)}
+@media(max-width:600px){.wgoal{grid-template-columns:1fr 1fr}}
+.grid2 .wgoal{grid-template-columns:1fr 1fr}
+.dim{color:#6B6F76;font-weight:500;font-size:.8em}
+.wplan{margin:0;padding-left:1.2em}.wplan li{margin:0 0 6px}
+.wst{width:100%;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;text-align:left;border:0;background:var(--soft);color:var(--ink);border-radius:14px;padding:12px 14px;margin-top:8px;font:15px inherit;font-family:inherit;cursor:pointer}
+.wst b{min-width:120px}.wst .s{color:var(--muted);font-size:14px}.wst .s.y{color:var(--ok);font-weight:700}
+.wcmp{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}@media(max-width:700px){.wcmp{grid-template-columns:1fr}}
+.wcmp h3{margin:0 0 6px;font-size:15px}
+.fxw{font-size:18px;font-weight:600;line-height:1.5}body.scrm .sx .fxB{font-size:54px;line-height:1.35;font-weight:700}.fxa{padding:8px 0;border-bottom:1px solid var(--line)}.fxa b{margin-right:8px}.fxc{box-shadow:inset 0 0 0 2px var(--p)}
+.scroll{overflow-x:auto}
+.fxs{display:flex;flex-direction:column;gap:6px;margin:6px 0 0 14px}.fxs button{border:0;background:var(--pbg);color:var(--ink);border-radius:12px;padding:10px 12px;text-align:left;font:15px inherit;font-family:inherit;cursor:pointer;min-height:44px}.fxs button:disabled{opacity:.45}
+.gpv{height:min(72vh,900px);overflow-y:auto;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);overscroll-behavior:contain}.gpv img,.gpn img{display:block;width:100%;height:auto;background:#fff}.gpv img+img{border-top:1px solid #E2E2DC}.gpv:fullscreen{height:100vh;border-radius:0}
+/* Unpack the sentence: number + question, grey box = the sentence, white boxes = what you can tap */
+.uhd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 14px}.uhd h2{margin:0}
+.upr{display:flex;gap:6px;margin:8px 0 18px}.upr button{flex:1;height:24px;padding:0;border:0;background:none;cursor:pointer}.upr button::before{content:"";display:block;height:6px;border-radius:9px;background:var(--line)}.upr button.d::before{background:var(--ink)}.upr button.on::before{background:var(--p)}.upr button:disabled{cursor:default}
+.uqh{display:flex;gap:.7em;align-items:flex-start;margin:0 0 14px}.uqh h3{margin:0;font-size:clamp(19px,2.2vw,23px);line-height:1.35}
+.un{flex:none;width:1.9em;height:1.9em;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:16px;font-weight:800;font-style:normal}.un.l{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--muted);font-size:15px}
+.usb{background:var(--soft);border-radius:18px;padding:14px 16px}.usb p{margin:0;font-size:18px;line-height:1.55;font-weight:500}
+.ul{font-size:14px;font-weight:600;color:var(--muted);margin:0 0 8px}.ul.uo{margin:18px 0 8px}
+.uts{display:flex;flex-wrap:wrap;gap:8px}.uos{display:grid;gap:10px}
+.ut,.uop{font-family:inherit;font-size:18px;line-height:1.4;font-weight:600;color:var(--ink);background:var(--card);border:2px solid #A3A7AE;border-radius:12px;padding:9px 14px;min-height:46px;text-align:left;display:inline-flex;align-items:center;gap:12px}
+.uop{display:flex;width:100%;font-weight:500;padding:12px 14px;border-radius:14px}.uop .un{font-size:14px}
+button.ut,button.uop{cursor:pointer}button.ut:disabled,button.uop:disabled{cursor:default;opacity:1}@media(hover:hover){button.ut:not(:disabled):hover,button.uop:not(:disabled):hover{border-color:var(--p)}}
+.ut.r,.uop.r{border-color:var(--ok);background:var(--okbg)}.ut.x,.uop.x{border-color:var(--bad);background:var(--badbg)}.um{margin-left:auto;font-style:normal;font-weight:800;color:var(--ok)}.x>.um{color:var(--bad)}
+.ut{position:relative}.ut .um{position:absolute;right:-9px;top:-11px;width:22px;height:22px;border-radius:50%;background:var(--ok);color:#fff;font-size:13px;display:grid;place-items:center}.ut.x .um{background:var(--bad)}
+.unx{scroll-margin-bottom:96px;margin-top:16px;width:100%;min-height:54px;font-size:18px}
+.uscr{background:#fff;color:#16181D;border-radius:24px;padding:1em 1.1em;--card:#fff;--soft:#F1F1EE;--ink:#16181D;--bg:#fff;--muted:#5F636A;--ok:#15803D;--okbg:#EFFBF2;--line:#E6E6E1}
+.uscr .uqh h3{font-size:1.15em}.screen .uscr p,#stgIn .scrv .uscr p{color:inherit;font-size:1em;margin:0}.uscr .ut,.uscr .uop{font-size:.95em;min-height:0}.uscr .ul{font-size:.65em}.uscr .un{font-size:.8em}.uscr .uop .un{font-size:.7em}.uscr .qfb{font-size:.95em}.uscr .um{font-size:.8em}.uscr .ut .um{width:1.5em;height:1.5em;font-size:.6em}
+#stgIn .scrv .uscr{font-size:1.1em}
+.ub{padding:20px 0;border-top:2px solid var(--line)}.ub:first-of-type{border-top:0;padding-top:6px}.ub:last-child{padding-bottom:0}.ubt{margin-top:14px}
+@media(max-width:700px){.ut,.uop,.usb p{font-size:17px}.usb{padding:12px}.ut{padding:7px 12px;min-height:44px}.upr{margin:6px 0 12px}}
+.gpn{margin-top:12px;border-radius:12px;overflow:hidden}
+#gpS{position:absolute;inset:0;overflow-y:auto;background:#fff;scrollbar-width:none}#gpS img{display:block;width:100%;height:auto}
+.xo{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.xo button{border:0;background:var(--soft);color:var(--ink);border-radius:999px;padding:11px 16px;font:600 15px inherit;font-family:inherit;cursor:pointer;min-height:44px}.xo button.on{background:var(--p);color:#fff}
+.xs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.xs div{background:var(--soft);border-radius:16px;padding:14px;font-size:14px;color:var(--muted)}.xs b{display:block;font-size:24px;color:var(--ink)}
+@media(max-width:600px){.xs{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="w">
+  <div class="topb"><div class="logo">1</div><div class="tt"><b>Online learning</b><span>Day 1 · Reading and writing</span></div>
+  <div class="role"><button id="rS" class="on">Student</button><button id="rT">Teacher</button></div></div>
+  <nav class="tabs" id="tabs"></nav>
+</div></header>
+<main><div class="w" id="app"></div></main>
+<div class="nextbar" id="nb"><div class="w"><span id="nbT"></span><button class="nbB" id="nbB">Next step →</button></div></div>
+<div class="screen" id="scr"><div class="w"><div class="row" style="justify-content:space-between"><b style="font-size:22px">Screen</b><button class="btn g" id="scrX">Close</button></div><div id="scrB" class="big"></div><ol id="scrL"></ol></div></div>
+<p class="w mut" id="demoN" style="padding:0 16px 30px">Demo: the student names, percentages and sample paragraphs are examples, not real students. Your answers are saved only in this browser.</p>
+<script src="../fb/firebase-app-compat.js"></script>
+<script src="../fb/firebase-auth-compat.js"></script>
+<script src="../fb/firebase-database-compat.js"></script>
+<script src="../fb/config.js"></script>
+<script src="../fb/cls.js"></script>
+<script>
+{
+// Live class mode (site): ?k=<student key>&s=<session id>  or  ?role=t&s=<session id> (teacher)
+const QP=new URLSearchParams(location.search),SID=QP.get("s")||"",KK=QP.get("k")||"",LIVE=!!(SID&&window.CLS),SCR=LIVE&&!!QP.get("screen"),LT=LIVE&&!SCR&&/^t$/i.test(QP.get("role")||"");
+let LV={},SESS=null,NAME="",LPC={};
+const W=[
+["remote learning","masofaviy ta'lim","Remote learning became normal for millions of students in 2020."],
+["at one's own pace","o'z tezligida","Recorded lectures let you study at your own pace."],
+["flexibility","moslashuvchanlik","The main attraction of online courses is flexibility."],
+["accessible (to)","(kimgadir) ochiq, yetib boradigan","Online degrees are more accessible to students in rural areas."],
+["affordable","hamyonbop","Online programmes are often more affordable than campus courses."],
+["self-discipline","o'zini tartibga sola olish","Without a timetable, you need a lot of self-discipline."],
+["keep up with","…dan orqada qolmaslik","Many learners find it hard to keep up with the workload."],
+["distraction","chalg'ituvchi narsa","A phone on the desk is a constant distraction."],
+["drop out (of)","(o'qishni) tashlab ketmoq","Some students drop out of online degrees in the first month."],
+["face-to-face interaction","yuzma-yuz muloqot","Face-to-face interaction gives immediate feedback."],
+["isolation","yolg'izlanib qolish","Studying alone at home can lead to isolation."],
+["hands-on (experience)","amaliy (tajriba)","Engineers need hands-on experience in a real laboratory."],
+["learning outcomes","ta'lim natijalari","Blended courses produce some of the best learning outcomes."],
+["supplement (v)","to'ldirmoq, qo'shimcha bo'lmoq","Recorded lectures should supplement live teaching, not replace it."],
+["undermine","putur yetkazmoq","Poorly planned courses may undermine educational standards."],
+["a genuine alternative (to)","(…ga) haqiqiy muqobil","For busy adults, online study is a genuine alternative to the classroom."],
+["a sense of belonging","o'zini jamoaning bir qismi deb his qilish","Group projects give new students a sense of belonging."],
+["widen access (to)","(…dan foydalanish) imkoniyatini kengaytirmoq","Free courses widen access to higher education."],
+["transform","tubdan o'zgartirmoq","The internet has transformed the way people study."],
+["ensure (that)","ta'minlamoq, kafolatlamoq","Weekly tests ensure that students do not fall behind."]];
+const G={rule:[["Whether + clause + depends on …","The answer is not the same for everyone. Normal word order.","Whether a course works depends on its design."],["It is widely believed that …","Other people's opinion, not yours. Once per essay.","It is widely believed that exams are fair."],["It is often argued that …","One side of a discussion.","It is often argued that homework is useless."],["It is clear that …","A fact you are sure about.","It is clear that prices are rising."],["It is likely / unlikely that …","A prediction.","It is unlikely that books will disappear."]],
+items:[
+{t:"Join the two sentences. Start with WHETHER.",q:"Is online learning effective? It depends on the course design.",re:/^whether online learning is effective (or not )?depends on (the )?(course )?design( of the course)?\.?$/i,m:"Whether online learning is effective depends on the course design."},
+{t:"Correct the mistakes. There are two.",q:"Whether is a degree useful depend on the job.",re:/^whether a degree is useful (or not )?depends on the job\.?$/i,m:"Whether a degree is useful depends on the job."},
+{t:"Make it formal for an essay. Start with IT IS.",q:"Many people believe that online degrees are easier.",re:/^it is (widely|often|generally|commonly) (believed|thought|said|argued) that online degrees are easier\.?$/i,m:"It is widely believed that online degrees are easier."},
+{t:"Rewrite the prediction. Start with IT IS UNLIKELY.",q:"Robots probably won't replace teachers.",re:/^it is unlikely that robots will (ever )?replace teachers\.?$/i,m:"It is unlikely that robots will replace teachers."}]};
+const P=[["A", "When universities closed their doors in 2020, millions of students discovered almost overnight what remote learning really involves. For some, the experience was liberating: lectures could be replayed, and coursework could be completed at their own pace, in the kitchen or on a bus. For others, it was an exercise in endurance. [1]Whether online education is a genuine alternative to the classroom or merely a temporary substitute is a question that researchers are still trying to answer.[/1]"], ["B", "The most obvious advantage is flexibility. [2]Asynchronous courses, in which recorded material can be watched at any time, allow working adults and parents to study without giving up their jobs.[/2] [3]It is also clear that online programmes are more accessible to students in rural areas, who may live hundreds of kilometres from the nearest university.[/3] In many countries, they are more affordable as well, since learners save on rent and travel. [4]What supporters emphasise, however, is not cost but choice.[/4] A student in a small town can now take a course designed at a leading institution on another continent."], ["C", "Yet flexibility comes at a price. Without a fixed timetable, what many learners struggle with most is keeping up with the workload. Distraction is a constant problem; a lecture competes with messages, games and household noise. [5]Studies of large open courses have reported that the majority of people who enrol never finish, and the dropout rate in fully online degrees is generally higher than in campus-based ones.[/5] [6]Whether these figures show that online teaching is less effective, however, is far from certain.[/6] Many online learners are older, work full-time and have family responsibilities, so researchers are now asking why they drop out rather than simply counting how many do."], ["D", "A second concern is isolation. Learning is a social activity, and face-to-face interaction with teachers and classmates provides more than information. It offers immediate feedback, encouragement and a sense of belonging. [7]Students who studied alone at home during the pandemic frequently reported loneliness and a loss of motivation.[/7] Some subjects suffer more than others. It is hard to imagine how a surgeon or an engineer could gain hands-on experience through a screen alone."], ["E", "For these reasons, many educators now argue that what matters is not whether a course is online or offline, but how it is designed. [8]It is widely believed that blended programmes, which combine online modules with regular classroom sessions, produce some of the best learning outcomes, although this has not yet been tested on a large scale.[/8] In such courses, recorded lectures supplement rather than replace live teaching, and class time is used for discussion and practice. Peer groups, in which students meet online to review material together, can also reduce the sense of isolation."], ["F", "If online learning is to work, what students need most is not better technology but better habits. [10]In one study, learners who kept to a fixed schedule each week were far more likely to complete their course than those who logged in only when they felt like it.[/10] Self-discipline, in other words, is a skill that can be developed. Many platforms now send automatic reminders when a student falls behind, and [11]short weekly quizzes let learners check whether they are keeping up with the material.[/11] It is important that such tools remain simple, however; a platform with too many functions can itself become a distraction."], ["G", "The role of the teacher is changing as well. In a traditional lecture hall, the teacher's main job is to deliver information. Online, that information can be recorded once and watched by thousands, which frees the teacher for other work. [12]Many instructors now spend most of their time answering questions and giving individual feedback, and students consistently rate this as the most valuable part of a course.[/12] Whether the same model can work with very large groups is still unclear, since one tutor can only reply to a limited number of messages a day."], ["H", "Attitudes outside education matter too. Ten years ago, many companies doubted whether an online qualification was as good as a traditional degree. [13]Today, most employers say that they care more about a graduate's practical skills than about how the qualification was obtained.[/13] What remains uncertain is whether this acceptance will reach professions such as medicine and law, where face-to-face training is still considered essential."], ["I", "Critics warn that poorly planned digital courses may undermine educational standards, particularly if institutions use them mainly to cut costs. [9]Others point out that technology has never by itself transformed education; radio and television were also expected to replace teachers.[/9] What seems clear is that online learning is here to stay. It is likely that the real challenge for universities will be to ensure that it widens access without lowering quality."]];
+const TF=[["Researchers have now agreed that online education can fully replace the classroom.", "FALSE", "\"Whether … is a question that researchers are still trying to answer\" — no answer yet. 🔑 Whether = not known, so not \"agreed\"."], ["Recorded lectures in asynchronous courses can be watched whenever learners choose.", "TRUE", "\"can be watched at any time\" = \"whenever learners choose\"."], ["Online students in rural areas generally get better results than students in cities.", "NOT GIVEN", "The text says courses are more accessible for rural students, but says nothing about their results."], ["Supporters believe that the main benefit of online courses is their low cost.", "FALSE", "\"What supporters emphasise is not cost but choice\". 🔑 What … is … puts the key idea at the end: choice, not cost."], ["Fewer than half of the people who join large open courses complete them.", "TRUE", "\"the majority … never finish\" = more than half never finish."], ["High dropout rates prove that online teaching is less effective.", "FALSE", "\"Whether these figures show … is far from certain\". 🔑 Whether + far from certain = no proof, so not \"prove\"."], ["Students who studied at home during the pandemic often felt lonely.", "TRUE", "\"frequently reported loneliness\" = \"often felt lonely\"."], ["Large-scale research has proven that blended programmes give the best results.", "FALSE", "\"It is widely believed that … although this has not yet been tested on a large scale\". 🔑 It is widely believed = many people think so, it is not proven."], ["Radio and television had less influence on education than computers have had.", "NOT GIVEN", "The text says radio and TV were expected to replace teachers, but does not compare them with computers."]];
+const SC={"t": "Making online learning work", "end": " than to the way they earned their qualifications.", "q": [["Research suggests that students who follow a ", "fixed schedule", ["fixed schedule"], "“kept to a fixed schedule each week” = “follow a … every week”. 🔑 After “follow a” you need a noun. “Self-discipline” does not fit after “a”."], [" every week are more likely to finish their course. Short quizzes allow learners to see if they are ", "keeping up", ["keeping up"], "“check whether they are keeping up with the material” = “see if they are … with their studies”. 🔑 whether = if. After “are” you need verb + -ing."], [" with their studies, although platforms with too many functions may distract them. Online, teachers spend much of their time answering questions and providing ", "individual feedback", ["individual feedback"], "“answering questions and giving individual feedback” = “answering questions and providing …”. 🔑 giving = providing. Exactly two words."], [", which students value highly. Meanwhile, most employers now pay more attention to graduates' ", "practical skills", ["practical skills"], "“care more about a graduate's practical skills than about how the qualification was obtained” = “pay more attention to … than to the way they earned …”. 🔑 how … was obtained = the way they earned it."]]};
+const NQ=TF.length+SC.q.length;
+const UNP=[{"s": "Whether online education is a genuine alternative to the classroom or merely a temporary substitute is a question that researchers are still trying to answer.", "st": [{"k": "tap", "q": "The word \"is\" comes twice in this sentence. Tap the one that is the main verb.", "o": ["Whether online education", "is", "a genuine alternative to the classroom", "or merely a temporary substitute", "is", "a question", "that researchers are still trying to answer."], "a": 4, "e": "The subject is long: everything from <b>Whether</b> to <b>substitute</b>. Its verb is the second <b>is</b>."}, {"k": "mc", "q": "What does the sentence mean?", "o": ["Researchers have proven that online learning can replace the classroom.", "Is online learning a real alternative or just a temporary one? Researchers still don't know.", "Researchers think online learning is only temporary."], "a": 1, "e": "<b>Whether</b> shows that the answer is still unknown. Nobody has proven it."}]}, {"s": "Whether these figures show that online teaching is less effective, however, is far from certain.", "st": [{"k": "tap", "q": "What is \"far from certain\"? Tap that part of the sentence.", "o": ["Whether these figures show that online teaching is less effective,", "however,", "is", "far from certain."], "a": 0, "e": "The whole part that starts with <b>Whether</b> is far from certain."}, {"k": "mc", "q": "Which answer means the same as the sentence?", "o": ["The figures show online teaching is worse. This is certain.", "Do these figures show online teaching is worse? We really don't know.", "Online teaching is less effective. The figures are far away."], "a": 1, "e": "<b>Far from certain</b> means \"not certain at all\"."}]}, {"s": "It is widely believed that blended programmes, which combine online modules with regular classroom sessions, produce some of the best learning outcomes.", "st": [{"k": "tap", "q": "What do blended programmes do? Tap their verb.", "o": ["It is widely believed that", "blended programmes,", "which combine", "online modules with regular classroom sessions,", "produce", "some of the best learning outcomes."], "a": 4, "e": "Skip the extra information between the commas: blended programmes … <b>produce</b> good outcomes."}, {"k": "mc", "q": "Which answer means the same as the sentence?", "o": ["Blended programmes produce the best results. Scientists have proven this.", "Online modules are better than classroom sessions. Many people believe this.", "Blended programmes mix online and classroom study. Many people think they give very good results."], "a": 2, "e": "<b>It is widely believed</b> means \"many people think so\". It is not a fact."}]}];
+const HUNT=[["s", "⚖️ Whether … (nobody is sure)", [3, 14, 22, 35]], ["s", "🚚 It is … that …", [6, 23, 43, 30]], ["w", "cheap enough for most people", [7]], ["w", "the ability to make yourself work when nobody is pushing you", [28]], ["w", "not fall behind; stay at the same level as the work", [29]], ["w", "at the speed that suits you", [1]], ["w", "practical, learning by doing", [21]], ["w", "add to something, not replace it", [24]], ["w", "weaken, damage slowly", [40]]];
+
+// grammar notes: pages of l01a_grammar.pdf (answers are only in the teacher view, never in the pages)
+const GP=[1,2,3,4].map(i=>`l01a_g${i}.webp`);
+const gPages=()=>GP.map((f,i)=>`<img src="${f}" width="1447" height="2046" alt="Grammar notes, page ${i+1}">`).join("");
+const GANS=[["Check: Whether",["A1. Whether a car is useful depends on where you live.","A2. Whether children enjoy school depends on their teachers.","A3. Whether a small shop can survive depends on its location.","B. Answer 2. It names the condition (the subject) and explains both sides with examples. Answer 1 has no \"on …\" and no reasons."]],["Check: It is … that",["A1. clear","A2. widely believed","A3. unlikely","A4. likely (also: clear, if you think the evidence is strong)","B1. It is widely believed that zoos are cruel.","B2. It is often argued that sport should be compulsory at school."]]];
+const LKEY="b2d1a_live";let L={i:0};try{L=Object.assign(L,JSON.parse(localStorage.getItem(LKEY)||"{}"))}catch(e){}
+const setL=()=>{if(LIVE){if(LT)CLS.db.ref("sessions/"+SID+"/sl").set(L);return}try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){}};
+addEventListener("storage",e=>{if(e.key==LKEY){try{L=Object.assign({i:0},JSON.parse(e.newValue||"{}"))}catch(x){}if(tab=="g")draw()}if(e.key=="b2d1a"){try{S=JSON.parse(e.newValue||"{}")}catch(x){}if(role=="T"&&!busyInput())draw()}});
+function pres(){const a=WS().filter(x=>x.on);return `<div class="card"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0">Grammar: two patterns</h2><div class="row" style="margin:0"><button class="btn g" data-gs="-1" aria-label="Scroll up">▲</button><button class="btn g" data-gs="1" aria-label="Scroll down">▼</button><button class="btn g" id="pFull">${LIVE?"🖥 Big screen":"⛶ Full screen"}</button><a class="btn g" style="text-decoration:none" target="_blank" rel="noopener" href="l01a_grammar.pdf">PDF</a></div></div>
+<p class="mut">${LIVE?"Scroll here and the big screen follows. You can also scroll on the big screen or iPad.":"Scroll and explain part by part. In a real lesson the big screen follows you."}</p>
+<div class="gpv" id="gpT" tabindex="0">${gPages()}</div></div>
+<div class="card"><details id="gAns" ${T.ga?"open":""}><summary data-ga="1" style="cursor:pointer;font-weight:700">Answers to the checks (only you see this)</summary>${GANS.map(g=>`<h3>${g[0]}</h3>${g[1].map(x=>`<p style="margin:0 0 6px">${esc(x)}</p>`).join("")}`).join("")}</details></div>
+<div class="card"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0">Practice on phones · 4 sentences</h2><button class="btn ${L.i?"g":""}" data-gpr="1">${L.i?"Close practice":"Open practice"}</button></div>
+<p class="mut">${L.i?"Students are writing now.":"Press this when you finish explaining."}</p>
+${G.items.map((it,i)=>{const d=a.filter(x=>x.S["g"+i]),ok=d.filter(x=>it.re.test(norm(x.S["g"+i].a)));return `<div class="item"><div class="mut">${i+1}. ${esc(it.t)}</div><div class="q">${esc(it.q)}</div><p style="margin:6px 0 0">Answer: <b>${esc(it.m)}</b></p>${LIVE?`<p style="margin:6px 0 0"><b>${ok.length} of ${a.length}</b> correct${d.length>ok.length?` · still wrong: ${d.filter(x=>!ok.includes(x)).map(x=>esc(x.n)).join(", ")}`:""}</p>`:""}</div>`}).join("")}</div>`}
+const ST=["Student 1","Student 2","Student 3","Student 4","Student 5","Student 6","Student 7","Student 8"];
+const TABS=[["w","Write","10"],["v","Quiz","10"],["g","Grammar","15"],["r","Reading","45"],["m","Fix mistakes","10"],["n","Write again","20"],["h","Finish","10"]];
+const SKEY=LIVE?"b2d1a_"+SID+"_"+KK:"b2d1a";
+let role=LT?"T":"S",tab="w",S={};try{S=JSON.parse(localStorage.getItem(SKEY)||"{}")}catch(e){}
+// answers are saved per part (ls/<part>), so only the changed part travels to the teacher
+const PK=k=>/^(vq|vz)/.test(k)?"v":/^(sa|sb|g\d)/.test(k)?"g":/^(tf|sc|rd|rs|us$|u\d|h\d|hfl|t0|show)/.test(k)?"r":/^w1/.test(k)?"w":/^w2/.test(k)?"n":/^fx/.test(k)?"m":k=="dn"?"d":"x";
+const LSENT={};
+function chunks(o){const c={};Object.keys(o).forEach(k=>{const p=PK(k);(c[p]=c[p]||{})[k]=o[k]});const r={};Object.keys(c).forEach(p=>r[p]=JSON.stringify(c[p]));return r}
+const save=()=>{try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}if(LIVE&&!LT&&KK){clearTimeout(save.t);save.t=setTimeout(()=>{const c=chunks(S),u={};Object.keys(c).forEach(p=>{if(LSENT[p]!==c[p])u[p]=c[p]});Object.keys(LSENT).forEach(p=>{if(!(p in c))u[p]=null});if(!Object.keys(u).length)return;CLS.db.ref("live/"+SID+"/"+KK+"/ls").update(u).then(()=>Object.keys(u).forEach(p=>{if(u[p]==null)delete LSENT[p];else LSENT[p]=u[p]})).catch(()=>{})},400)}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>s.trim().replace(/[’‘]/g,"'").replace(/\s+/g," ");
+const $=id=>document.getElementById(id);
+function tabs(){tabs0();if(LIVE)liveTabs()}
+function tabs0(){const t=role=="T"?TABS.concat([["p","Progress",""]]):TABS;if(!t.some(x=>x[0]==tab))tab=t[0][0];const ci=t.findIndex(x=>x[0]==tab);
+ $("tabs").innerHTML=t.map((x,i)=>`<button data-t="${x[0]}" class="${i==ci?"on":i<ci?"done":""}"><i></i><span>${x[1]}${x[2]?` · ${x[2]} min`:""}</span></button>`).join("");
+ const nb=$("nb");nb.style.display=ci<t.length-1&&t[ci][0]!="h"?"":"none";$("nbT").textContent=`${ci+1} / ${t.length} · ${t[ci][1]}`;$("nbB").dataset.next=ci<t.length-1?t[ci+1][0]:""}
+function draw(){tabs();const f=(role=="T"?{v:tVocab,w:tFirst,g:pres,r:tRead,m:tFix,n:tAgain,h:tFinish,p:prog}:{v:vocab,w:first,g:gram,r:reading,m:fix,n:again,h:finish})[tab],html=(LT?liveStrip():"")+f();if(!(role=="T"&&tab=="g"&&gKeep(html)))$("app").innerHTML=html;if(role=="S"&&tab=="r"&&(S.rs||0)==1)rT();if(role=="S"&&tab=="v"){const q=$("vzI");if(q)q.focus({preventScroll:true})}if(role=="T"&&T.scroll){const m=document.querySelector("#app mark.pf");if(m)m.scrollIntoView({block:"center",behavior:"smooth"});T.scroll=0}}
+let T={rs:0,pf:0,ans:{},ex:{},ua:{},hs:-1,va:0};try{T=Object.assign(T,JSON.parse(localStorage.getItem("b2d1a_t")||"{}"))}catch(e){}
+const saveT=()=>{try{localStorage.setItem("b2d1a_t",JSON.stringify(T))}catch(e){}};
+const MOCK_TF=[55,85,40,62,70,48,90,52,45];
+const MOCK_SC=[[46,[["schedule",4],["weekly schedule",3]]],[38,[["keep up",5],["falls behind",2]]],[57,[["feedback",4],["answering questions",2]]],[64,[["skills",3],["qualification",2]]]];
+const scN=v=>String(v||"").toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z' -]/g," ").replace(/\s+/g," ").trim();
+const scOK=(i,X)=>SC.q[i][2].includes(scN((X||S)["sc"+i]));
+const rScore=X=>{X=X||S;return TF.filter((q,i)=>X["tf"+i]==q[1]).length+SC.q.filter((q,i)=>scOK(i,X)).length};
+function scSent(k){const q=SC.q[k],b=q[0].split(/(?<=[.!?])\s+/).pop(),n=k+1<SC.q.length?SC.q[k+1][0]:SC.end;return b+"______"+n.split(/(?<=[.!?])\s+/)[0]}
+function QI(i){if(i<TF.length){const q=TF[i];return{q:q[0],a:q[1],e:q[2]}}const k=i-TF.length,q=SC.q[k];return{q:scSent(k),a:q[1],e:q[3]}}
+function scDist(k){if(LIVE){const v=studs().filter(x=>x.S.rd).map(x=>scN(x.S["sc"+k])),n=v.length||1,ok=v.filter(x=>SC.q[k][2].includes(x)).length,w={};v.filter(x=>!SC.q[k][2].includes(x)).forEach(x=>{x=x||"(empty)";w[x]=(w[x]||0)+1});return[Math.round(ok/n*100),Object.entries(w).sort((a,b)=>b[1]-a[1]).slice(0,4)]}return MOCK_SC[k]}
+function tSubm(){if(!LIVE)return "Submitted 24 / 26 · avg 8.6 / "+NQ;const a=studs(),d=a.filter(x=>x.S.rd),av=d.length?(d.reduce((t,x)=>t+rScore(x.S),0)/d.length).toFixed(1):"–";return `Submitted ${d.length} / ${a.filter(x=>x.on).length} · avg ${av} / ${NQ}`}
+function scHTML(done){return `<div class="item"><div class="qk">Questions ${TF.length+1}–${NQ} · Summary completion</div><p class="mut" style="margin:4px 0 8px">Complete the summary. Choose <b>NO MORE THAN TWO WORDS</b> from the passage for each answer.</p><div class="scbox"><h3>${esc(SC.t)}</h3><p class="scp">${SC.q.map((q,i)=>esc(q[0])+`<span class="scg"><b>${TF.length+1+i}</b><input id="sc${i}" data-sci="${i}" value="${esc(S["sc"+i]||"")}" ${done?"disabled":""} class="${done?(scOK(i)?"ok":"bad"):""}" autocomplete="off" autocapitalize="off" spellcheck="false"></span>`).join("")}${esc(SC.end)}</p></div>
+${done?SC.q.map((q,i)=>{const ok=scOK(i),wc=scN(S["sc"+i]).split(" ").filter(Boolean).length;return `<div class="fb ${ok?"ok":"bad"}"><b>${TF.length+1+i}.</b> ${ok?"":`Answer: <b>${esc(q[1])}</b>${wc>2?" (you wrote more than two words)":""} · `}${esc(q[3])} <button class="chip" data-sh="${TF.length+1+i}">📍 Show in text</button></div>`}).join(""):""}</div>`}
+function tSC(){return SC.q.map((q,k)=>{const i=TF.length+k,a=T.ans[i],x=T.ex[i],pf=T.pf==i+1,[c,w]=scDist(k);return `<div class="item tq ${pf?"cur":""}"><div><b>${i+1}.</b> ${esc(scSent(k))}</div>
+<div class="dist"><div class="dr ${a?"r":""}"><span>Correct</span><span class="bar"><div style="width:${c}%"></div></span><b>${c}%</b></div></div>${w.length?`<div class="mut" style="font-size:.85rem">Wrong answers: ${w.map(([t,n])=>`“${esc(t)}” ×${n}`).join(", ")}</div>`:""}
+<div class="tbtn"><button class="btn g sm ${pf?"on":""}" data-tpf="${i+1}">📍 Proof</button><button class="btn g sm ${a?"on":""}" data-tans="${i}">✅ Answer</button><button class="btn g sm ${x?"on":""}" data-tex="${i}">💡 Explain</button><button class="btn g sm" data-tsc="${i}">🖥 Screen</button></div>
+${a?`<div class="fb ok">Answer: <b>${esc(q[1])}</b></div>`:""}${x?`<div class="fb">${esc(q[3])}</div>`:""}</div>`}).join("")}
+function tfDist(i){if(LIVE){const o=["TRUE","FALSE","NOT GIVEN"],v=studs().map(x=>x.S["tf"+i]).filter(Boolean),n=v.length||1;return o.map(x=>[x,Math.round(v.filter(y=>y==x).length/n*100)])}const c=MOCK_TF[i],o=["TRUE","FALSE","NOT GIVEN"],r=100-c,a=TF[i][1];const others=o.filter(x=>x!=a);const d={};d[a]=c;d[others[0]]=Math.round(r*.65);d[others[1]]=r-d[others[0]];return o.map(x=>[x,d[x]])}
+function proofText(n){const m=P.map(p=>p[1]).join(" ").match(new RegExp("\\["+n+"\\]([\\s\\S]*?)\\[/"+n+"\\]"));return m?m[1]:""}
+function tPara(p){return p[1].replace(/\[(\d+)\]([\s\S]*?)\[\/\1\]/g,(m,n,t)=>T.pf==n?`<mark class="pf">${t}</mark>`:t)}
+function tRsteps(){return `<div class="rsteps">${["1 · Unpack the sentence","2 · Text + TFNG","3 · Treasure hunt"].map((t,i)=>`<button class="${i==T.rs?"on":""}" data-trs="${i}">${t}</button>`).join("")}</div>`}
+function tRead(){return tRsteps()+(T.rs==0?tUnpack():T.rs==1?tTF():tHunt())}
+// One "Unpack" question: number + question, then the sentence in its own box, then the options in theirs.
+// w: 0 = options can be tapped, 1 = read only; my = the student's option; show = mark the right one.
+function uQ(i,j,w,my,show){const u=UNP[i],st=u.st[j],c=n=>show&&n==st.a?"r":show&&n===my?"x":"",mk=n=>c(n)=="r"?'<i class="um">✓</i>':c(n)=="x"?'<i class="um">✗</i>':"";
+ const o=(t,n,cl,pre)=>w?`<div class="${cl} ${c(n)}">${pre}<span>${esc(t)}</span>${mk(n)}</div>`:`<button class="${cl} ${c(n)}" ${show?"disabled":""} data-u="${i}_${j}" data-o="${n}">${pre}<span>${esc(t)}</span>${mk(n)}</button>`;
+ return `<div class="uqh"><b class="un">${j+1}</b><h3>${esc(st.q)}</h3></div>`+(st.k=="tap"
+  ?`<div class="usb"><div class="ul">${w?"The sentence, in parts":"The sentence · tap one part"}</div><div class="uts">${st.o.map((t,n)=>o(t,n,"ut","")).join("")}</div></div>`
+  :`<div class="usb"><div class="ul">The sentence</div><p>${esc(u.s)}</p></div><div class="ul uo">Choose one answer</div><div class="uos">${st.o.map((t,n)=>o(t,n,"uop",`<b class="un l">${"ABC"[n]}</b>`)).join("")}</div>`)}
+const uPc=(k,st,m)=>{if(!LIVE)return `Class: ${m}% correct`;const v=studs().map(x=>x.S["u"+k]).filter(x=>x!=null);return v.length?`${v.filter(x=>x==st.a).length} of ${v.length} correct`:"No answers yet"};
+function tUnpack(){return UNP.map((u,i)=>`<div class="card"><h2>Sentence ${i+1} of ${UNP.length}</h2>${u.st.map((st,j)=>{const k=i+"_"+j,sh=!!T.ua[k];
+ return `<div class="ub">${uQ(i,j,1,null,sh)}${sh?`<div class="qfb ok">${st.e}</div>`:""}<div class="tbtn ubt"><span class="mut">${uPc(k,st,[68,54,61,72,59,66][i*2+j])}</span><button class="btn g sm" data-tua="${k}">${sh?"Hide answer":"✅ Answer"}</button><button class="btn g sm" data-tus="${k}">🖥 Screen</button></div></div>`}).join("")}</div>`).join("")}
+function tTF(){const allA=[...Array(NQ).keys()].every(i=>T.ans[i]);return `<div class="grid2"><div class="card pass" id="tpass"><h2>Learning without walls</h2>${P.map(p=>`<p><b class="L">${p[0]}</b>${tPara(p)}</p>`).join("")}</div>
+<div class="stick"><div class="card"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0">Questions 1–${NQ}</h2><span class="mut">${tSubm()}</span></div>
+<div class="row"><button class="btn g sm" id="tAll">${allA?"Hide all answers":"✅ Show all answers"}</button><button class="btn g sm" id="tClr">Clear highlights</button></div>
+${TF.map((q,i)=>{const a=T.ans[i],x=T.ex[i],pf=T.pf==i+1;return `<div class="item tq ${pf?"cur":""}"><div><b>${i+1}.</b> ${esc(q[0])}</div>
+<div class="dist">${tfDist(i).map(([o,v])=>`<div class="dr ${a&&o==q[1]?"r":""}"><span>${o}</span><span class="bar"><div style="width:${v}%"></div></span><b>${v}%</b></div>`).join("")}</div>
+<div class="tbtn"><button class="btn g sm ${pf?"on":""}" data-tpf="${i+1}">📍 Proof</button><button class="btn g sm ${a?"on":""}" data-tans="${i}">✅ Answer</button><button class="btn g sm ${x?"on":""}" data-tex="${i}">💡 Explain</button><button class="btn g sm" data-tsc="${i}">🖥 Screen</button></div>
+${a?`<div class="fb ok">Answer: <b>${q[1]}</b></div>`:""}${x?`<div class="fb">${esc(q[2])}</div>`:""}</div>`}).join("")}<div class="qk" style="margin-top:14px">Questions ${TF.length+1}–${NQ} · Summary completion (NO MORE THAN TWO WORDS)</div><div class="scbox" style="margin:6px 0 4px"><h3>${esc(SC.t)}</h3><p class="scp">${SC.q.map((q,k)=>esc(q[0])+`<span class="scg"><b>${TF.length+1+k}</b><span class="scl">${T.ans[TF.length+k]?esc(q[1]):"&nbsp;"}</span></span>`).join("")}${esc(SC.end)}</p></div>${tSC()}</div></div></div>`}
+function tHunt(){const SS=SENTS();const sel=T.hs>=0?HUNT[T.hs][2]:[];const paras={};SS.forEach((x,i)=>{(paras[x[0]]=paras[x[0]]||[]).push(i)});
+ return `<div class="grid2"><div class="card pass"><h2>Treasure hunt: answers</h2>${Object.keys(paras).map(L=>`<p><b class="L">${L}</b>${paras[L].map(i=>sel.includes(i)?`<mark class="pf">${esc(SS[i][1])}</mark>`:esc(SS[i][1])).join(" ")}</p>`).join("")}</div>
+ <div class="stick"><div class="card"><h2 style="margin-top:0">Targets</h2>${HUNT.map((h,i)=>`<div class="hl2 ${T.hs==i?"cur":""}"><div style="flex:1">${h[0]=="s"?"Structure: ":"Word meaning: "}<b>${esc(h[1])}</b><div class="mut">Found by ${[92,81,74,58,88,79,72,85,70,66,63][i]}% · ${h[2].length} place${h[2].length>1?"s":""} in text</div></div><button class="btn g sm ${T.hs==i?"on":""}" data-ths="${i}">📍 Show</button></div>`).join("")}</div></div></div>`}
+function gram(){return `${L.i?`<div class="card"><h2>Practice</h2><p class="mut">Write the sentence and press Check. If it is wrong, you have one more try.</p>${G.items.map((it,i)=>`<div class="item"><div class="mut">${i+1}. ${esc(it.t)}</div><div class="q">${esc(it.q)}</div><div class="row"><input type="text" id="gi${i}" value="${esc((S["g"+i]||{}).a||"")}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Sentence ${i+1}"><button class="btn" data-g="${i}">Check</button></div><div id="gf${i}">${fbG(i)}</div></div>`).join("")}</div>`:`<div class="card"><div class="qk">Grammar</div><h2>Look at the big screen</h2><p>Your teacher is explaining two patterns for Task 2. After that, 4 practice sentences open here.</p>${LIVE?"":`<button class="btn" data-gpr="1">Open practice</button>`}</div>`}
+<div class="card"><details><summary style="cursor:pointer;font-weight:700">Grammar notes</summary><div class="gpn">${gPages().replace(/<img /g,'<img loading="lazy" ')}</div></details></div>`}
+// Grammar notes scroll together on the teacher page, the projector and the iPad: admin/ink/<sid>/_gp = {y,who}.
+// y is counted in page widths, so it means the same place on any screen size. Students' phones never read it.
+// New answers must not disturb the teacher's scrolling: keep the notes card, replace only the cards around it.
+function gKeep(html){const app=$("app"),old=$("gpT");if(!old){app.innerHTML=html;const e=$("gpT");gSet(e);e.addEventListener("scroll",()=>gSend(e),{passive:true});return true}
+ const card=old.closest(".card"),t=document.createElement("div");t.innerHTML=html;const nc=t.querySelector("#gpT").closest(".card");
+ while(card.previousSibling)card.previousSibling.remove();while(card.nextSibling)card.nextSibling.remove();
+ while(nc.previousSibling)card.parentNode.insertBefore(t.firstChild,card);while(nc.nextSibling)app.appendChild(nc.nextSibling);return true}
+const GME=Math.random().toString(36).slice(2,8);let GY=0,gT=0;
+const gRef=()=>CLS.db.ref("admin/ink/"+SID+"/_gp");
+function gSet(el){el.scrollTop=GY*el.clientWidth;el._set=el.scrollTop}
+function gSend(el){if(!el.clientWidth)return;if(el._set!=null&&Math.abs(el.scrollTop-el._set)<2)return;el._set=null;GY=el.scrollTop/el.clientWidth;if(!LIVE||!(firebase.auth&&firebase.auth().currentUser))return;clearTimeout(gT);const put=()=>{gSend.t=Date.now();gRef().set({y:Math.round(GY*1000)/1000,who:GME}).catch(()=>{})};if(Date.now()-(gSend.t||0)>150)put();else gT=setTimeout(put,150)}
+function gApply(el,v){if(!v||v.who===GME||!el||!el.clientWidth)return;GY=v.y||0;gSet(el)}
+function fbG(i){const s=S["g"+i];if(!s)return"";const ok=G.items[i].re.test(norm(s.a));if(ok)return `<div class="fb ok">Correct</div>`;return s.n>1?`<div class="fb bad">Model: <b>${esc(G.items[i].m)}</b></div>`:`<div class="fb bad">Not yet. Look at the rule and try again.</div>`}
+const KW=[["remote",/remote/],["own pace",/own pace/],["flexibility",/flexib/],["accessible",/accessib/],["affordable",/affordab/],["self-discipline",/self-disciplin/],["keep up with",/(keep|kept|keeping|keeps) up with/],["distraction",/distract/],["drop out",/(drop|dropped|dropping|drops) out/],["face-to-face",/face-to-face/],["isolation",/isolat/],["hands-on",/hands-on/],["outcomes",/outcome/],["supplement",/supplement/],["undermine",/undermin/],["genuine alternative",/genuine alternative/],["sense of belonging",/sense of belonging/],["widen access",/widen(s|ed|ing)? (\w+ )?access/],["transform",/transform/],["ensure",/ensur/]];
+const kws=t=>KW.filter(k=>k[1].test(t.toLowerCase())).map(k=>k[0]);
+function para(p){return p[1].replace(/\[(\d+)\]([\s\S]*?)\[\/\1\]/g,(m,n,t)=>S.rd&&S.show==n?`<mark>${t}</mark>`:t)}
+function SENTS(){const o=[];P.forEach(p=>{p[1].replace(/\[\/?\d+\]/g,"").split(/(?<=[.!?])\s+/).forEach(x=>o.push([p[0],x]))});return o}
+function rsteps(){const r=S.rs||0;return `<div class="rsteps">${["1 · Unpack the sentence","2 · Text + TFNG","3 · Treasure hunt"].map((t,i)=>`<button class="${i==r?"on":i<r?"done":""}" data-rs="${i}">${t}</button>`).join("")}</div>`}
+function reading(){const r=S.rs||0;return rsteps()+(r==0?unpack():r==1?readTF():hunt())}
+function unpack(){const Q=UNP.flatMap((u,i)=>u.st.map((st,j)=>[i,j])),A=q=>S["u"+q[0]+"_"+q[1]],f=Q.findIndex(q=>A(q)==null),top=f<0?Q.length-1:f;
+ const n=Math.min(S.us==null?top:S.us,top),[i,j]=Q[n],st=UNP[i].st[j],my=A(Q[n]),ans=my!=null,last=n==Q.length-1;
+ return `<div class="card"><div class="uhd"><h2>Unpack the sentence</h2><span class="mut">Sentence ${i+1} of ${UNP.length} · Question ${j+1} of ${UNP[i].st.length}</span></div>
+<div class="upr">${Q.map((q,k)=>`<button data-us="${k}" class="${k==n?"on":A(q)!=null?"d":""}" ${k>top?"disabled":""} aria-label="Sentence ${q[0]+1}, question ${q[1]+1}"></button>`).join("")}</div>
+${uQ(i,j,0,my,ans)}${ans?`<div class="qfb ${my==st.a?"ok":"bad"}"><span class="h">${my==st.a?"Correct":"Not quite"}</span>${st.e}</div><button class="btn unx" ${last?'data-rs="1"':`data-us="${n+1}"`}>${last?"Go to the text →":"Next question →"}</button>`:""}</div>`}
+function readTF(){const done=!!S.rd;const sc=rScore();return `<div class="grid2"><div class="card pass"><h2>Learning without walls</h2><p class="mut">About 800 words · 13 questions · 20 minutes. Your 20 home words and today's 2 patterns are inside the text.</p>${P.map(p=>`<p><b class="L">${p[0]}</b>${para(p)}</p>`).join("")}</div>
+<div class="stick"><div class="card"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0">Questions 1–${NQ}</h2><span class="timer" id="tm">20:00</span></div>
+<div class="qk">Questions 1–${TF.length} · True / False / Not Given</div>
+<p class="mut">Careful: some answers depend on grammar. <b>Whether</b>, <b>It is widely believed</b>, <b>What … is not X but Y</b>: is it a fact or an opinion? Certain or not?</p>
+${TF.map((q,i)=>`<div class="item"><div>${i+1}. ${esc(q[0])}</div><div class="tf">${["TRUE","FALSE","NOT GIVEN"].map(o=>{let c=S["tf"+i]==o?"on":"";if(done&&o==q[1])c="r";else if(done&&S["tf"+i]==o)c="x";return `<button data-tf="${i}" data-o="${o}" class="${c}">${o}</button>`}).join("")}</div>${done?`<div class="fb ${S["tf"+i]==q[1]?"ok":"bad"}">${esc(q[2])} <button class="chip" data-sh="${i+1}">📍 Show in text</button></div>`:""}</div>`).join("")}
+${scHTML(done)}<div class="row">${done?`<b>${sc}/${NQ}</b><button class="btn g" id="rRe">Try again</button><button class="btn" data-rs="2">Treasure hunt →</button>`:`<button class="btn" id="rDone">Submit</button>`}</div></div></div></div>`}
+function hunt(){const SS=SENTS();const cur=HUNT.findIndex((x,i)=>S["h"+i]==null);const found=HUNT.filter((x,i)=>S["h"+i]!=null).length;
+ const fl=S.hfl;let pi=-1,k=0;const paras={};SS.forEach((x,i)=>{(paras[x[0]]=paras[x[0]]||[]).push(i)});
+ const pass=Object.keys(paras).map(L=>`<p><b class="L">${L}</b>${paras[L].map(i=>{let c="";HUNT.forEach((h,j)=>{if(S["h"+j]===i)c="hf"});if(fl&&fl[0]==i)c=fl[1]?"hf":"hx";return `<span class="hs ${c}" data-hs="${i}">${esc(SS[i][1])}</span>`}).join(" ")}</p>`).join("");
+ const list=HUNT.map((h,i)=>`<div class="hl2 ${S["h"+i]!=null?"ok":i==cur?"cur":""}"><span>${S["h"+i]!=null?"✅":i==cur?"👉":"○"}</span><div>${h[0]=="s"?"Structure: ":"Word meaning: "}<b>${esc(h[1])}</b>${S["h"+i]!=null?`<div class="mut">“${esc(SS[S["h"+i]][1].slice(0,80))}${SS[S["h"+i]][1].length>80?"…":""}”</div>`:""}</div></div>`).join("");
+ return `<div class="grid2"><div class="card pass"><h2>Treasure hunt: find it in the text</h2><div class="hcur">${cur<0?"🎉 All found!":`👉 ${HUNT[cur][0]=="s"?"Tap the sentence with this structure":"Tap the sentence with a word that means"}: <b>${esc(HUNT[cur][1])}</b>${fl&&!fl[1]?'<span class="bad"> · not in this sentence, try again</span>':""}`}</div>${pass}</div>
+ <div class="stick"><div class="card"><h2 style="margin-top:0">Found: ${found} / ${HUNT.length}</h2>${list}</div></div></div>`}
+let tmI;function rT(){clearInterval(tmI);if(S.rd)return;S.t0=S.t0||Date.now();save();const f=()=>{const l=Math.max(0,1200-Math.floor((Date.now()-S.t0)/1000));const e=$("tm");if(e)e.textContent=String(l/60|0).padStart(2,"0")+":"+String(l%60).padStart(2,"0")};f();tmI=setInterval(f,1000)}
+// ---------- writing: first paragraph (no help) and the same question again after the lesson ----------
+const WQ="Is online learning suitable for everyone?";
+const W1R="Write one paragraph, about 60 words. No help yet: just your own ideas.";
+const W2R="Write a better paragraph, 100 to 120 words. Use both patterns and at least 4 new words.";
+const WMODEL="It is widely believed that online courses can replace traditional classes. In my view, however, whether online learning suits a student depends on their self-discipline. For working adults, its flexibility is a real advantage, because they can study at their own pace without giving up their jobs. For younger students, by contrast, distraction is a constant problem at home, and many drop out when nobody reminds them to study. A fifteen-year-old with a phone on the desk, for example, will rarely finish a two-hour lecture alone. Online courses should therefore supplement face-to-face teaching rather than replace it, at least at school level.";
+const MW=[["Student 1","I think online learning is good for many people. Because it is cheap and you can study at home. But some people is lazy and they don't study. So it is not suitable for everyone.","It is widely believed that online learning is suitable for everyone. In my opinion, whether it is suitable depends on the student's self-discipline. Adults who work need flexibility, so they can study at their own pace. However, children have many distractions at home and they often drop out. For this reason, online lessons should supplement school, not replace it."],
+["Student 2","Online learning is not suitable for everyone because some students need teacher near them. In my opinion offline is better.","Whether is online learning good depends on the person. It is clear that it is affordable and accessible for people in villages. But students who are not serious can not keep up with the lessons."],
+["Student 3","Nowadays online learning is very popular. It has advantages and disadvantages. The main advantage is you save time.","It is often argued that online learning can transform education. Whether it works for everyone depends on their age. For adults it is a genuine alternative to university because it is affordable. For children, face-to-face interaction gives a sense of belonging, so they need a real classroom."],
+["Student 4","Yes, I think so because everybody have internet.",""]];
+const wn=t=>(String(t||"").match(/[A-Za-z0-9’'-]+/g)||[]).length;
+const P1=/\bwhether\b[^.!?]*\bdepends?\b[^.!?]*\bon\b/i,P2=/\bit is (\w+ ){1,2}that\b/i;
+function wchk(t){t=t||"";const tips=[];
+ if(/\bwhether (is|are|do|does|did|can|will|should|has|have)\b/i.test(t))tips.push("After <b>whether</b>, use normal word order: whether <b>the course is</b> good.");
+ if(/\bwhether\b[^.!?]*\bdepend (\w+ )?on\b/i.test(t))tips.push("The Whether-part is one subject: it <b>depends</b> on…");
+ if(/(^|[.!?]\s+)if\b[^.!?,]*\bdepends? on\b/i.test(t))tips.push("At the start of a sentence, use <b>Whether</b>, not If: Whether … depends on …");
+ if((t.match(/\bit is \w+ (believed|argued|thought|said) that\b/gi)||[]).length>1)tips.push("Use <b>It is … believed / argued that</b> only once.");
+ return{n:wn(t),a:P1.test(t),b:P2.test(t),ws:kws(t),tips}}
+const HLRE=()=>new RegExp("(\\bwhether\\b|\\bdepends? (?:\\w+ )?on\\b|\\bit is (?:\\w+ ){1,2}that\\b|"+KW.map(k=>k[1].source.replace(/\((?!\?)/g,"(?:")+"\\w*").join("|")+")","gi");
+const whl=t=>esc(t).replace(HLRE(),"<mark>$1</mark>");
+const wLock=()=>LIVE&&!LT?PI(curPart())>PI("w"):!!S.w1S;
+function first(){const t=S.w1||"",lock=wLock();return `<div class="card"><div class="qk">First paragraph</div><div class="wq">${WQ}</div><p class="mut">${W1R} You will write it again at the end of the lesson and see the difference.</p>
+${lock?`<div class="wp">${t?esc(t):"You have no first paragraph. That's OK, go on with the class."}</div>`:`<textarea class="wt" id="w1" maxlength="4000" spellcheck="false" autocorrect="off" autocomplete="off" placeholder="Write here…">${esc(t)}</textarea>`}
+<div class="wc"><span id="w1N">${wn(t)} words</span><span>${lock?"Saved ✓":"Saved automatically"}</span></div>
+${!LIVE?`<div class="row"><button class="btn ${lock?"g":""}" data-w1s="1">${lock?"Edit":"Finish my first paragraph"}</button></div>`:""}</div>`}
+function goals(t){const c=wchk(t);return `<div class="wgoal"><div class="${c.a?"y":""}"><b>${c.a?"✓":"○"} Whether</b>… depends on …</div><div class="${c.b?"y":""}"><b>${c.b?"✓":"○"} It is …</b>believed / clear / likely that</div><div class="${c.ws.length>=4?"y":""}"><b>${c.ws.length>=4?"✓":"○"} ${c.ws.length} / 4</b>new words</div><div class="${c.n>=100?"y":""}"><b>${c.n>=100?"✓":"○"} ${c.n} / 100</b>words long</div></div>${c.ws.length?`<p class="mut" style="margin:8px 0 0">New words used: ${esc(c.ws.join(", "))}</p>`:""}${c.tips.map(x=>`<div class="wtip">🔎 ${x}</div>`).join("")}`}
+function again(){const t=S.w2||"",o=S.w1||"";return `<div class="card"><div class="qk">Same question, better answer</div><div class="wq">${WQ}</div><p class="mut">${W2R}</p>
+<details><summary style="cursor:pointer;font-weight:700">Need a plan?</summary><ol class="wplan" style="margin-top:8px"><li>What do other people think? <span class="mut">It is … that …</span></li><li>What do you think? <span class="mut">Whether … depends on …</span></li><li>Who is it good for, and why?</li><li>Who is it not good for? Give one real example.</li><li>Finish with one clear sentence.</li></ol></details></div>
+<div class="grid2"><div class="card"><h3 style="margin-top:0">My new paragraph</h3>${S.w2S?`<div class="wp">${whl(t)}</div>`:`<textarea class="wt" id="w2" style="min-height:300px" maxlength="6000" spellcheck="false" autocorrect="off" autocomplete="off" placeholder="Write here…">${esc(t)}</textarea>`}<div id="w2G">${goals(t)}</div>
+<div class="row"><button class="btn ${S.w2S?"g":""}" data-w2s="1">${S.w2S?"Edit again":"Finish and compare"}</button><span class="mut">Saved automatically</span></div></div>
+<div class="stick"><div class="card"><h3 style="margin-top:0">My first paragraph <span class="mut">· ${wn(o)} words</span></h3><div class="wp">${o?esc(o):"No first paragraph."}</div></div>
+<div class="card"><details><summary style="cursor:pointer;font-weight:700">My 20 words</summary><div class="chips">${W.map(w=>`<span class="chip" style="cursor:default" title="${esc(w[1])}">${esc(w[0])}</span>`).join("")}</div></details></div></div></div>`}
+function writeInput(e){S[e.id]=e.value;save();if(e.id=="w1")$("w1N").textContent=wn(e.value)+" words";else $("w2G").innerHTML=goals(e.value)}
+// teacher
+function WS(){if(LIVE)return studs().map(x=>({k:x.k,n:x.n,on:x.on,a:x.S.w1||"",b:x.S.w2||"",S:x.S}));return (S.w1||S.w2?[{k:"me",n:"You (student view)",on:1,a:S.w1||"",b:S.w2||"",S}]:[]).concat(MW.map((m,i)=>({k:"m"+i,n:m[0],on:1,a:m[1],b:m[2],S:{xe:["ok","ok","hard","ok"][i],xu:["yes","yes","yes","bit"][i]}})))}
+function tFirst(){const a=WS(),d=a.filter(x=>wn(x.a)>=10);return `<div class="card"><div class="qk">First paragraph · no help</div><div class="wq">${WQ}</div><p class="mut">${W1R} Students do not see any patterns or word lists here. Do not correct anything now: this is their "before".</p>
+<div class="row" style="justify-content:space-between"><b>${d.length} of ${a.length} have started writing</b></div>
+${a.map(x=>`<button class="wst" data-two="${x.k}"><b>${esc(x.n)}</b><span class="s">${wn(x.a)} words</span></button>${T.two==x.k?`<div class="wp" style="margin-top:6px">${x.a?esc(x.a):"Nothing yet."}</div>`:""}`).join("")||`<p class="mut">No students yet.</p>`}</div>`}
+function tAgain(){const a=WS(),c=a.map(x=>[x,wchk(x.b)]),st=c.filter(x=>x[1].n>=10),av=(l,f)=>l.length?Math.round(l.reduce((t,x)=>t+f(x),0)/l.length):0,y=(v,t)=>`<span class="s ${v?"y":""}">${v?"✓":"○"} ${t}</span>`;
+ return `<div class="card"><div class="qk">Same question again</div><div class="wq">${WQ}</div><p class="mut">${W2R}</p>
+<div class="xs"><div><b>${st.length} / ${a.length}</b>are writing</div><div><b>${av(st,x=>wn(x[0].a))} → ${av(st,x=>x[1].n)}</b>average words, before → now</div><div><b>${st.filter(x=>x[1].a&&x[1].b).length}</b>used both patterns</div></div>
+<div class="row"><button class="btn g" data-tcp="1">📋 Copy all paragraphs</button><button class="btn g" data-tmd="1">${T.md?"Hide model":"Model paragraph (Band 7+)"}</button>${T.md?`<button class="btn g" data-tms="1">🖥 Model on screen</button>`:""}<span class="mut" id="cpS"></span></div>
+${T.md?`<div class="wp" style="margin-top:10px">${whl(WMODEL)}</div>`:""}</div>
+<div class="card"><h3 style="margin-top:0">Before and after</h3><p class="mut">Press a name to see both paragraphs side by side. ✓ means the pattern is there, not that the grammar is correct.</p>
+${c.map(([x,k])=>`<button class="wst" data-two="${x.k}"><b>${esc(x.n)}</b><span class="s">${wn(x.a)} → ${k.n} words</span>${y(k.a,"Whether")}${y(k.b,"It is … that")}${y(k.ws.length>=4,k.ws.length+" new words")}</button>${T.two==x.k?`<div class="wcmp"><div><h3>Before</h3><div class="wp">${x.a?esc(x.a):"Nothing written."}</div></div><div><h3>After</h3><div class="wp">${x.b?whl(x.b):"Nothing yet."}</div></div></div>${k.tips.map(t=>`<div class="wtip">🔎 ${t}</div>`).join("")}<div class="row"><button class="btn g sm" data-tws="${x.k}">🖥 Show on screen (no name)</button></div>`:""}`).join("")||`<p class="mut">No students yet.</p>`}</div>`}
+function finish(){const a=wchk(S.w1),b=wchk(S.w2),o=(k,v,l)=>`<button class="${S[k]==v?"on":""}" data-xk="${k}" data-xv="${v}">${l}</button>`;return `<div class="card"><h2>Your day in numbers</h2><div class="xs"><div><b>${S.rd?rScore()+" / "+NQ:"—"}</b>Reading</div><div><b>${a.n} → ${b.n}</b>words in your paragraph</div><div><b>${a.ws.length} → ${b.ws.length}</b>new words used</div></div></div>
+<div class="card"><h2>Homework before Day 2</h2><table><tr><th>Task</th><th>Time</th></tr><tr><td><b>20 phrases for Day 2</b> (listening and speaking)</td><td>15 min</td></tr><tr><td><b>Personal Drill</b> from your mistakes today</td><td>20 min</td></tr></table><p class="mut">Notes on your two paragraphs will come to your kabinet.</p></div>
+<div class="card"><h2>Tell your teacher</h2><p style="margin:0">Today's lesson was…</p><div class="xo">${o("xe","easy","too easy")}${o("xe","ok","just right")}${o("xe","hard","too hard")}</div><p style="margin:0">Will it help you in IELTS?</p><div class="xo">${o("xu","yes","yes, a lot")}${o("xu","bit","a little")}${o("xu","no","not really")}</div><p style="margin:0 0 6px">What question do you still have?</p><textarea id="xt" maxlength="600" placeholder="Write here… (optional)">${esc(S.xt||"")}</textarea></div>`}
+function tFinish(){const a=WS(),c=(k,v)=>a.filter(x=>x.S[k]==v).length,q=a.filter(x=>x.S.xt);return `<div class="card"><h2>What students say</h2><p>Today's lesson was…</p><div class="xs"><div><b>${c("xe","easy")}</b>too easy</div><div><b>${c("xe","ok")}</b>just right</div><div><b>${c("xe","hard")}</b>too hard</div></div><p>Will it help you in IELTS?</p><div class="xs"><div><b>${c("xu","yes")}</b>yes, a lot</div><div><b>${c("xu","bit")}</b>a little</div><div><b>${c("xu","no")}</b>not really</div></div>
+<h3>Their questions</h3>${q.map(x=>`<div class="wp" style="margin-top:8px"><b>${esc(x.n)}:</b> ${esc(x.S.xt)}</div>`).join("")||`<p class="mut">No questions yet.</p>`}</div>
+<div class="card"><h2>Homework before Day 2</h2><p>1. 20 phrases for Day 2 (15 min)<br>2. Personal Drill from today's mistakes (20 min)</p></div>`}
+const scP=(h,t)=>`<div style="flex:1;background:rgba(255,255,255,.16);border-radius:20px;padding:20px"><b>${h}</b><p style="font-size:.8em;line-height:1.4;margin:.4em 0 0;white-space:pre-wrap">${t}</p></div>`;
+function showScr(h){$("scrL").innerHTML="";$("scrB").innerHTML=h;$("scr").classList.add("on")}
+function writeClick(b,d){
+ if(d.w1s){if(S.w1S)delete S.w1S;else S.w1S=1;save();draw()}
+ else if(d.w2s){if(S.w2S)delete S.w2S;else S.w2S=1;save();draw()}
+ else if(d.xk){S[d.xk]=d.xv;save();draw()}
+ else if(d.two!=null){T.two=T.two==d.two?"":d.two;saveT();draw()}
+ else if(d.tmd){T.md=!T.md;saveT();draw()}
+ else if(d.tms)showScr(`<h2>${WQ}</h2><p style="font-size:.9em;line-height:1.45">${esc(WMODEL)}</p>`);
+ else if(d.tws!=null){const x=WS().find(y=>y.k==d.tws);if(x)showScr(`<div style="display:flex;gap:20px;align-items:stretch">${scP("Before",esc(x.a||"—"))}${scP("After",esc(x.b||"—"))}</div>`)}
+ else if(d.tcp)copyText(WS().filter(x=>x.a||x.b).map(x=>`### ${x.n}\nBEFORE: ${x.a||"-"}\nAFTER: ${x.b||"-"}`).join("\n\n"));
+ else fixClick(d)}
+// ---------- fix mistakes: 4-5 real sentences from the first paragraphs, no names ----------
+// sessions/<sid>/fx = {l:[{k,w,r}],i,rv}: list (wrong, right), sentence on screen, answer shown
+const FXDEMO=[["I think online learning is good for many people. Because it is cheap.","I think online learning is good for many people because it is cheap."],["But some people is lazy and they don't study.","But some people are lazy and they don't study."],["Some students need teacher near them.","Some students need a teacher near them."],["The main advantage is you save time.","The main advantage is that you save time."],["Yes, I think so because everybody have internet.","Yes, I think so because everybody has internet."],
+["Online courses give students many knowledge.","Online courses give students a lot of knowledge."],["Students can make their homework at any time.","Students can do their homework at any time."],["In online lessons students can lose their concentrate.","In online lessons students can lose their concentration."],["Online learning is comfortable for people who work.","Online learning is convenient for people who work."],["Students can learn new informations at home.","Students can learn new information at home."]];
+const FXMAX=20,fxKey=()=>Math.random().toString(36).slice(2,8);
+function FX(){let o;if(LIVE)o=SESS&&SESS.fx||{};else o=T.fx&&(T.fxv||!T.fx.l.every(x=>/^d\d$/.test(x.k)))?T.fx:(T.fxv=2,T.fx={l:FXDEMO.map((x,i)=>({k:"d"+i,w:x[0],r:x[1]})),i:0,rv:false});
+ const l=Object.values(o.l||{}).filter(x=>x&&x.w);return{l,i:Math.max(0,Math.min(l.length-1,o.i||0)),rv:!!o.rv}}
+function fxSet(o){if(LIVE)CLS.db.ref("sessions/"+SID+"/fx").set(o);else{T.fx=o;saveT();draw()}}
+const fxMove=d=>{const o=FX(),i=Math.max(0,Math.min(o.l.length-1,o.i+d));if(i!=o.i)fxSet({l:o.l,i,rv:false})};
+const fxReveal=()=>{const o=FX();if(o.l.length)fxSet({l:o.l,i:o.i,rv:!o.rv})};
+const fxNorm=t=>norm(String(t||"")).toLowerCase().replace(/[.,!?;:"“”]/g,"").replace(/\s+/g," ").trim();
+// one sentence per line: wrong → right
+function fxParse(t){return String(t||"").split(/\n+/).map(x=>x.replace(/^\s*(?:\d+[.)]|[-*•])\s*/,"").replace(/`/g,"").split(/\s*(?:→|⇒|=+>|-+>)\s*/)).filter(x=>x.length>1&&x[0].trim()&&x[1].trim()).map(x=>({k:fxKey(),w:x[0].trim().slice(0,300),r:x[1].trim().slice(0,300)}))}
+// correct sentence with the new or changed words marked
+function fxDiff(w,r){const a=w.split(/\s+/),b=r.split(/\s+/),m=Array.from({length:a.length+1},()=>Array(b.length+1).fill(0));
+ for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)m[i][j]=a[i]==b[j]?m[i+1][j+1]+1:Math.max(m[i+1][j],m[i][j+1]);
+ let i=0,j=0;const o=[];while(j<b.length){if(i<a.length&&a[i]==b[j]){o.push(esc(b[j]));i++;j++}else if(i<a.length&&m[i+1][j]>=m[i][j+1])i++;else{o.push(`<span class="hl">${esc(b[j])}</span>`);j++}}
+ return o.join(" ")}
+function fix(){const o=FX(),x=o.l[o.i];if(!x)return `<div class="card"><div class="qk">Fix mistakes</div><h2>Get ready</h2><p class="mut">Your teacher will show sentences from today's first paragraphs. No names.</p></div>`;
+ const my=S["fx"+x.k]||"",ok=my&&fxNorm(my)==fxNorm(x.r);
+ return `<div class="card"><div class="qk">Fix mistakes · ${o.i+1} / ${o.l.length}</div><h2>Correct this sentence with your partner</h2><div class="wp fxw">${esc(x.w)}</div>
+${o.rv?`${my?`<h3>Your correction</h3><div class="wp">${esc(my)}</div>`:""}<h3>Correct sentence</h3><div class="fb ok fxw">${fxDiff(x.w,x.r)}</div><p class="mut">${ok?"✓ The same as yours.":my?"Compare it with yours. A different correction can also be right: ask your teacher.":""}</p>`
+:`<textarea id="fxI" data-fxk="${esc(x.k)}" maxlength="400" spellcheck="false" autocorrect="off" autocomplete="off" placeholder="Write the correct sentence…">${esc(my)}</textarea><p class="mut">Saved automatically. Your teacher will show the answer.</p>`}
+${!LIVE?`<div class="row"><button class="btn g" data-fxg="-1" ${o.i?"":"disabled"}>◀</button><button class="btn g" data-fxr="1">${o.rv?"Hide answer":"Show answer"}</button><button class="btn" data-fxg="1" ${o.i<o.l.length-1?"":"disabled"}>Next ▶</button></div>`:""}</div>`}
+function fxScreen(){const o=FX(),x=o.l[o.i];if(!x)return `<div class="partS"><b>Fix mistakes</b><p class="scR">Sentences from today's first paragraphs. No names.</p></div>`;
+ return `<div class="sx"><div class="sxTop"><span class="sxK">Fix mistakes</span><span class="sxN">${o.i+1} / ${o.l.length}</span></div><div class="sxPg"><i style="width:${(o.i+1)/o.l.length*100}%"></i></div><h2 class="sxT sm">Correct this sentence with your partner</h2><div class="sxSrc fxB">${esc(x.w)}</div>${o.rv?`<div class="sxNote ok fxB">${fxDiff(x.w,x.r)}</div>`:""}</div>`}
+function tFix(){const o=FX(),x=o.l[o.i],a=WS(),an=x?a.filter(s=>(s.S["fx"+x.k]||"").trim()):[];
+ return `<div class="card"><div class="row" style="justify-content:space-between;margin:0"><div class="qk" style="margin:0">Fix mistakes${x?` · ${o.i+1} / ${o.l.length}`:""}</div>${x?`<div class="row" style="margin:0"><button class="btn g" data-fxg="-1" ${o.i?"":"disabled"}>◀</button><button class="btn g" data-fxr="1">${o.rv?"Hide answer":"Show answer"}</button><button class="btn" data-fxg="1" ${o.i<o.l.length-1?"":"disabled"}>Next ▶</button></div>`:""}</div>
+${x?`<div class="wp fxw" style="margin-top:12px">${esc(x.w)}</div>${o.rv?`<div class="fb ok fxw">${x.r?fxDiff(x.w,x.r):"No correct version yet. Type it in the list below."}</div>`:`<p class="mut">Students can't see the answer yet. ${x.r?`Answer: ${esc(x.r)}`:"⚠️ No correct version yet: type it in the list below."}</p>`}
+<h3>Students' corrections <span class="mut">· ${an.length} / ${a.filter(s=>s.on).length}</span></h3>${an.map(s=>`<div class="fxa"><b>${esc(s.n)}</b> ${esc(s.S["fx"+x.k])}${x.r&&fxNorm(s.S["fx"+x.k])==fxNorm(x.r)?` <span class="ok">✓</span>`:""}</div>`).join("")||`<p class="mut">Nothing yet.</p>`}`
+:`<h2>No sentences yet</h2><p class="mut">Add some below while students are reading.</p>`}</div>
+<div class="grid2"><div><div class="card"><h2>Paste a list</h2><p class="mut">1. Copy the first paragraphs (no names) and send them to Claude.<br>2. Paste the answer here, one sentence on each line: <b>wrong → right</b></p>
+<div class="row" style="margin-bottom:10px"><button class="btn g" data-tc1="1">📋 Copy first paragraphs</button><span class="mut" id="cpS"></span></div>
+<textarea id="fxP" rows="5" placeholder="Some people is lazy. → Some people are lazy.">${esc(T.fxp||"")}</textarea><div class="row"><button class="btn" data-fxadd="1">Add</button><span class="mut" id="fxM"></span></div></div>
+<div class="card"><h2>Or pick sentences</h2><p class="mut">Press a name, then press a sentence to add it to the list.</p>${a.filter(s=>s.a.trim()).map(s=>`<button class="wst" data-fxo="${s.k}"><b>${esc(s.n)}</b><span class="s">${wn(s.a)} words</span></button>${T.fxo==s.k?`<div class="fxs">${sents(s.a).map((q,n)=>`<button data-fxs="${s.k}" data-n="${n}" ${o.l.some(y=>y.w==q.slice(0,300))?"disabled":""}>${esc(q)}</button>`).join("")}</div>`:""}`).join("")||`<p class="mut">No paragraphs yet.</p>`}</div></div>
+<div class="card"><h2>My list · ${o.l.length}</h2>${o.l.map((y,n)=>`<div class="item ${n==o.i?"fxc":""}"><div class="row" style="margin:0;flex-wrap:nowrap;align-items:flex-start"><div style="flex:1">${n+1}. ${esc(y.w)}</div><button class="btn g sm" data-fxgo="${n}" title="Show this sentence">🖥</button><button class="btn g sm" data-fxd="${y.k}" title="Remove">✕</button></div><input type="text" id="fxR${n}" data-fxe="${y.k}" value="${esc(y.r)}" maxlength="300" placeholder="Correct sentence" aria-label="Correct sentence ${n+1}" autocomplete="off" style="margin-top:8px"></div>`).join("")||`<p class="mut">Empty.</p>`}</div></div>`}
+const sents=t=>String(t||"").split(/(?<=[.!?])\s+|\n+/).map(x=>x.trim()).filter(x=>x.length>3);
+function copyText(t){const ok=m=>{const e=$("cpS");if(e)e.textContent=m};
+ navigator.clipboard.writeText(t).then(()=>ok("Copied ✓"),()=>{const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();ok(document.execCommand("copy")?"Copied ✓":"Copy did not work");a.remove()})}
+function fixClick(d){const o=FX();
+ if(d.fxg)fxMove(+d.fxg);
+ else if(d.fxr)fxReveal();
+ else if(d.fxgo!=null)fxSet({l:o.l,i:+d.fxgo,rv:false});
+ else if(d.fxd){const n=o.l.findIndex(x=>x.k==d.fxd);if(n<0)return;fxSet({l:o.l.filter(x=>x.k!=d.fxd),i:n<o.i?o.i-1:o.i,rv:n==o.i?false:o.rv})}
+ else if(d.fxo){T.fxo=T.fxo==d.fxo?"":d.fxo;saveT();draw()}
+ else if(d.fxs){if(o.l.length>=FXMAX)return;const s=WS().find(x=>x.k==d.fxs),q=s&&sents(s.a)[+d.n];if(q)fxSet({l:o.l.concat({k:fxKey(),w:q.slice(0,300),r:""}),i:o.i,rv:o.rv})}
+ else if(d.fxadd){const l=fxParse($("fxP").value),e=$("fxM");if(!l.length){e.textContent="Write each line like this: wrong → right";return}
+  if(o.l.length+l.length>FXMAX){e.textContent=`The list can hold ${FXMAX} sentences. Remove some first.`;return}
+  T.fxp="";$("fxP").value="";saveT();fxSet({l:(LIVE||!o.l.every(x=>/^d\d$/.test(x.k))?o.l:[]).concat(l),i:LIVE?o.i:0,rv:false})}
+ else if(d.tc1)copyText(WS().map(x=>x.a.trim()).filter(Boolean).map((x,i)=>`${i+1}. ${x}`).join("\n\n"));
+ else return false;
+ return true}
+function prog(){if(LIVE)return progLive();const st=["Write","Quiz","Grammar","Reading","Fix mistakes","Write again"];return `<div class="card"><h2>Who is where</h2><p class="mut">Which part each student has finished, with results.</p><div class="scroll"><table><tr><th>Student</th>${st.map(s=>`<th>${s}</th>`).join("")}</tr>${ST.map((n,i)=>`<tr><td>${esc(n)}</td>${st.map((s,j)=>{const v=(i*7+j*3)%10;return `<td>${j>i%6+1?"<span class=mut>—</span>":j==3?(6+v%7)+"/13":j==1?(12+v%8)+"/20":"✓"}</td>`}).join("")}</tr>`).join("")}</table></div></div>`}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(!b)return;tab=b.dataset.t;draw();scrollTo(0,0)});
+["rS","rT"].forEach(id=>$(id).addEventListener("click",()=>{role=id=="rS"?"S":"T";$("rS").classList.toggle("on",role=="S");$("rT").classList.toggle("on",role=="T");draw()}));
+// The teacher view holds all the answers, so on the site only the signed-in teacher can open it
+// (reading admin/ is allowed only for the teacher's account). A copy without Firebase is a private try-out.
+const toT=()=>{role="T";$("rS").classList.remove("on");$("rT").classList.add("on")};
+const isTeacher=u=>u?CLS.db.ref("admin/ink/_me").get().then(()=>true,()=>false):Promise.resolve(false);
+const askT=/[?&]role=t/i.test(location.search);
+if(LT)toT();
+else if(!window.CLS){if(askT)toT()}
+else if(!LIVE){$("rT").style.display="none";firebase.auth().onAuthStateChanged(u=>isTeacher(u).then(ok=>{$("rT").style.display=ok?"":"none";if(ok&&askT){toT();draw()}else if(!ok&&role=="T")$("rS").click()}))}
+$("app").addEventListener("click",e=>{if(e.target.closest("[data-ga]")){T.ga=!$("gAns").open;saveT();return}const b=e.target.closest("button,[data-hs]");if(!b)return;const d=b.dataset;
+ if(b.id=="lvNext"){liveNext(b);return}
+ if(d.vzg!=null){vzGo(d.vzg);return}
+ if(d.vzs){vzSubmit();return}
+ if(b.id=="pFull"){if(LIVE){openScreen();return}const g=$("gpT");if(g&&g.requestFullscreen)g.requestFullscreen().catch(()=>{})}
+ else if(d.gs){const g=$("gpT");g.scrollBy({top:+d.gs*g.clientHeight*.7,behavior:"smooth"})}
+ else if(d.gpr){L.i=L.i?0:1;setL();draw()}
+ else if(d.g!=null){const s=S["g"+d.g]||{n:0};s.a=$("gi"+d.g).value;s.n++;S["g"+d.g]=s;save();$("gf"+d.g).innerHTML=fbG(+d.g)}
+ else if(d.tf!=null){if(S.rd)return;S["tf"+d.tf]=d.o;save();draw()}
+ else if(d.rs!=null){S.rs=+d.rs;save();draw();scrollTo(0,0)}
+ else if(d.trs!=null){T.rs=+d.trs;saveT();draw();scrollTo(0,0)}
+ else if(d.tua!=null){T.ua[d.tua]=!T.ua[d.tua];saveT();draw()}
+ else if(d.tus!=null){const [i,j]=d.tus.split("_").map(Number),sh=!!T.ua[d.tus];$("scrL").innerHTML="";$("scrB").innerHTML=`<div class="uscr">${uQ(i,j,1,null,sh)}${sh?`<div class="qfb ok">${UNP[i].st[j].e}</div>`:""}</div>`;$("scr").classList.add("on")}
+ else if(d.tpf!=null){T.pf=T.pf==d.tpf?0:+d.tpf;T.scroll=1;saveT();draw()}
+ else if(d.tans!=null){T.ans[d.tans]=!T.ans[d.tans];saveT();draw()}
+ else if(d.tex!=null){T.ex[d.tex]=!T.ex[d.tex];saveT();draw()}
+ else if(d.tsc!=null){const i=+d.tsc,Q=QI(i),q=[Q.q,Q.a,Q.e];$("scrL").innerHTML="";$("scrB").innerHTML=`<h2>${i+1}. ${esc(q[0])}</h2>${T.pf==i+1||T.ans[i]?`<p style="background:rgba(255,255,255,.18);border-radius:14px;padding:14px">📍 “${esc(proofText(i+1))}”</p>`:""}${T.ans[i]?`<p>✅ <b>${q[1]}</b></p>`:""}${T.ex[i]?`<p>💡 ${esc(q[2])}</p>`:""}`;$("scr").classList.add("on")}
+ else if(b.id=="tAll"){const on=![...Array(NQ).keys()].every(i=>T.ans[i]);for(let i=0;i<NQ;i++)T.ans[i]=on;saveT();draw()}
+ else if(b.id=="tClr"){T.pf=0;T.ans={};T.ex={};saveT();draw()}
+ else if(d.ths!=null){T.hs=T.hs==+d.ths?-1:+d.ths;saveT();draw();const m=document.querySelector("#app mark.pf");if(m)m.scrollIntoView({block:"center",behavior:"smooth"})}
+ else if(b.id=="tVa"){T.va=!T.va;saveT();draw()}
+ else if(d.t2!=null){tab=d.t2;draw();scrollTo(0,0)}
+ else if(d.u!=null){if(S["u"+d.u]!=null)return;S["u"+d.u]=+d.o;S.us=UNP.slice(0,+d.u[0]).reduce((a,u)=>a+u.st.length,0)+ +d.u[2];save();draw();const n=document.querySelector(".unx");if(n)n.scrollIntoView({block:"nearest",behavior:"smooth"})}
+ else if(d.us!=null){S.us=+d.us;save();draw();const c=$("app").querySelector(".card");if(c&&c.getBoundingClientRect().top<0)c.scrollIntoView({block:"start"})}
+ else if(d.hs!=null){const i=+d.hs;const cur=HUNT.findIndex((x,j)=>S["h"+j]==null);if(cur<0)return;const ok=HUNT[cur][2].includes(i)&&!HUNT.some((x,j)=>S["h"+j]===i&&false);if(ok){S["h"+cur]=i;S.hfl=[i,1]}else S.hfl=[i,0];save();draw()}
+ else if(b.id=="rDone"){SC.q.forEach((q,i)=>{const e=$("sc"+i);if(e)S["sc"+i]=e.value});S.rd=1;save();draw()}else if(b.id=="rRe"){TF.forEach((q,i)=>delete S["tf"+i]);SC.q.forEach((q,i)=>delete S["sc"+i]);delete S.rd;delete S.t0;delete S.show;save();draw()}
+ else if(d.sh){S.show=d.sh;save();draw()}
+ else writeClick(b,d)});
+$("app").addEventListener("input",e=>{if(e.target.dataset&&e.target.dataset.sci!=null){S["sc"+e.target.dataset.sci]=e.target.value;save()}if(e.target.id=="w1"||e.target.id=="w2")writeInput(e.target);if(e.target.id=="vzI")VZD=e.target.value;if(e.target.id=="fxI"){S["fx"+e.target.dataset.fxk]=e.target.value;save()}if(e.target.id=="fxP"){T.fxp=e.target.value;saveT()}if(e.target.id=="xt"){S.xt=e.target.value.slice(0,600);save()}});
+$("nbB").addEventListener("click",e=>{if(LIVE){liveNext(e.currentTarget);return}const n=e.currentTarget.dataset.next;if(n){tab=n;draw();scrollTo(0,0)}});
+$("scrX").addEventListener("click",()=>$("scr").classList.remove("on"));
+// ---------- presentation window (?screen=1&s=SID): mirror to the big screen over HDMI ----------
+function openScreen(){const w=window.open(location.pathname+"?screen=1&s="+encodeURIComponent(SID)+(window.CLS?CLS.emu:""),"lessonScreen","popup,width=1280,height=760");if(w)w.focus();return w}
+function mirrorScr(){if(!LT)return;const sc=$("scr");let last="";const push=()=>{const on=sc.classList.contains("on");const v=on?JSON.stringify([$("scrB").innerHTML,$("scrL").innerHTML]):"";if(v===last)return;last=v;CLS.db.ref("sessions/"+SID+"/scr").set(on?{h:$("scrB").innerHTML,l:$("scrL").innerHTML}:null)};
+ new MutationObserver(push).observe(sc,{attributes:true,childList:true,subtree:true,characterData:true})}
+addEventListener("resize",()=>{const e=$("gpT");if(e)gSet(e)});
+// ---------- big-screen layout for the quiz and "Fix mistakes" (one type scale, 1600x900 stage) ----------
+const SXCSS=`
+#stgIn{padding:0!important}
+.sx{position:absolute;inset:0;isolation:isolate;padding:40px 80px 56px;display:flex;flex-direction:column;gap:28px;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#16181D;background:#fff}
+.sx .hl{border-bottom:4px solid #E8590C;background:#FFF1E8;border-radius:6px;padding:0 .12em}
+.sxTop{display:flex;justify-content:space-between;align-items:center}
+.sxK{font-size:22px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#E8590C;background:#FFF1E8;border-radius:999px;padding:8px 20px}
+.sxK.q{color:#1D4ED8;background:#EEF4FF}
+.sxN{font-size:22px;font-weight:700;color:#9CA3AF}
+.sxPg{position:absolute;left:0;right:0;top:0;height:8px;background:#F1F1EE}.sxPg i{display:block;height:8px;background:#E8590C}
+.sxT{font-size:60px;line-height:1.1;font-weight:800;letter-spacing:-.02em;margin:0}
+.sxT.sm{font-size:48px}
+.sxG{flex:1;display:grid;grid-template-columns:1.35fr 1fr;gap:40px;min-height:0}
+.sxL{display:flex;flex-direction:column;gap:24px}
+.sx .fm{display:flex;flex-wrap:wrap;align-items:center;gap:14px;font-size:32px;font-weight:800}
+.sx .fm span{border:3px solid #16181D;border-radius:16px;padding:8px 22px}.sx .fm i{font-style:normal;color:#9CA3AF}
+.sxEx{flex:1;background:#F7F7F4;border-radius:28px;padding:32px 36px;display:flex;flex-direction:column;justify-content:center;gap:20px;font-size:36px;line-height:1.35;font-weight:600}
+.sxEx p{margin:0}.sxEx .exs{display:flex;flex-direction:column;gap:18px}
+.sxEx .tr{display:flex;flex-direction:column;gap:4px}.sxEx .tr .was{color:#6B6F76;font-weight:500;font-size:.85em}.sxEx .tr .ar{color:#E8590C;font-weight:800;font-size:1em;line-height:1}
+.sxEx .okno{display:flex;flex-direction:column;gap:8px;font-size:.9em;border-top:2px solid #E6E6E1;padding-top:18px}.sxEx .ok{color:#16A34A}.sxEx .no{color:#DC2626}
+.sx .x{color:#DC2626}
+.sxR{display:flex;flex-direction:column;gap:20px}
+.sxMn{flex:1;background:#FFF1E8;border-radius:28px;padding:32px;display:flex;flex-direction:column;justify-content:center;gap:10px;color:#3B2A1A}
+.sxMn .sxIc{font-size:72px;line-height:1}.sxMn b{font-size:36px;line-height:1.2}.sxMn span{font-size:28px;line-height:1.35}
+.sxUse{display:flex;flex-direction:column;gap:12px}
+.sxU{display:flex;flex-direction:column;gap:2px;border-radius:20px;padding:14px 22px;background:#EEF4FF;box-shadow:inset 0 0 0 3px #2563EB;font-size:24px;line-height:1.3}
+.sxU b{font-size:22px}.sxU.sec{background:#fff;box-shadow:inset 0 0 0 2px #E2E2DC;color:#6B6F76}
+.sxNote{background:#F4F4F1;border-radius:20px;padding:18px 28px;font-size:28px;line-height:1.4;font-weight:500}.sxNote p{margin:0}.sxNote p+p{margin-top:6px}
+.sxNote.ok{background:#F0FDF4;box-shadow:inset 0 0 0 3px #15803D}.sxNote.say{background:#EEF4FF;box-shadow:inset 0 0 0 3px #2563EB}
+.sxSum{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.sxTile{background:#F7F7F4;border-radius:28px;padding:28px 32px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.sxTile .sxIc{font-size:56px;line-height:1}.sxTile b{font-size:40px;line-height:1.2}.sxTile span{font-size:28px;color:#6B6F76}
+.sxD{display:flex;flex-direction:column;gap:10px}
+.sxB{align-self:flex-start;max-width:90%;background:#F1F1EE;border-radius:28px 28px 28px 8px;padding:16px 28px;font-size:32px;font-weight:600;line-height:1.3}
+.sxB span{display:block;font-size:20px;font-weight:800;color:#6B6F76;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.sxO{display:flex;flex-direction:column;gap:16px}.sxO.g2{display:grid;grid-template-columns:1fr 1fr}
+.sxOp{position:relative;overflow:hidden;display:flex;align-items:center;gap:20px;background:#fff;border:3px solid #E2E2DC;border-radius:22px;padding:18px 26px;min-height:84px;font-size:32px;font-weight:700;line-height:1.25}
+.sxOp>*{position:relative;z-index:1}.sxOp .sxBar{position:absolute;z-index:0;left:0;top:0;bottom:0;background:#FFF1E8}
+.sxLt{flex:none;width:48px;height:48px;border-radius:12px;border:3px solid #E2E2DC;display:grid;place-items:center;font-size:24px;color:#6B6F76}
+.sxOp.r{border-color:#15803D;background:#F0FDF4;color:#14532D}.sxOp.r .sxLt{border-color:#15803D;color:#15803D}.sxOp.r .sxBar{background:#DCFCE7}
+.sxOp.dim{color:#9CA3AF}
+.sxC{margin-left:auto;flex:none;font-size:22px;font-weight:800;color:#6B6F76;background:#fff;border-radius:999px;padding:4px 14px}
+.sxFr{font-size:42px;font-weight:700;line-height:1.35}.sxGap{display:inline-block;min-width:4em;border-bottom:5px solid #E8590C;margin:0 .2em}
+.sxSrc{font-size:38px;font-weight:600;line-height:1.35;background:#F7F7F4;border-radius:24px;padding:22px 30px}
+.sxLine{min-height:100px;border:3px dashed #D4D4CF;border-radius:24px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:14px 20px}.sxLine.r{border:3px solid #15803D;background:#F0FDF4}
+.sxPh{font-size:28px;color:#9CA3AF}
+.sxTiles{display:flex;flex-wrap:wrap;gap:14px}
+.sxW{font-size:32px;font-weight:700;background:#fff;border:3px solid #E2E2DC;border-bottom-width:6px;border-radius:18px;padding:10px 22px}
+.sxLine.r .sxW{border-color:#15803D;color:#14532D}
+.sxOk{display:flex;align-items:center;gap:16px;font-size:28px;font-weight:800}.sxOk span:first-child{color:#15803D}.sxOk span:last-child{color:#DC2626}.sxOk i{flex:1;height:14px;border-radius:7px;background:#FEE2E2;overflow:hidden}.sxOk i b{display:block;height:14px;background:#16A34A}
+`;
+function screenMode(){
+ const css=document.createElement("style");css.textContent=`
+body.scrm{margin:0;background:#0B0B0C;overflow:hidden;height:100vh}
+body.scrm>header,body.scrm>main,body.scrm>.nextbar,body.scrm>#demoN,body.scrm>#scr{display:none!important}
+#stg{position:fixed;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center;background:#fff;border-radius:6px;overflow:hidden;font-size:34px}
+#stgIn{position:absolute;inset:0;padding:56px 72px;box-sizing:border-box}
+#stgIn .slide{background:none!important;border:0!important;padding:0!important;box-shadow:none!important;font-size:1em}
+#stgIn .slide h2{font-size:1.75em;line-height:1.15;margin:.15em 0 .5em}
+#stgIn .qslide p.mut,#stgIn .qwait,#stgIn .qcheck{display:none}
+#stgIn .qt{font-size:.85em}
+#stgIn .partS{height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:20px}
+#stgIn .partS .scQ{font-size:1.7em;font-weight:800;line-height:1.2;margin:0;max-width:1300px}#stgIn .partS .scR{font-size:1em;margin:0;max-width:1300px;color:#52525B}
+#stgIn .partS b{font-size:3.4em;letter-spacing:-.02em}#stgIn .partS .tmr{font-size:2.2em;font-weight:800;color:var(--p,#EA580C)}
+#stgIn .scrv{position:absolute;inset:0;background:var(--p,#EA580C);color:#fff;padding:56px 72px;box-sizing:border-box}
+#stgIn .scrv ol{font-size:1.2em;line-height:1.35}#stgIn .scrv h2{font-size:1.7em;line-height:1.2;margin:0 0 .6em}#stgIn .scrv p{font-size:1.2em;line-height:1.4}#stgIn .slide>.mut:first-child{display:none}
+#stgCv{position:absolute;inset:0;width:1600px;height:900px;touch-action:none;z-index:3}
+#stgCv.off{pointer-events:none}
+#stg.norv .qn,#stg.norv .qbar{display:none!important}
+#stgTm{position:absolute;right:22px;top:16px;font:700 22px system-ui;color:#9CA3AF}
+#tb{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;background:rgba(24,24,27,.92);padding:8px;border-radius:999px;z-index:50;transition:opacity .3s}
+#tb.hid{opacity:0}#tb:hover{opacity:1}
+body.scrm{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+@media(pointer:coarse){#tb{bottom:10px;gap:4px;padding:6px;flex-wrap:wrap;justify-content:center;max-width:96vw;border-radius:30px}#tb button{min-width:50px;height:50px;font-size:17px}#tb.hid{opacity:1}}
+#ipQ{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60;display:grid;place-items:center}
+#ipQ .ipC{background:#fff;color:#16181D;border-radius:24px;padding:28px;max-width:460px;text-align:center;font:16px/1.45 system-ui}#ipQ b{font-size:22px}
+#ipQ #ipImg svg{width:300px;height:300px}#ipQ .ipU{font-size:12px;color:#6B6F76;word-break:break-all}#ipQ button{border:0;border-radius:999px;background:#18181B;color:#fff;font:600 15px system-ui;padding:12px 22px;cursor:pointer}
+#tb button{white-space:nowrap;border:0;background:transparent;color:#fff;font:600 15px system-ui;min-width:42px;height:42px;border-radius:999px;cursor:pointer;padding:0 12px}
+#tb button.on{background:#fff;color:#18181B}#tb i{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:middle}
+#tb .sep{width:1px;background:#3F3F46;margin:6px 2px}
+#blk{position:fixed;inset:0;background:#000;z-index:40;display:none}#blk.on{display:block}
+#lz{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:rgba(239,68,68,.85);box-shadow:0 0 18px 6px rgba(239,68,68,.55);pointer-events:none;display:none;z-index:5}`;
+ css.textContent+=SXCSS;document.head.appendChild(css);document.body.classList.add("scrm");document.title="Lesson screen";
+ const st=document.createElement("div");st.id="stg";st.innerHTML=`<div id="stgIn"></div><div id="lz"></div><canvas id="stgCv" width="1600" height="900" class="off"></canvas><div id="stgTm"></div>`;document.body.appendChild(st);
+ const blk=document.createElement("div");blk.id="blk";document.body.appendChild(blk);
+ const COL=["#EF4444","#2563EB","#16A34A"];
+ const tb=document.createElement("div");tb.id="tb";tb.innerHTML=`<button data-k="prev" title="Previous (←)">◀</button><button data-k="next" title="Next (→ / Space)">▶</button><button data-k="rv" id="tbRv" title="Show / hide answer (A)">✅ Answer</button><span class="sep"></span>
+<button data-t="none" class="on" title="Pointer (Esc)">🖱</button>${COL.map((c,i)=>`<button data-t="pen" data-c="${c}" title="Pen (P)"><i style="background:${c}"></i></button>`).join("")}<button data-t="hl" title="Highlighter (H)">🖍</button><button data-t="laser" title="Laser (L)">🔴</button><button data-t="er" title="Eraser (E)">🧽</button>
+<span class="sep"></span><button data-k="undo" title="Undo (Z)">↶</button><button data-k="clr" title="Clear slide (C)">🗑</button><button data-k="wb" title="Blank whiteboard (W)">⬜</button><button data-k="blk" title="Black screen (B)">⬛</button><button data-k="fs" title="Full screen (F)">⛶</button><span class="sep"></span><button data-k="ipad" title="Open this screen on the iPad">📱 iPad</button><button data-k="login" id="tbIn" title="Sign in to control the lesson from here">🔑 Sign in</button>`;document.body.appendChild(tb);
+ const fit=()=>{const tbH=matchMedia("(pointer:coarse)").matches?tb.offsetHeight+20:0,h=innerHeight-tbH,s=Math.min(innerWidth/1600,h/900);st.style.top=h/2+"px";st.style.transform=`translate(-50%,-50%) scale(${s})`};addEventListener("resize",fit);fit();
+ let hideT;const wake=()=>{tb.classList.remove("hid");clearTimeout(hideT);hideT=setTimeout(()=>tb.classList.add("hid"),2500)};addEventListener("mousemove",wake);wake();
+ // drawing
+ const cv=$("stgCv"),cx=cv.getContext("2d"),INK={};let tool="none",col=COL[0],cur=null,key="",wb=false;
+ const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*1600/r.width,(e.clientY-r.top)*900/r.height+inkY()]};
+ const inkY=()=>{const g=key=="gp"&&$("gpS");return g?g.scrollTop:0};
+ const strokes=()=>INK[key]||(INK[key]=[]);
+ // Sync with every other screen window of this lesson (Mac on the projector + teacher's iPad): admin/ink/<sid>/<slide>/<stroke>.
+ // Teacher-only path, so students' phones never download it. Points are packed "x,y x,y …" (integers).
+ const IR=()=>CLS.db.ref("admin/ink/"+SID);let gpL="",sync=false,RINK={},rSt={};
+ const pack=a=>a.map(q=>Math.round(q[0])+","+Math.round(q[1])).join(" "),unpack=t=>String(t||"").split(" ").filter(Boolean).map(x=>x.split(",").map(Number));
+ function fromRemote(){if(!sync)return;Object.keys(INK).forEach(k=>{INK[k]=INK[k].filter(x=>!x.id)});Object.keys(RINK).forEach(k=>{if(k[0]=="_")return;const o=RINK[k]||{};INK[k]=(INK[k]||[]).concat(Object.keys(o).sort().map(id=>({id,t:o[id].t,c:o[id].c,p:unpack(o[id].p)})))});
+  if(cur&&cur.id){Object.keys(INK).forEach(k=>{INK[k]=INK[k].filter(x=>x.id!==cur.id)});strokes().push(cur)}redraw()}
+ function startSync(){if(sync)return;sync=true;INK[key]=[];IR().on("value",x=>{RINK=x.val()||{};const z=RINK._lz,lz=$("lz");if(curPart()=="g"&&RINK._gp&&RINK._gp.who!==GME&&JSON.stringify(RINK._gp)!==gpL){gpL=JSON.stringify(RINK._gp);gApply($("gpS"),RINK._gp)}
+  if(z&&z.on&&z.who!==ME&&tool!="laser"){lz.style.display="block";lz.style.left=z.x+"px";lz.style.top=z.y+"px"}else if(tool!="laser")lz.style.display="none";
+  const st2=RINK._st||{};if(!!st2.wb!==wb){wb=!!st2.wb;render()}blk.classList.toggle("on",!!st2.blk);fromRemote()})}
+ const ME=Math.random().toString(36).slice(2,8);let lzT=0,pT=0;
+ function redraw(){cx.clearRect(0,0,1600,900);const oy=inkY();strokes().forEach(s=>{cx.save();cx.translate(0,-oy);cx.lineCap=cx.lineJoin="round";if(s.t=="hl"){cx.globalAlpha=.32;cx.lineWidth=34;cx.strokeStyle="#FACC15";cx.globalCompositeOperation="multiply"}else if(s.t=="er"){cx.globalCompositeOperation="destination-out";cx.lineWidth=46;cx.strokeStyle="#000"}else{cx.lineWidth=6;cx.strokeStyle=s.c}cx.beginPath();s.p.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));cx.stroke();cx.restore()})}
+ function setTool(t,c){tool=t;if(c)col=c;cv.classList.toggle("off",t=="none");$("lz").style.display="none";cv.style.cursor=t=="laser"?"none":t=="none"?"":"crosshair";
+  tb.querySelectorAll("[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t==t&&(t!="pen"||b.dataset.c==col)))}
+ const curRef=()=>IR().child(key+"/"+cur.id);
+ cv.addEventListener("wheel",e=>{const g=$("gpS");if(g){e.preventDefault();g.scrollTop+=e.deltaY}},{passive:false});
+ cv.addEventListener("pointerdown",e=>{e.preventDefault();if(tool=="laser")return;cur={t:tool,c:col,p:[pt(e)]};if(sync)cur.id=IR().push().key;strokes().push(cur);cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener("pointermove",e=>{if(tool=="laser"){const q=pt(e);const z=$("lz");z.style.display="block";z.style.left=q[0]+"px";z.style.top=q[1]+"px";
+   if(sync&&Date.now()-lzT>60){lzT=Date.now();IR().child("_lz").set({x:Math.round(q[0]),y:Math.round(q[1]),on:true,who:ME})}return}
+  if(!cur)return;cur.p.push(pt(e));redraw();if(sync&&Date.now()-pT>90){pT=Date.now();curRef().set({t:cur.t,c:cur.c||"",p:pack(cur.p)})}});
+ cv.addEventListener("pointerleave",()=>{if(sync&&tool=="laser")IR().child("_lz").set({on:false,who:ME})});
+ addEventListener("pointerup",()=>{if(cur&&sync)curRef().set({t:cur.t,c:cur.c||"",p:pack(cur.p)});cur=null;if(sync&&tool=="laser")IR().child("_lz").set({on:false,who:ME})});
+ // navigation (teacher signed in on this computer can move slides from here too)
+ const canNav=()=>firebase.auth&&firebase.auth().currentUser;
+ function nav(d){if(SESS&&canNav()&&curPart()=="m"){fxMove(d);return}if(!SESS||curPart()!="g")return;const g=$("gpS");if(g)g.scrollBy({top:d*600,behavior:"smooth"})}
+ function reveal(){if(SESS&&canNav()&&curPart()=="m")fxReveal()}
+ // the screen window reads students' answers too (teacher signed in), so "Show answer" here saves the class counts like the main panel
+ firebase.auth&&firebase.auth().onAuthStateChanged(u=>{$("tbIn").style.display=u?"none":"";if(u){CLS.db.ref("live/"+SID).on("value",x=>{LV=x.val()||{}});startSync()}});
+ // open the same screen on the iPad: QR code of this page's address (teacher signs in there once)
+ function ipad(){let o=$("ipQ");if(o){o.remove();return}o=document.createElement("div");o.id="ipQ";o.innerHTML=`<div class="ipC"><b>Open on your iPad</b><p>Scan with the iPad camera. Slides, Show answer and drawing stay in sync with this screen.</p><div id="ipImg">Loading…</div><p class="ipU"></p><button class="btn">Close</button></div>`;document.body.appendChild(o);
+  const url=location.href;o.querySelector(".ipU").textContent=url;o.addEventListener("click",e=>{if(e.target==o||e.target.tagName=="BUTTON")o.remove()});
+  const go=()=>{const q=qrcode(0,"M");q.addData(url);q.make();$("ipImg").innerHTML=q.createSvgTag({cellSize:6,margin:2})};
+  if(window.qrcode)go();else{const sc=document.createElement("script");sc.src="../teacher/qrcode.min.js";sc.onload=go;sc.onerror=()=>{$("ipImg").textContent="QR could not load. Open the address below on the iPad."};document.head.appendChild(sc)}}
+ function act(k){if(k=="rv")reveal();else if(k=="next"){if(curPart()=="v")vzAdv();else nav(1)}else if(k=="prev"){if(curPart()!="v")nav(-1)}else if(k=="undo"){const s0=strokes().pop();if(sync&&s0&&s0.id)IR().child(key+"/"+s0.id).remove();redraw()}else if(k=="clr"){INK[key]=[];if(sync)IR().child(key).remove();redraw()}
+  else if(k=="wb"){wb=!wb;if(sync)IR().child("_st/wb").set(wb);render()}else if(k=="blk"){const on=!blk.classList.contains("on");blk.classList.toggle("on",on);if(sync)IR().child("_st/blk").set(on)}
+  else if(k=="ipad")ipad();else if(k=="login")firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>alert("Sign-in failed: "+e.message));else if(k=="fs"){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}}
+ tb.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.k)act(b.dataset.k);else setTool(b.dataset.t,b.dataset.c)});
+ blk.addEventListener("click",()=>act("blk"));
+ addEventListener("keydown",e=>{const k=e.key;if(k=="ArrowRight"||k==" "||k=="PageDown"){e.preventDefault();act("next")}else if(k=="ArrowLeft"||k=="PageUp")act("prev");
+  else if(k=="b"||k=="B")act("blk");else if(k=="f"||k=="F")act("fs");else if(k=="z"||k=="Z")act("undo");else if(k=="c"||k=="C")act("clr");else if(k=="w"||k=="W")act("wb");
+  else if(k=="p"||k=="P")setTool("pen");else if(k=="h"||k=="H")setTool("hl");else if(k=="l"||k=="L")setTool("laser");else if(k=="e"||k=="E")setTool("er");else if(k=="a"||k=="A")act("rv");else if(k=="Escape")setTool("none")});
+ // content
+ function shrink(){const inn=$("stgIn");if($("gpS")){inn.style.fontSize="";return}if(inn.querySelector(".sx")){inn.style.fontSize="";const x=inn.querySelector(".sx");let z=1;x.style.zoom=1;while(x.scrollHeight>900&&z>.7){z-=.04;x.style.zoom=z}return}let f=44;inn.style.fontSize=f+"px";while(inn.scrollHeight>900&&f>16){f-=2;inn.style.fontSize=f+"px"}}
+ function render(){const inn=$("stgIn");let k;
+  if(wb){k="wb";inn.innerHTML=""}
+  else if(SESS&&SESS.scr){k="scr:"+(SESS.scr.h||"").length+":"+(SESS.scr.l||"").length;inn.innerHTML=`<div class="scrv">${SESS.scr.h||""}${SESS.scr.l?`<ol>${SESS.scr.l}</ol>`:""}</div>`}
+  else if(curPart()=="g"){k="gp";if(!$("gpS")){inn.innerHTML=`<div id="gpS">${gPages()}</div>`;const g=$("gpS");g.addEventListener("scroll",()=>{gSend(g);redraw()},{passive:true});if(RINK._gp)gApply(g,RINK._gp);else gSet(g)}}
+  else if(curPart()=="v"){const z=vzSt();k="vz:"+z.ph+":"+z.i+":"+(z.ti||0);inn.innerHTML=vzScreen()}
+  else if(curPart()=="m"){const o=FX();k="fx:"+((o.l[o.i]||{}).k||"");inn.innerHTML=fxScreen()}
+  else{const t=TABS[PI(curPart())]||["","Lesson"];k="p:"+curPart();inn.innerHTML=`<div class="partS"><div class="mut">${esc(SESS?SESS.title||"":"")}</div><b>${t[1]}</b>${"wn".includes(curPart())?`<p class="scQ">${WQ}</p><p class="scR">${curPart()=="w"?W1R:W2R}</p>`:""}<div class="tmr" id="ptm">${partClock()}</div></div>`}
+  {const fm=curPart()=="m"&&!wb&&!(SESS&&SESS.scr)&&FX().l.length,on=FX().rv,rb=$("tbRv");rb.style.display=fm?"":"none";rb.textContent=on?"🙈 Hide answer":"✅ Show answer";rb.classList.toggle("on",on)}shrink();if(k!==key){key=k;redraw()}}
+ setInterval(()=>{const p=$("ptm");if(p)p.textContent=partClock();$("stgTm").textContent=""},1000);
+ let lastR="";CLS.db.ref("sessions/"+SID).on("value",s=>{SESS=s.val();if(!SESS){$("stgIn").innerHTML="<div class='partS'><b>No lesson</b></div>";return}
+  if(SESS.state=="closed"){$("stgIn").innerHTML="<div class='partS'><b>Thank you! 👋</b></div>";return}
+  L={i:SESS.sl&&SESS.sl.i||0}
+  const sig=JSON.stringify([SESS.part,SESS.sl,SESS.cnt,SESS.scr,Object.assign({},SESS.vz||{},{na:0}),SESS.fx]);if(sig!==lastR){lastR=sig;render()}});
+}
+
+// ---------- vocabulary quiz: remember the word and type it, then use the 5 hardest words with a partner ----------
+// [index in W, sentence, accepted answers, note, partner question]
+const VZ=[
+[3,"The museum has a new lift, so it is now ______ to people in wheelchairs.",["accessible"],"accessible <b>to</b> somebody","Which places in your town are not accessible to everyone?"],
+[7,"I put my phone in another room because it is my biggest ______.",["distraction"],"a distraction <b>from</b> your work","What is your biggest distraction when you study at home?"],
+[13,"Many teachers earn little, so they give private lessons to ______ their income.",["supplement"],"supplement your income / your diet / your lessons","How do students in your city supplement their income?"],
+[4,"Rents are so high that few young families can find ______ housing.",["affordable"],"affordable housing / prices / education","What was affordable five years ago but is expensive now?"],
+[9,"Video calls are fine, but babies need ______ with their parents.",["face-to-face interaction"],"interaction <b>with</b> somebody","When is face-to-face interaction better than a message?"],
+[5,"Getting up at 5 a.m. to study every day takes a lot of ______.",["self-discipline"],"No <b>a</b>: it is uncountable","When do you need the most self-discipline?"],
+[19,"Please check all the doors to ______ that nobody can get in.",["ensure"],"ensure <b>that</b> + sentence","How do you ensure that you don't forget new words?"],
+[1,"I pause the video and take notes, because I like to study ______.",["at my own pace"],"at <b>my / your / their</b> own pace","What do you prefer to do at your own pace?"],
+[14,"If parents argue with a teacher in front of the class, they ______ the teacher's authority.",["undermine"],"undermine somebody's authority / confidence / trust","What can undermine a teacher's authority?"],
+[8,"He had to ______ of university because he couldn't pay the fees.",["drop out"],"drop out <b>of</b> university","Why do some students drop out of university?"],
+[17,"The new metro line will ______ to jobs in the city centre.",["widen access"],"widen access <b>to</b> something","How can we widen access to good schools in villages?"],
+[2,"My job has no fixed hours, and I love that ______.",["flexibility"],"adjective: <b>flexible</b>","Which job gives people the most flexibility?"],
+[11,"At this cooking school you get ______ experience from the first day.",["hands-on"],"hands-on experience / training / practice","Which school subject needs more hands-on work?"],
+[15,"For short trips, the bicycle is ______ to the car.",["a genuine alternative","genuine alternative"],"a genuine alternative <b>to</b> something","Is the bus a genuine alternative to a car in your town?"],
+[10,"Many old people who live alone suffer from ______.",["isolation"],"adjective: <b>isolated</b>","Who suffers more from isolation: the young or the old?"],
+[12,"The two schools use different methods, but their ______ are the same: most students pass.",["learning outcomes"],"Usually plural: outcome<b>s</b>","What improves learning outcomes more: a good teacher or more homework?"],
+[18,"A fast train could completely ______ this quiet little town.",["transform"],"transform a city / a life / education","What has transformed your city in the last ten years?"],
+[0,"When the school was closed because of snow, ______ kept the lessons going.",["remote learning"],"also: remote work, a remote village","Did remote learning work well for you? Why?"],
+[16,"Wearing the team shirt gives fans ______.",["a sense of belonging","sense of belonging"],"a sense of belonging <b>to</b> a group","Where do you feel a sense of belonging?"],
+[6,"The teacher speaks so fast that I can't ______ her.",["keep up with"],"keep up <b>with</b> somebody or something","What is hard for you to keep up with: the news, fashion or your lessons?"]];
+const VZLIM=25000,VZT=5;
+const vzNow=()=>LIVE&&window.CLS?CLS.now():Date.now();
+let DZ=null,VZDK=null,VZD="";// demo state (no live lesson); what the student is typing now
+let VZAU=false;try{VZAU=localStorage.getItem("lq_auto")=="1"}catch(e){}
+const VZAUT={r:7000};// auto mode: show the answer 7 s, then the next word
+let vzPh="",vzPhAt=0,vzKT=0;
+function vzSt(){return LIVE?(SESS&&SESS.vz)||{ph:"l"}:(DZ||{ph:"l",r:1})}
+const vzN=t=>norm(String(t||"")).toLowerCase().replace(/[-–]/g," ").replace(/[^a-z' ]/g,"").replace(/\s+/g," ").trim();
+function lev(a,b){let p=Array.from({length:b.length+1},(x,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]==b[j-1]?0:1));p=c}return p[b.length]}
+// 2 = right, 1 = right word, wrong spelling, 0 = wrong or empty
+function vzOK(i,t){const v=vzN(t);if(!v)return 0;const a=VZ[i][2].map(vzN);if(a.includes(v))return 2;return a.some(x=>x.length>5&&lev(x,v)<=(x.length>11?2:1))?1:0}
+const vzHint=i=>VZ[i][2][0].split(" ").map(w=>w.split("-").map(p=>p[0]+"…").join("-")).join(" ");
+// simple English meanings, in the order of W (Uzbek stays only in the word lists for home)
+const VEN=["studying from a distance, usually online","as fast or as slowly as you like","freedom to change your times or plans","easy to reach, enter or use","not too expensive for most people","the ability to make yourself work","stay at the same speed or level as somebody","something that takes your attention away","leave a course before the end","talking and being together in person","being alone, without contact with other people","practical, learning by doing","what students know or can do after a course","add something extra to","slowly make weaker","another choice that is really as good","the feeling that you are part of a group","let more people reach or use something","change completely","make certain"];
+const vzEn=i=>VEN[VZ[i][0]];
+const vzMine=X=>{const z=vzSt();return X.vz&&X.vz.r==z.r?X.vz.a||{}:{}};
+function vzPlayers(){const z=vzSt();if(LIVE)return studs().filter(x=>x.on||(x.S.vz&&x.S.vz.r==z.r)).map(x=>({k:x.k,n:x.n,a:vzMine(x.S)}));
+ return vzBots().concat(role=="S"?[{k:"me",n:"You",a:vzMine(S)}]:[])}
+function vzBots(){const z=DZ||{};return ST.map((n,b)=>{const a={};for(let j=0;j<VZ.length;j++){if(j>z.i||(j==z.i&&z.ph=="q"&&vzNow()-z.at<2500+b*900))continue;const s=(b*13+j*7+5)%23;a[j]=s<14-(b%3)*2?VZ[j][2][0]:s<17?VZ[j][2][0].replace(/([a-z])([a-z])(?=[a-z]?$)/,"$2$1"):["-","isolation","access"][s%3]}return{k:"b"+b,n,a}})}
+function vzStat(pl,i){const w={};let ok=0,n=0;pl.forEach(p=>{if(p.a[i]==null)return;n++;if(vzOK(i,p.a[i])==2)ok++;else{const t=vzN(p.a[i])||"(empty)";w[t]=(w[t]||0)+1}});return{n:pl.length,ans:n,ok,w:Object.entries(w).sort((a,b)=>b[1]-a[1]).slice(0,4)}}
+function vzHard(pl){return VZ.map((x,i)=>[i,vzStat(pl,i).ok]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]).slice(0,VZT).map(x=>x[0])}
+function vzSet(o){if(LIVE){if(LT)CLS.db.ref("sessions/"+SID+"/vz").set(o)}else{DZ=o;draw()}}
+function vzGo(ph){const z=vzSt(),pl=vzPlayers(),at=LIVE?firebase.database.ServerValue.TIMESTAMP:Date.now();
+ if(ph=="start")vzSet({r:(z.r||0)+1,i:0,ph:"q",at});
+ else if(ph=="next")vzSet({r:z.r,i:z.i+1,ph:"q",at});
+ else if(ph=="r"){const d=vzStat(pl,z.i);vzSet({r:z.r,i:z.i,ph:"r",ok:d.ok,n:d.n})}
+ else if(ph=="t")vzSet({r:z.r,i:VZ.length-1,ph:"t",t:vzHard(pl),ti:0,rv:false});
+ else if(ph=="tr")vzSet(Object.assign({},z,{rv:!z.rv}));
+ else if(ph=="tn")vzSet(Object.assign({},z,{ti:Math.min(z.t.length-1,z.ti+1),rv:false}));
+ else if(ph=="tp")vzSet(Object.assign({},z,{ti:Math.max(0,z.ti-1),rv:false}));
+ else if(ph=="e")vzSet({r:z.r,i:z.i,ph:"e",t:z.t||vzHard(pl)});
+ else if(ph=="l")vzSet({ph:"l",r:z.r||0})}
+function vzAdv(){const z=vzSt();if(Date.now()-vzKT<600)return;vzKT=Date.now();
+ if(SCR){if(firebase.auth().currentUser)CLS.db.ref("sessions/"+SID+"/vzc").set(Date.now());return}
+ if(z.ph=="l")vzGo("start");else if(z.ph=="q")vzGo("r");else if(z.ph=="r")vzGo(z.i>=VZ.length-1?"t":"next");else if(z.ph=="t")vzGo(!z.rv?"tr":z.ti<z.t.length-1?"tn":"e")}
+const vzLeft=z=>Math.max(0,VZLIM-(vzNow()-(z.at||vzNow())));
+function vzSubmit(){const z=vzSt(),t=VZD.trim();if(z.ph!="q"||!t)return;if(!S.vz||S.vz.r!=z.r)S.vz={r:z.r,a:{}};if(S.vz.a[z.i]!=null)return;S.vz.a[z.i]=t.slice(0,60);VZD="";save();draw()}
+function vzTick(){const z=vzSt(),k=(z.r||0)+":"+z.i+":"+z.ph;if(k!==vzPh){vzPh=k;vzPhAt=Date.now()}
+ const lead=LT||(!LIVE&&(role=="T"||z.ph=="q"));
+ if(VZAU&&(LT||(!LIVE&&role=="T"))&&z.ph=="r"&&Date.now()-vzPhAt>VZAUT.r){vzPhAt=Date.now()+60000;vzGo(z.i>=VZ.length-1?"t":"next");return}
+ if(z.ph!="q")return;const l=vzLeft(z),t=$("vzT"),bar=$("vzBar");if(t)t.textContent=Math.ceil(l/1000);if(bar)bar.style.width=l/VZLIM*100+"%";
+ if(role=="S"&&!SCR&&l<=0&&VZD.trim())vzSubmit();
+ if(lead){const pl=vzPlayers(),na=pl.filter(p=>p.a[z.i]!=null).length,c=$("vzN");if(c)c.textContent=na+" / "+pl.length;
+  if(LT&&z.na!==na)CLS.db.ref("sessions/"+SID+"/vz/na").set(na);
+  if(pl.length&&na>=pl.length){if(!vzTick.w)vzTick.w=setTimeout(()=>{vzTick.w=0;const y=vzSt();if(y.ph=="q"&&y.i==z.i)vzGo("r")},900)}
+  else if(l<=0&&vzNow()-z.at>VZLIM+1500)vzGo("r")}}
+setInterval(vzTick,250);
+document.addEventListener("change",e=>{const fk=e.target.dataset&&e.target.dataset.fxe;if(fk){const o=FX();fxSet({l:o.l.map(x=>x.k==fk?Object.assign({},x,{r:e.target.value.trim()}):x),i:o.i,rv:o.rv});return}
+ if(e.target.id!="vzAu")return;VZAU=e.target.checked;try{localStorage.setItem("lq_auto",VZAU?"1":"0")}catch(x){}vzPhAt=Date.now();e.target.blur()});
+addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="vzI"){e.preventDefault();vzSubmit();return}if(SCR||role!="T"||tab!="v"||busyInput())return;
+ if(e.key==" "||e.key=="ArrowRight"||e.key=="PageDown"){e.preventDefault();vzAdv()}});
+const vzGap=(i,ans)=>esc(VZ[i][1]).replace("______",ans?`<span class="hl">${esc(VZ[i][2][0])}</span>`:`<span class="vzgap">${esc(vzHint(i))}</span>`);
+const vzBarH=z=>`<div class="vztm"><div class="vzbarw"><i id="vzBar" style="width:${vzLeft(z)/VZLIM*100}%"></i></div><b id="vzT">${Math.ceil(vzLeft(z)/1000)}</b></div>`;
+const vzHd=z=>`<div class="qk">${z.ph=="t"?`Use the word · ${z.ti+1} / ${z.t.length}`:`Word ${z.i+1} / ${VZ.length}`}</div>`;
+const vzTalk=(i,rv)=>rv?`<div class="vzw">${esc(VZ[i][2][0])}</div><p class="vzask">Ask your partner. Use the word in your answer:</p><div class="wp fxw">${esc(VZ[i][4])}</div>`:`<p class="vzask">What was this word? Tell your partner.</p><div class="vzw">${esc(vzHint(i))}</div><div class="wp fxw">= ${esc(vzEn(i))}</div>`;
+// big screen
+function vzScreen(){const z=vzSt(),n=VZ.length,wrap=(p,num,w,b)=>`<div class="sx"><div class="sxTop"><span class="sxK">${p}</span><span class="sxN">${num}</span></div><div class="sxPg"><i style="width:${w}%"></i></div>${b}</div>`;
+ if(z.ph=="q")return wrap("Vocabulary quiz",`${z.i+1} / ${n}`,(z.i+1)/n*100,`<h2 class="sxT">${vzGap(z.i)}</h2><div class="sxSrc">= ${esc(vzEn(z.i))}</div><div class="vzSt"><b id="vzT">${Math.ceil(vzLeft(z)/1000)}</b><span>Type the missing word on your phone</span></div>`);
+ if(z.ph=="r")return wrap("Vocabulary quiz",`${z.i+1} / ${n}`,(z.i+1)/n*100,`<h2 class="sxT">${vzGap(z.i,1)}</h2><div class="sxSrc">${VZ[z.i][3]}</div><div class="sxNote ok">${z.ok||0} of ${z.n||0} students knew it</div>`);
+ if(z.ph=="t"){const i=z.t[z.ti];return wrap("Use the word",`${z.ti+1} / ${z.t.length}`,(z.ti+1)/z.t.length*100,z.rv?`<h2 class="sxT vzSw">${esc(VZ[i][2][0])}</h2><div class="sxNote say">Ask your partner. Use the word in your answer.</div><div class="sxSrc vzSq">${esc(VZ[i][4])}</div>`:`<h2 class="sxT vzSw">${esc(vzHint(i))}</h2><div class="sxSrc vzSq">= ${esc(vzEn(i))}</div><div class="sxNote">What was this word? Tell your partner.</div>`)}
+ if(z.ph=="e")return wrap("Vocabulary quiz","",100,`<h2 class="sxT">Learn these again at home</h2><div class="sxSum vzSl">${(z.t||[]).map(i=>`<div class="sxTile"><b>${esc(W[VZ[i][0]][0])}</b><span>${esc(vzEn(i))}</span></div>`).join("")}</div>`);
+ return `<div class="partS"><b>Vocabulary quiz</b><p class="scR">${n} words from home. Read the sentence and type the missing word.</p></div>`}
+// teacher
+function tVocab(){const z=vzSt(),pl=vzPlayers(),n=VZ.length;let btn,body;
+ if(z.ph=="q"){btn=`<button class="btn" data-vzg="r">Show answer</button>`;body=`${vzHd(z)}<div class="vzqq">${vzGap(z.i)}</div>${vzBarH(z)}<p class="mut">Answer: <b>${esc(VZ[z.i][2][0])}</b> · Answered <b id="vzN">${pl.filter(p=>p.a[z.i]!=null).length} / ${pl.length}</b></p>`}
+ else if(z.ph=="r"){const d=vzStat(pl,z.i);btn=`<button class="btn" data-vzg="${z.i>=n-1?"t":"next"}">${z.i>=n-1?`The ${VZT} hardest words ▶`:"Next word ▶"}</button>`;
+  body=`${vzHd(z)}<div class="vzqq">${vzGap(z.i,1)}</div><p>${VZ[z.i][3]}</p><p><b>${d.ok} of ${d.n}</b> knew it.${d.w.length?` Other answers: ${d.w.map(x=>`${esc(x[0])} ×${x[1]}`).join(", ")}`:""}</p>`}
+ else if(z.ph=="t"){const i=z.t[z.ti],last=z.ti>=z.t.length-1;btn=`<button class="btn g" data-vzg="tp" ${z.ti?"":"disabled"}>◀</button><button class="btn g" data-vzg="tr">${z.rv?"Hide word":"Show word"}</button><button class="btn" data-vzg="${last?"e":"tn"}">${last?"Finish quiz":"Next ▶"}</button>`;
+  body=`${vzHd(z)}${vzTalk(i,z.rv)}<p class="mut">About 40 seconds for each word. ${vzStat(pl,i).ok} of ${pl.length} knew it.</p>`}
+ else if(z.ph=="e"){btn=`<button class="btn g" data-vzg="start">Start again</button>`;body=`<h2>Quiz finished</h2><p class="mut">Students now see the words they need to learn again.</p>`}
+ else{btn=`<button class="btn" data-vzg="start">▶ Start quiz</button>`;body=`<p>1. Students read a new sentence and <b>type the word from memory</b>. They see the first letters and the meaning.<br>2. The ${VZT} hardest words come back, and students <b>use them with a partner</b>.</p>`}
+ const st=z.ph=="l"?"":`<div class="card"><h2>Words students know</h2>${[...Array(z.ph=="q"?z.i:z.i+1).keys()].map(i=>[i,vzStat(pl,i)]).sort((a,b)=>a[1].ok-b[1].ok).map(([i,d])=>`<div class="dr vzr"><span>${esc(W[VZ[i][0]][0])}</span><span class="bar"><div style="width:${d.n?d.ok/d.n*100:0}%"></div></span><b>${d.ok}/${d.n}</b></div>`).join("")||`<p class="mut">After the first word, results appear here.</p>`}</div>
+<div class="card"><h2>Students</h2>${pl.map(p=>[p,VZ.filter((x,i)=>vzOK(i,p.a[i])==2).length]).sort((a,b)=>a[1]-b[1]).map(([p,c])=>`<div class="fxa"><b>${esc(p.n)}</b> ${c} / ${z.ph=="q"?z.i:z.i+1}</div>`).join("")||`<p class="mut">No students yet.</p>`}</div>`;
+ return `<div class="card"><div class="row" style="justify-content:space-between;margin:0 0 10px"><h2 style="margin:0">Vocabulary quiz</h2><div class="row" style="margin:0">${btn}${z.ph!="l"?`<button class="btn g sm" data-vzg="l">Reset</button>`:""}${LIVE?`<button class="btn g sm" id="pFull">🖥 Big screen</button>`:""}<label class="vzau"><input type="checkbox" id="vzAu" ${VZAU?"checked":""}> Auto</label></div></div>${body}<p class="mut" style="margin:10px 0 0">Space or → = next step. Auto: 7 seconds after each answer, the next word starts by itself.</p></div>${st?`<div class="grid2">${st}</div>`:""}
+<div class="card"><details><summary style="cursor:pointer;font-weight:700">All 20 words</summary><table class="vtab" style="margin-top:8px"><tr><th>Word</th><th>Meaning (Uzbek)</th><th>Example</th></tr>${W.map(w=>`<tr><td><b>${esc(w[0])}</b></td><td>${esc(w[1])}</td><td class="mut">${esc(w[2])}</td></tr>`).join("")}</table></details></div>`}
+// student
+function vocab(){const z=vzSt(),my=vzMine(S),bt=(p,l)=>LIVE?"":`<div class="row"><button class="btn" data-vzg="${p}">${l}</button></div>`;let h;
+ if(z.ph=="q"){const a=my[z.i];h=`${vzHd(z)}<div class="vzqq">${vzGap(z.i)}</div><p class="mut">= ${esc(vzEn(z.i))}</p>${vzBarH(z)}${a!=null?`<div class="wp">Your answer: <b>${esc(a)}</b></div><p class="mut">Wait for the others.</p>`:`<form class="row" style="margin:0;flex-wrap:nowrap" onsubmit="return false"><input type="text" id="vzI" value="${esc(VZD)}" maxlength="60" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type the word…" aria-label="Missing word"><button type="button" class="btn" data-vzs="1">Send</button></form>`}`}
+ else if(z.ph=="r"){const a=my[z.i],k=vzOK(z.i,a);h=`${vzHd(z)}<div class="fb ${k?"ok":"bad"} fxw">${k==2?"✓ Correct":k==1?"Right word. Check the spelling.":a==null?"No answer this time.":"Not this time."}${k<2&&a!=null?`<br><span class="dim">You wrote: ${esc(a)}</span>`:""}</div><div class="vzqq" style="margin-top:14px">${vzGap(z.i,1)}</div><p>${VZ[z.i][3]}</p>${bt(z.i>=VZ.length-1?"t":"next",z.i>=VZ.length-1?`The ${VZT} hardest words ▶`:"Next word ▶")}`}
+ else if(z.ph=="t"){const last=z.ti>=z.t.length-1;h=`${vzHd(z)}${vzTalk(z.t[z.ti],z.rv)}${z.rv?bt(last?"e":"tn",last?"Finish":"Next ▶"):bt("tr","Show word")}`}
+ else if(z.ph=="e"){const bad=VZ.map((x,i)=>i).filter(i=>vzOK(i,my[i])<2);h=`<div class="qk">Quiz finished</div><h2>You knew ${VZ.length-bad.length} of ${VZ.length} words</h2>${bad.length?`<h3>Learn these again at home</h3><table class="vtab">${bad.map(i=>{const w=W[VZ[i][0]];return `<tr><td>${esc(w[0])}</td><td>${esc(w[1])}</td></tr>`}).join("")}</table>`:"<p>You knew all of them. Now try to use 4 or more in Write again.</p>"}${bt("start","Start again")}`}
+ else h=`<div class="qk">Vocabulary quiz</div><h2>${LIVE&&NAME?esc(NAME)+", get ready":"Get ready"}</h2><p>You will read ${VZ.length} new sentences. Type the missing word from memory. You see the first letters and the meaning.</p>${LIVE?`<p class="mut">Your teacher will start the quiz.</p>`:bt("start","▶ Start")}`;
+ return `<div class="card">${h}</div>`}
+
+// ---------- live class layer ----------
+const PI=t=>TABS.findIndex(x=>x[0]==t);
+const mmss=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")};
+function pJ(t){if(LPC[t]===undefined){try{LPC[t]=JSON.parse(t)}catch(e){LPC[t]={}}}return LPC[t]}
+function pS(v){if(!v||!v.ls)return{};if(typeof v.ls=="string")return pJ(v.ls);const o={};Object.keys(v.ls).forEach(p=>{if(typeof v.ls[p]=="string")Object.assign(o,pJ(v.ls[p]))});return o}
+function isOn(v){return !!v&&(v.online||(window.CLS&&CLS.now()-(v.seen||0)<60000))}
+function studs(){return Object.keys(LV).map(k=>({k,n:LV[k].name||k,on:isOn(LV[k]),part:LV[k].part,S:pS(LV[k])})).sort((a,b)=>a.n.localeCompare(b.n))}
+function nOn(){return studs().filter(x=>x.on).length}
+function curPart(){return SESS&&SESS.part||"w"}
+function partClock(){if(!SESS||!SESS.partAt)return "";const t=TABS[PI(curPart())],el=(CLS.now()-SESS.partAt)/1000,pl=(+t[2]||0)*60;return pl?`${mmss(el)} / ${mmss(pl)}`:mmss(el)}
+function lessonClock(){return SESS&&SESS.startAt?mmss((CLS.now()-SESS.startAt)/1000)+" / 120:00":""}
+function liveStrip(){if(!SESS)return `<div class="card"><b>Connecting…</b></div>`;
+ const p=curPart(),pi=PI(p),t=TABS[pi],st=studs(),on=st.filter(x=>x.on),dn=on.filter(x=>x.S.dn&&x.S.dn[p]);
+ const pl=(+t[2]||0)*60,el=SESS.partAt?(CLS.now()-SESS.partAt)/1000:0,over=pl&&el>pl;
+ const wait=on.filter(x=>!(x.S.dn&&x.S.dn[p]));const nx=TABS[pi+1];
+ const ti=PI(tab),away=ti>=0&&tab!=p;
+ const btn=away?`<button class="lvN" id="lvNext" data-go="${tab}">Move class to ${TABS[ti][1]} ▶</button>`:nx?`<button class="lvN" id="lvNext" data-go="${nx[0]}">Next part for all: ${nx[1]} ▶</button>`:"";
+ return `<div class="card lvs"><div class="lvTop"><div class="lvL"><div class="mut sm">🟢 LIVE · ${esc(SESS.title||"")}</div><div class="lvP">${t[1]} <span class="${over?"ov":"tm"}">${mmss(el)}</span>${pl?`<span class="pl"> / ${mmss(pl)}</span>`:""}</div><div class="mut sm">Lesson ${lessonClock()} · ${on.length} student${on.length==1?"":"s"} online</div></div>
+<div class="lvR"><div class="lvc"><b>${dn.length}/${on.length}</b><span>done</span></div>${btn}</div></div>
+${wait.length?`<div class="lvw">${wait.map(x=>`<span class="${over?"late":""}">${esc(x.n)}${over?` · ${Math.ceil((el-pl)/60)} min over`:""}${x.part&&x.part!=p?` <i>(${esc((TABS[PI(x.part)]||[0,"?"])[1])})</i>`:""}</span>`).join("")}</div>`:on.length?`<div class="lvw"><span class="ok">Everyone is done ✓</span></div>`:`<p class="mut sm" style="margin:10px 0 0">No students yet. They join with the usual class button.</p>`}</div>`}
+function progLive(){const st=studs(),pp=TABS.filter(x=>x[0]!="h");return `<div class="card"><h2>Who is where</h2><p class="mut">✓ = pressed "I'm done" for that part. Green dot = online now.</p><div class="scroll"><table><tr><th>Student</th><th>Now on</th>${pp.map(x=>`<th>${x[1]}</th>`).join("")}</tr>${st.map(x=>`<tr><td>${x.on?"🟢":"⚪"} ${esc(x.n)}</td><td>${esc((TABS[PI(x.part)]||[0,"—"])[1])}</td>${pp.map(t=>`<td>${x.S.dn&&x.S.dn[t[0]]?"✓":"<span class=mut>—</span>"}</td>`).join("")}</tr>`).join("")||`<tr><td colspan="9" class="mut">No students yet.</td></tr>`}</table></div></div>`}
+function liveTabs(){const nb=$("nb"),B=$("nbB"),p=curPart(),pi=PI(p);delete B.dataset.go;delete B.dataset.next;nb.style.display="";
+ if(LT){nb.style.display="none";return;const ti=PI(tab);if(ti>=0&&tab!=p){$("nbT").textContent=`Class is on: ${TABS[pi][1]} · ⏱ ${partClock()}`;B.textContent=`Move class to ${TABS[ti][1]} ▶`;B.dataset.go=tab}
+  else if(ti<0){$("nbT").textContent=`Class is on: ${TABS[pi][1]}`;B.textContent=`Back to ${TABS[pi][1]}`;B.dataset.back=p}
+  else{delete B.dataset.back;$("nbT").textContent=`${TABS[pi][1]} · ⏱ ${partClock()}`;if(pi<TABS.length-1){B.textContent=`Next part for all: ${TABS[pi+1][1]} ▶`;B.dataset.go=TABS[pi+1][0]}else{nb.style.display="none"}}return}
+ document.querySelectorAll("#tabs button[data-t]").forEach(b=>{const i=PI(b.dataset.t);if(i>pi){b.disabled=true;b.style.opacity=.35}});
+ if(p=="v"&&tab=="v"){nb.style.display="none";return}// quiz: the teacher moves everyone on, no "I'm done"
+ if(tab!=p){$("nbT").textContent="You are looking back.";B.textContent=`Go to ${TABS[pi][1]} →`;B.dataset.go=p;return}
+ const d=S.dn&&S.dn[p];$("nbT").textContent=`${NAME?NAME+" · ":""}${TABS[pi][1]} · ⏱ ${partClock()}`;B.textContent=d?"✓ Done. Wait for your teacher":"✅ I'm done";B.disabled=!!d}
+function liveNext(B){const d=Object.assign({},B.dataset);
+ if(LT){if(d.back){tab=d.back;draw();scrollTo(0,0);return}if(!d.go)return;CLS.db.ref("sessions/"+SID).update({part:d.go,partAt:firebase.database.ServerValue.TIMESTAMP});tab=d.go;draw();scrollTo(0,0);return}
+ if(d.go){tab=d.go;draw();scrollTo(0,0);return}
+ S.dn=S.dn||{};S.dn[curPart()]=1;save();draw()}
+let lastPart=null,lastSl="",lastCnt="",lastVz="",lastFx="",lastVzc=null,rdT=0;
+function busyInput(){const a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
+function softDraw(){if(busyInput()){tabs();return}const y=scrollY;draw();scrollTo(0,y)}
+function liveStart(){
+ if(SCR){screenMode();return}
+ const st=document.createElement("style");st.textContent=`.lvs{border:2px solid #FFD9C2}.lvTop{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.lvP{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:2px 0}.lvP .tm{color:var(--p,#EA580C)}.lvP .ov{color:#DC2626}.lvP .pl{font-size:18px;color:#71717A;font-weight:700}.lvR{display:flex;align-items:center;gap:14px}.lvN{border:0;border-radius:999px;background:#18181B;color:#fff;font:600 15px inherit;font-family:inherit;padding:16px 22px;cursor:pointer}.sm{font-size:13px}.lvc{display:flex;flex-direction:column;align-items:center;background:#FFF1E6;border-radius:16px;padding:8px 16px}.lvc b{font-size:26px}.lvc span{font-size:12px;color:#9A3412}.lvw{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.lvw span{background:#F4F4F5;border-radius:999px;padding:5px 12px;font-size:14px}.lvw span.late{background:#FEE2E2;color:#B91C1C;font-weight:600}.lvw span.ok{background:#DCFCE7;color:#166534}.lvw i{font-style:normal;opacity:.7}`;document.head.appendChild(st);
+ if(QP.get("embed")){const tb=document.querySelector(".topb");if(tb)tb.style.display="none";document.body.style.background="transparent"}
+ const dn=$("demoN");if(dn)dn.style.display="none";const rl=document.querySelector(".role");if(rl)rl.style.display="none";
+ const db=CLS.db;
+ const onSess=s=>{SESS=s.val();if(!SESS){$("app").innerHTML=`<div class="card"><h2>This lesson is not open</h2></div>`;return}
+  if(SESS.state=="closed"&&!LT){$("app").innerHTML=`<div class="card"><h2>The lesson has ended 👋</h2><p class="mut">Thank you! Your answers are saved.</p></div>`;$("nb").style.display="none";return}
+  L={i:SESS.sl&&SESS.sl.i||0}
+  const p=curPart(),sl=JSON.stringify(SESS.sl||{}),cn=JSON.stringify(SESS.cnt||{}),vz=JSON.stringify(Object.assign({},SESS.vz||{},{na:0}));
+  if(LT){const c=SESS.vzc||0;if(lastVzc!==null&&c!==lastVzc)vzAdv();lastVzc=c}
+  if(vz!==lastVz){lastVz=vz;if(tab=="v"&&p===lastPart){if(LT)softDraw();else{if(VZDK!==(SESS.vz||{}).i){VZDK=(SESS.vz||{}).i;VZD=""}draw()}}}
+  // a new sentence or its answer must appear even while a student is typing (typed text is already saved)
+  const fo=FX(),fc=fo.l[fo.i],fx=LT?JSON.stringify(SESS.fx||{}):JSON.stringify([fo.i,fo.l.length,fc&&fc.k,fo.rv&&fc?fc.r:0]);
+  if(fx!==lastFx){lastFx=fx;if(tab=="m"&&p===lastPart){if(LT)softDraw();else{const y=scrollY;draw();scrollTo(0,y)}}}
+  if(p!==lastPart){const first=lastPart===null;lastPart=p;if(!LT||first){tab=p;draw();scrollTo(0,0)}else softDraw()}
+  else if(sl!==lastSl||cn!==lastCnt){if(tab=="g")softDraw();else tabs()}
+  lastSl=sl;lastCnt=cn};
+ if(LT){
+  mirrorScr();
+  firebase.auth().onAuthStateChanged(async u=>{if(!await isTeacher(u)){$("app").innerHTML=`<div class="card"><h2>Please sign in</h2><p class="mut">Open the teacher page (IELTS Practice) and sign in, then open this lesson again from the Integrated tab.</p></div>`;return}
+   db.ref("sessions/"+SID).on("value",onSess);
+   gRef().on("value",x=>{const v=x.val();if(v&&v.who!==GME){GY=v.y||0;gApply($("gpT"),v)}});
+   db.ref("live/"+SID).on("value",s=>{LV=s.val()||{};const now=Date.now();if(now-rdT>1500){rdT=now;softDraw()}else{clearTimeout(liveStart.t);liveStart.t=setTimeout(()=>{rdT=Date.now();softDraw()},1500)}})});
+  setInterval(()=>{const c=document.querySelector(".lvs");if(c&&SESS){const t=document.createElement("div");t.innerHTML=liveStrip();c.replaceWith(t.firstElementChild)}},1000);
+  return}
+ if(!/^[A-Za-z0-9_-]{6,20}$/.test(KK)){$("app").innerHTML=`<div class="card"><h2>⛔ Wrong link</h2><p class="mut">Enter again from your kabinet.</p></div>`;return}
+ const me=db.ref("live/"+SID+"/"+KK);
+ db.ref("roster/"+KK).get().then(r=>{const v=r.val();if(!v){$("app").innerHTML=`<div class="card"><h2>⛔ Wrong link</h2></div>`;return}NAME=v.name||"";
+  me.child("online").onDisconnect().set(false);
+  me.update({name:NAME,online:true,seen:firebase.database.ServerValue.TIMESTAMP});
+  me.child("joined").get().then(j=>{if(!j.exists())me.child("joined").set(firebase.database.ServerValue.TIMESTAMP)});
+  me.child("ls").get().then(x=>{const v=x.val();if(v&&typeof v=="object")Object.keys(v).forEach(p=>LSENT[p]=v[p]);if(v&&!Object.keys(S).length){S=pS({ls:v});draw()}});
+  db.ref("sessions/"+SID).on("value",onSess);
+  setInterval(()=>{me.update({seen:firebase.database.ServerValue.TIMESTAMP,online:true}).catch(()=>{});if(SESS&&!busyInput())tabs()},15000)
+ }).catch(()=>{$("app").innerHTML=`<div class="card"><h2>⚠️ No internet</h2><p class="mut">Check the connection and reload the page.</p></div>`});
+ let lp="";setInterval(()=>{if(tab!==lp){lp=tab;me.child("part").set(tab).catch(()=>{})}},2000)}
+if(LIVE)liveStart();
+
+draw();
+}
+</script>
+</body>
+</html>
