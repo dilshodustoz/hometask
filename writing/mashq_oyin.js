@@ -122,6 +122,8 @@
   .og-chk{background:rgba(250,204,21,.14);border:2px solid #EAB308;border-radius:14px;padding:12px 14px;font-size:1.05rem;font-weight:700;line-height:1.5;margin:0 0 12px}
   .og-chk small{display:block;font:800 .72rem system-ui;color:#B45309;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
   html[data-theme="dark"] #og .og-chk small{color:#FACC15}
+  .og-lk{display:inline-block;margin:2px 0 4px;padding:7px 14px;border-radius:999px;background:#DC2626;color:#fff !important;font:700 .95rem system-ui;text-decoration:none}
+  .og-lk.url{display:inline;padding:0;background:none;color:var(--vio) !important;font:inherit;text-decoration:underline;word-break:break-all}
   .og-ctx mark{background:rgba(250,204,21,.38);color:inherit;border-radius:4px;padding:0 2px;font-weight:700}
   .og-au{display:flex;align-items:center;gap:12px;margin:0 0 12px}
   .og-aub{font:800 1rem system-ui;padding:12px 18px;border-radius:14px;border:2px solid var(--vio);background:var(--card);color:var(--vio);cursor:pointer}
@@ -156,7 +158,10 @@
     const spAns = (i, n) => { const s = M.A[i].sp[n]; return s.o.find(o => spOk(i, n, o)) || ""; };
     const cWord = i => M.C[i].o[keyOf("C", i)] || "";
     const RD = M.kind === "reading";   // 30.11: Reading drill (matn gapi + izoh)
-    const mk = s => esc(s).replace(/\[\[(.+?)\]\]/g, "<mark>$1</mark>").replace(/\n/g, "<br>");
+    // 23.12: [label](https://...) and bare https links open in a new tab (Day 2 podcast drill: "▶ Play 1:11–2:42" opens YouTube at that minute)
+    const lk = h => h.replace(/\[([^\[\]]+?)\]\((https:\/\/[^\s)<"]+)\)/g, '<a class="og-lk" href="$2" target="_blank" rel="noopener">$1</a>')
+      .replace(/(^|[\s(])(https:\/\/[^\s<)"]+)/g, '$1<a class="og-lk url" href="$2" target="_blank" rel="noopener">$2</a>');
+    const mk = s => lk(esc(s).replace(/\[\[(.+?)\]\]/g, "<mark>$1</mark>")).replace(/\n/g, "<br>");
     const NEWS = /^New sentence/;   // 20.12: new-sentence box (not from the text) = green
     const ctxBox = (x, lab) => x.ctx ? `<div class="og-ctx${NEWS.test(x.cl || "") ? " new" : ""}">${lab ? `<small>${esc(NEWS.test(lab) ? "✏️ New sentence (not from the text)" : lab === "From the text" ? "📖 The text says" : lab)}</small>` : ""}${mk(x.ctx)}</div>` : "";
     // 20.12: question vs text card. q = "§Q§<question sentence>§?§<prompt>"; ctx = the text sentence with [[...]]
@@ -321,7 +326,7 @@
     function hero() {
       const started = doneN() > 0, cnt = k => (M[k] || []).length;
       B.innerHTML = `<div class="og-card og-hero"><div class="og-big">🎯</div><h2>${esc(R.name)}</h2>
-        ${RD ? `<p>${esc(M.intro || "")}</p>` : `<p>This practice is made from your own mistakes. Focus: <b>${esc((M.focus || []).join(", ") || "grammar")}</b></p>`}
+        ${RD ? `<p>${mk(M.intro || "")}</p>` : `<p>This practice is made from your own mistakes. Focus: <b>${esc((M.focus || []).join(", ") || "grammar")}</b></p>`}
         <div class="og-secs">${RD ? (M.secs || []).map(s => `<div class="og-sec"><i>${esc(s.i)}</i><div><b>${esc(s.b)}</b><span>${esc(s.s)}</span></div><em>${s.n}</em></div>`).join("") : `
           ${cnt("B") ? `<div class="og-sec"><i>🧠</i><div><b>Rules</b><span>A rule, then choose the answer</span></div><em>${cnt("B")}</em></div>` : ""}
           ${nA ? `<div class="og-sec"><i>✍️</i><div><b>Find, choose, write</b><span>Mistakes from your own essays</span></div><em>${nA}</em></div>` : ""}
