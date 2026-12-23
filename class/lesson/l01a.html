@@ -180,6 +180,9 @@ mark.dx{background:#FFE8A3;border-radius:3px;color:#16181D}b.ans{color:var(--ok)
 .vztm{display:flex;align-items:center;gap:12px;margin:0 0 14px}.vzbarw{flex:1;height:8px;background:var(--line);border-radius:999px;overflow:hidden}.vzbarw i{display:block;height:100%;background:var(--p)}.vztm>b{min-width:1.6em;text-align:right;font-variant-numeric:tabular-nums}
 .vzw{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-.01em;margin:6px 0 10px}.vzask{margin:0 0 6px}
 .vzr{margin-top:6px}
+.wstp{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:var(--soft);border-radius:16px;padding:14px 16px;margin:12px 0}.wstp>div{flex:1 1 280px}.wstp.on{background:#FFF1E6}.wstS{background:#FFF1E6;border-radius:14px;padding:12px 14px;margin:12px 0 0}
+button.vzr{width:100%;border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:5px 8px;border-radius:10px;cursor:pointer}button.vzr:hover,button.vzr.on{background:var(--soft)}button.vsu{display:block;width:100%;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.vwh{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin-top:12px}.vwh>div{background:var(--soft);border-radius:12px;padding:9px 12px;overflow-wrap:anywhere}.vwh span{display:block;font-size:13px;color:var(--muted)}.vwh .y b{color:var(--ok)}.vwh .n b{color:#B91C1C}.vwh .sp b{color:#B45309}
 .vzSt{display:flex;align-items:center;gap:28px;font-size:32px;color:#6B6F76;margin-top:auto}.vzSt b{font-size:84px;color:#E8590C;font-variant-numeric:tabular-nums;line-height:1}
 .sx .vzSw{font-size:110px}.sx .vzSq{font-size:50px}.sxSum.vzSl{grid-template-columns:1fr 1fr 1fr;flex:0 1 auto}
 .vzau{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;background:var(--soft);border-radius:999px;padding:8px 14px;cursor:pointer;user-select:none}.vzau input{width:18px;height:18px;accent-color:var(--p);margin:0}#vzAuT{color:var(--p);font-weight:600}
@@ -423,29 +426,32 @@ function wchk(t){t=t||"";const tips=[];
  return{n:wn(t),a:P1.test(t),b:P2.test(t),ws:kws(t),tips}}
 const HLRE=()=>new RegExp("(\\bwhether\\b|\\bdepends? (?:\\w+ )?on\\b|,\\s*which (?:(?:also|often|\\w+ly) )?\\w+|"+KW.map(k=>k[1].source.replace(/\((?!\?)/g,"(?:")+"\\w*").join("|")+")","gi");
 const whl=t=>esc(t).replace(HLRE(),"<mark>$1</mark>");
-const wLock=()=>LIVE&&!LT?PI(curPart())>PI("w"):!!S.w1S;
+// the teacher can stop a writing part early: text boxes lock, every text is already saved, the class stays on this part
+const wStop=p=>!!(LIVE&&SESS&&SESS.stp&&SESS.stp[p]);
+const wStopB=p=>!LIVE?"":wStop(p)?`<div class="wstp on"><div><b>Writing is stopped.</b> Students' texts are saved. Press the black button at the top when you want to move on.</div><button class="btn g" data-stp="0">Let them write again</button></div>`:`<div class="wstp"><div class="mut">Stop writing locks the text boxes on all phones. Nothing is lost, and the class stays on this part.</div><button class="btn" data-stp="1">⏹ Stop writing</button></div>`;
+const wLock=()=>LIVE&&!LT?PI(curPart())>PI("w")||wStop("w"):!!S.w1S;
 function paper(){return `<div class="card"><div class="qk">On paper</div><h2>Put your phone away</h2><p>Now you work on paper. You need your phone again for writing.</p></div>`}
 function tPaper(){let t=0;return `<div class="card"><div class="qk">On paper</div><h2>Nothing to press here</h2><p>Give out the paper. Students put their phones away.</p><table><tr><th>Minutes</th><th>Part</th></tr>${PAPER.map(x=>{const a=t;t+=x[1];return `<tr><td>${a}–${t}</td><td><b>${x[0]}</b></td></tr>`}).join("")}</table><p class="mut">When you finish, press the button at the top for Write again.</p></div>`}
 function first(){const t=S.w1||"",lock=wLock();return `<div class="card"><div class="qk">First paragraph</div><div class="wq">${WQ}</div><p class="mut">${W1R} You will write it again at the end of the lesson and see the difference.</p>
 ${lock?`<div class="wp">${t?esc(t):"You have no first paragraph. That's OK, go on with the class."}</div>`:`<textarea class="wt" id="w1" maxlength="4000" spellcheck="false" autocorrect="off" autocomplete="off" placeholder="Write here…">${esc(t)}</textarea>`}
-<div class="wc"><span id="w1N">${wn(t)} words</span><span>${lock?"Saved ✓":"Saved automatically"}</span></div>
+${LIVE&&wStop("w")&&curPart()=="w"?`<p class="wstS"><b>Stop writing.</b> Your text is saved. Look at your teacher.</p>`:""}<div class="wc"><span id="w1N">${wn(t)} words</span><span>${lock?"Saved ✓":"Saved automatically"}</span></div>
 ${!LIVE?`<div class="row"><button class="btn ${lock?"g":""}" data-w1s="1">${lock?"Edit":"Finish my first paragraph"}</button></div>`:""}</div>`}
 function goals(t){const c=wchk(t);return `<div class="wgoal"><div class="${c.a?"y":""}"><b>${c.a?"✓":"○"} Whether</b>… depends on …</div><div class="${c.b?"y":""}"><b>${c.b?"✓":"○"} …, which</b>allows / makes / leads to</div><div class="${c.ws.length>=4?"y":""}"><b>${c.ws.length>=4?"✓":"○"} ${c.ws.length} / 4</b>new words</div><div class="${c.n>=100?"y":""}"><b>${c.n>=100?"✓":"○"} ${c.n} / 100</b>words long</div></div>${c.ws.length?`<p class="mut" style="margin:8px 0 0">New words used: ${esc(c.ws.join(", "))}</p>`:""}${c.tips.map(x=>`<div class="wtip">🔎 ${x}</div>`).join("")}`}
 function again(){const t=S.w2||"",o=S.w1||"";return `<div class="card"><div class="qk">Same question, better answer</div><div class="wq">${WQ}</div><p class="mut">${W2R}</p>
 <details><summary style="cursor:pointer;font-weight:700">Need a plan?</summary><ol class="wplan" style="margin-top:8px"><li>What do you think? <span class="mut">Whether … depends on …</span></li><li>Who is it good for, and what is the result? <span class="mut">…, which allows / makes …</span></li><li>Who is it not good for? Give one real example.</li><li>Finish with one clear sentence.</li></ol></details></div>
-<div class="grid2"><div class="card"><h3 style="margin-top:0">My new paragraph</h3>${S.w2S?`<div class="wp">${whl(t)}</div>`:`<textarea class="wt" id="w2" style="min-height:300px" maxlength="6000" spellcheck="false" autocorrect="off" autocomplete="off" placeholder="Write here…">${esc(t)}</textarea>`}<div id="w2G">${goals(t)}</div>
-<div class="row"><button class="btn ${S.w2S?"g":""}" data-w2s="1">${S.w2S?"Edit again":"Finish and compare"}</button><span class="mut">Saved automatically</span></div></div>
+<div class="grid2"><div class="card"><h3 style="margin-top:0">My new paragraph</h3>${S.w2S||wStop("n")?`<div class="wp">${t?whl(t):"Nothing written."}</div>`:`<textarea class="wt" id="w2" style="min-height:300px" maxlength="6000" spellcheck="false" autocorrect="off" autocomplete="off" placeholder="Write here…">${esc(t)}</textarea>`}<div id="w2G">${goals(t)}</div>
+${wStop("n")?`<p class="wstS"><b>Stop writing.</b> Your text is saved. Look at your teacher.</p>`:`<div class="row"><button class="btn ${S.w2S?"g":""}" data-w2s="1">${S.w2S?"Edit again":"Finish and compare"}</button><span class="mut">Saved automatically</span></div>`}</div>
 <div class="stick"><div class="card"><h3 style="margin-top:0">My first paragraph <span class="mut">· ${wn(o)} words</span></h3><div class="wp">${o?esc(o):"No first paragraph."}</div></div>
 <div class="card"><details><summary style="cursor:pointer;font-weight:700">My 20 words</summary><div class="chips">${W.map(w=>`<span class="chip" style="cursor:default" title="${esc(w[1])}">${esc(w[0])}</span>`).join("")}</div></details></div></div></div>`}
 function writeInput(e){S[e.id]=e.value;save();if(e.id=="w1")$("w1N").textContent=wn(e.value)+" words";else $("w2G").innerHTML=goals(e.value)}
 // teacher
 function WS(){if(LIVE)return studs().map(x=>({k:x.k,n:x.n,on:x.on,a:x.S.w1||"",b:x.S.w2||"",S:x.S}));return (S.w1||S.w2?[{k:"me",n:"You (student view)",on:1,a:S.w1||"",b:S.w2||"",S}]:[]).concat(MW.map((m,i)=>({k:"m"+i,n:m[0],on:1,a:m[1],b:m[2],S:{xe:["ok","ok","hard","ok"][i],xu:["yes","yes","yes","bit"][i]}})))}
-function tFirst(){const a=WS(),d=a.filter(x=>wn(x.a)>=10);return `<div class="card"><div class="qk">First paragraph · no help</div><div class="wq">${WQ}</div><p class="mut">${W1R} Students do not see any patterns or word lists here. Do not correct anything now: this is their "before".</p>
+function tFirst(){const a=WS(),d=a.filter(x=>wn(x.a)>=10);return `<div class="card"><div class="qk">First paragraph · no help</div><div class="wq">${WQ}</div><p class="mut">${W1R} Students do not see any patterns or word lists here. Do not correct anything now: this is their "before".</p>${wStopB("w")}
 <div class="row" style="justify-content:space-between"><b>${d.length} of ${a.length} have started writing</b></div>
 ${a.map(x=>`<button class="wst" data-two="${x.k}"><b>${esc(x.n)}</b><span class="s">${wn(x.a)} words</span></button>${T.two==x.k?`<div class="wp" style="margin-top:6px">${x.a?esc(x.a):"Nothing yet."}</div>`:""}`).join("")||`<p class="mut">No students yet.</p>`}</div>`}
 function tAgain(){const a=WS(),c=a.map(x=>[x,wchk(x.b)]),st=c.filter(x=>x[1].n>=10),av=(l,f)=>l.length?Math.round(l.reduce((t,x)=>t+f(x),0)/l.length):0,y=(v,t)=>`<span class="s ${v?"y":""}">${v?"✓":"○"} ${t}</span>`;
  return `<div class="card"><div class="qk">Same question again</div><div class="wq">${WQ}</div><p class="mut">${W2R}</p>
-<div class="xs"><div><b>${st.length} / ${a.length}</b>are writing</div><div><b>${av(st,x=>wn(x[0].a))} → ${av(st,x=>x[1].n)}</b>average words, before → now</div><div><b>${st.filter(x=>x[1].a&&x[1].b).length}</b>used both patterns</div></div>
+${wStopB("n")}<div class="xs"><div><b>${st.length} / ${a.length}</b>are writing</div><div><b>${av(st,x=>wn(x[0].a))} → ${av(st,x=>x[1].n)}</b>average words, before → now</div><div><b>${st.filter(x=>x[1].a&&x[1].b).length}</b>used both patterns</div></div>
 <div class="row"><button class="btn g" data-tcp="1">📋 Copy all paragraphs</button><button class="btn g" data-tmd="1">${T.md?"Hide model":"Model paragraph (Band 7+)"}</button>${T.md?`<button class="btn g" data-tms="1">🖥 Model on screen</button>`:""}<span class="mut" id="cpS"></span></div>
 ${T.md?`<div class="wp" style="margin-top:10px">${whl(WMODEL)}</div>`:""}</div>
 <div class="card"><h3 style="margin-top:0">Before and after</h3><p class="mut">Press a name to see both paragraphs side by side. ✓ means the pattern is there, not that the grammar is correct.</p>
@@ -537,6 +543,9 @@ $("app").addEventListener("click",e=>{if(e.target.closest("[data-ga]")){T.ga=!$(
  if(b.id=="lvNext"){liveNext(b);return}
  if(d.vzg!=null){vzGo(d.vzg);return}
  if(d.vzs){vzSubmit();return}
+ if(d.stp!=null){if(LT)CLS.db.ref("sessions/"+SID+"/stp/"+tab).set(d.stp=="1"?firebase.database.ServerValue.TIMESTAMP:null);return}
+ if(d.vw!=null){T.vw=T.vw===+d.vw?null:+d.vw;saveT();draw();return}
+ if(d.vsu!=null){T.vsu=T.vsu==d.vsu?null:d.vsu;saveT();draw();return}
  if(b.id=="pFull"){if(LIVE){openScreen();return}const g=$("gpT");if(g&&g.requestFullscreen)g.requestFullscreen().catch(()=>{})}
  else if(d.gs){const g=$("gpT");g.scrollBy({top:+d.gs*g.clientHeight*.7,behavior:"smooth"})}
  else if(d.gpr){L.i=L.i?0:1;setL();draw()}
@@ -724,16 +733,16 @@ body.scrm{touch-action:manipulation;-webkit-user-select:none;user-select:none}
   else if(curPart()=="v"){const z=vzSt();k="vz:"+z.ph+":"+z.i+":"+(z.ti||0);inn.innerHTML=vzScreen()}
   else if(curPart()=="m"){const o=FX();k="fx:"+((o.l[o.i]||{}).k||"");inn.innerHTML=fxScreen()}
   else if(curPart()=="k"){k="p:k";inn.innerHTML=`<div class="partS"><b>On paper</b><p class="scR">Phones away. Work with your paper.</p></div>`}
-  else{const t=TABS[PI(curPart())]||["","Lesson"];k="p:"+curPart();inn.innerHTML=`<div class="partS"><div class="mut">${esc(SESS?SESS.title||"":"")}</div><b>${t[1]}</b>${"wn".includes(curPart())?`<p class="scQ">${WQ}</p><p class="scR">${curPart()=="w"?W1R:W2R}</p>`:""}<div class="tmr" id="ptm">${partClock()}</div></div>`}
+  else{const t=TABS[PI(curPart())]||["","Lesson"];k="p:"+curPart();inn.innerHTML=`<div class="partS"><div class="mut">${esc(SESS?SESS.title||"":"")}</div><b>${t[1]}</b>${"wn".includes(curPart())?`<p class="scQ">${WQ}</p><p class="scR">${curPart()=="w"?W1R:W2R}</p>`:""}<div class="tmr" id="ptm">${wStop(curPart())?"Stop writing":partClock()}</div></div>`}
   {const fm=curPart()=="m"&&!wb&&!(SESS&&SESS.scr)&&FX().l.length,on=FX().rv,rb=$("tbRv");rb.style.display=fm?"":"none";rb.textContent=on?"🙈 Hide answer":"✅ Show answer";rb.classList.toggle("on",on)}shrink();if(k!==key){key=k;redraw()}}
- setInterval(()=>{const p=$("ptm");if(p){const t=TABS[PI(curPart())],over=SESS&&SESS.partAt&&"wn".includes(curPart())&&CLS.now()-SESS.partAt>=t[2]*60000;p.textContent=over?"Time is up":partClock()}$("stgTm").textContent=""},1000);
+ setInterval(()=>{const p=$("ptm");if(p){const t=TABS[PI(curPart())],over=SESS&&SESS.partAt&&"wn".includes(curPart())&&CLS.now()-SESS.partAt>=t[2]*60000;p.textContent=wStop(curPart())?"Stop writing":over?"Time is up":partClock()}$("stgTm").textContent=""},1000);
  let lastR="";CLS.db.ref("sessions/"+SID).on("value",s=>{SESS=s.val();if(!SESS){$("stgIn").innerHTML="<div class='partS'><b>No lesson</b></div>";return}
   if(SESS.state=="closed"){$("stgIn").innerHTML="<div class='partS'><b>Thank you! 👋</b></div>";return}
   L={i:SESS.sl&&SESS.sl.i||0}
-  const sig=JSON.stringify([SESS.part,SESS.sl,SESS.cnt,SESS.scr,Object.assign({},SESS.vz||{},{na:0}),SESS.fx]);if(sig!==lastR){lastR=sig;render();snQuiz()}});
+  const sig=JSON.stringify([SESS.part,SESS.sl,SESS.cnt,SESS.scr,Object.assign({},SESS.vz||{},{na:0}),SESS.fx,SESS.stp]);if(sig!==lastR){lastR=sig;render();snQuiz()}});
 }
 
-// ---------- vocabulary quiz: remember the word and type it, then use the 5 hardest words with a partner ----------
+// ---------- vocabulary quiz: remember the word and type it ----------
 // [index in W, sentence, accepted answers, note, partner question]
 const VZ=[
 [3,"The museum has a new lift, so it is now ______ to people in wheelchairs.",["accessible"],"accessible <b>to</b> somebody","Which places in your town are not accessible to everyone?"],
@@ -756,12 +765,13 @@ const VZ=[
 [0,"When the school was closed because of snow, ______ kept the lessons going.",["remote learning"],"also: remote work, a remote village","Did remote learning work well for you? Why?"],
 [16,"Wearing the team shirt gives fans ______.",["a sense of belonging","sense of belonging"],"a sense of belonging <b>to</b> a group","Where do you feel a sense of belonging?"],
 [6,"The teacher speaks so fast that I can't ______ her.",["keep up with"],"keep up <b>with</b> somebody or something","What is hard for you to keep up with: the news, fashion or your lessons?"]];
-const VZLIM=25000,VZT=5;
+// VZEND: after the last word go to "e" (words to learn again), or to "t" (partner questions on the hardest words; not used in Day 1)
+const VZLIM=25000,VZT=5,VZEND="e";
 const vzNow=()=>LIVE&&window.CLS?CLS.now():Date.now();
 let DZ=null,VZDK=null,VZD="";// demo state (no live lesson); what the student is typing now
 let VZAU=true;try{VZAU=localStorage.getItem("b2_auto")!="0"}catch(e){}
-// auto mode (on at first): start, answer, next word, partner part and "On paper" follow by themselves, in ms
-const VZAUT={l:8000,r:7000,t:10000,tr:30000,e:15000};let vzRan=false;
+// auto mode (on at first): the teacher presses Start; then answers, next words and "On paper" follow by themselves, in ms
+const VZAUT={r:7000,t:10000,tr:30000,e:15000};let vzRan=false;
 let vzPh="",vzPhAt=0,vzKT=0;
 function vzSt(){return LIVE?(SESS&&SESS.vz)||{ph:"l"}:(DZ||{ph:"l",r:1})}
 const vzN=t=>norm(String(t||"")).toLowerCase().replace(/[-–]/g," ").replace(/[^a-z' ]/g,"").replace(/\s+/g," ").trim();
@@ -780,6 +790,7 @@ function vzStat(pl,i){const w={};let ok=0,n=0;pl.forEach(p=>{if(p.a[i]==null)ret
 function vzHard(pl){return VZ.map((x,i)=>[i,vzStat(pl,i).ok]).sort((a,b)=>a[1]-b[1]||a[0]-b[0]).slice(0,VZT).map(x=>x[0])}
 function vzSet(o){if(LIVE){if(LT)CLS.db.ref("sessions/"+SID+"/vz").set(o)}else{DZ=o;draw()}}
 function vzGo(ph){const z=vzSt(),pl=vzPlayers(),at=LIVE?firebase.database.ServerValue.TIMESTAMP:Date.now();
+ if(ph=="start"||ph=="next")T.vw=T.vsu=null;
  if(ph=="start")vzSet({r:(z.r||0)+1,i:0,ph:"q",at});
  else if(ph=="next")vzSet({r:z.r,i:z.i+1,ph:"q",at});
  else if(ph=="r"){const d=vzStat(pl,z.i);vzSet({r:z.r,i:z.i,ph:"r",ok:d.ok,n:d.n})}
@@ -791,14 +802,13 @@ function vzGo(ph){const z=vzSt(),pl=vzPlayers(),at=LIVE?firebase.database.Server
  else if(ph=="l")vzSet({ph:"l",r:z.r||0})}
 function vzAdv(){const z=vzSt();if(Date.now()-vzKT<600)return;vzKT=Date.now();
  if(SCR){if(firebase.auth().currentUser)CLS.db.ref("sessions/"+SID+"/vzc").set(Date.now());return}
- if(z.ph=="l")vzGo("start");else if(z.ph=="q")vzGo("r");else if(z.ph=="r")vzGo(z.i>=VZ.length-1?"t":"next");else if(z.ph=="t")vzGo(!z.rv?"tr":z.ti<z.t.length-1?"tn":"e")}
+ if(z.ph=="l")vzGo("start");else if(z.ph=="q")vzGo("r");else if(z.ph=="r")vzGo(z.i>=VZ.length-1?VZEND:"next");else if(z.ph=="t")vzGo(!z.rv?"tr":z.ti<z.t.length-1?"tn":"e")}
 const vzLeft=z=>Math.max(0,VZLIM-(vzNow()-(z.at||vzNow())));
 function vzSubmit(){const z=vzSt(),t=VZD.trim();if(z.ph!="q"||!t)return;if(!S.vz||S.vz.r!=z.r)S.vz={r:z.r,a:{}};if(S.vz.a[z.i]!=null)return;S.vz.a[z.i]=t.slice(0,60);VZD="";save();draw()}
 function vzTick(){const z=vzSt(),k=[LIVE?curPart():"",z.r||0,z.i,z.ph,z.ti,z.rv].join(":");if(k!==vzPh){vzPh=k;vzPhAt=Date.now()}
  const lead=LT||(!LIVE&&(role=="T"||z.ph=="q"));
  if(VZAU&&(LT?SESS&&curPart()=="v":!LIVE&&role=="T"&&z.ph!="l")){const w=VZAUT[z.ph=="t"&&z.rv?"tr":z.ph];if(w&&Date.now()-vzPhAt>w){vzPhAt=Date.now()+60000;
-  if(z.ph=="l")vzGo("start");
-  else if(z.ph=="r")vzGo(z.i>=VZ.length-1?"t":"next");
+  if(z.ph=="r"){const end=z.i>=VZ.length-1;if(end)vzRan=true;vzGo(end?VZEND:"next")}
   else if(z.ph=="t"){vzRan=true;vzGo(!z.rv?"tr":z.ti<z.t.length-1?"tn":"e")}
   else if(z.ph=="e"&&LT&&vzRan){vzRan=false;toPart("k")}
   return}}
@@ -829,20 +839,23 @@ function vzScreen(){const z=vzSt(),n=VZ.length,wrap=(p,num,w,b)=>`<div class="sx
 // teacher
 function tVocab(){const z=vzSt(),pl=vzPlayers(),n=VZ.length;let btn,body;
  if(z.ph=="q"){btn=`<button class="btn" data-vzg="r">Show answer</button>`;body=`${vzHd(z)}<div class="vzqq">${vzGap(z.i)}</div>${vzBarH(z)}<p class="mut">Answer: <b>${esc(VZ[z.i][2][0])}</b> · Answered <b id="vzN">${pl.filter(p=>p.a[z.i]!=null).length} / ${pl.length}</b></p>`}
- else if(z.ph=="r"){const d=vzStat(pl,z.i);btn=`<button class="btn" data-vzg="${z.i>=n-1?"t":"next"}">${z.i>=n-1?`The ${VZT} hardest words ▶`:"Next word ▶"}</button>`;
+ else if(z.ph=="r"){const d=vzStat(pl,z.i);btn=`<button class="btn" data-vzg="${z.i>=n-1?VZEND:"next"}">${z.i>=n-1?`The ${VZT} hardest words ▶`:"Next word ▶"}</button>`;
   body=`${vzHd(z)}<div class="vzqq">${vzGap(z.i,1)}</div><p>${VZ[z.i][3]}</p><p><b>${d.ok} of ${d.n}</b> knew it.${d.w.length?` Other answers: ${d.w.map(x=>`${esc(x[0])} ×${x[1]}`).join(", ")}`:""}</p>`}
  else if(z.ph=="t"){const i=z.t[z.ti],last=z.ti>=z.t.length-1;btn=`<button class="btn g" data-vzg="tp" ${z.ti?"":"disabled"}>◀</button><button class="btn g" data-vzg="tr">${z.rv?"Hide word":"Show word"}</button><button class="btn" data-vzg="${last?"e":"tn"}">${last?"Finish quiz":"Next ▶"}</button>`;
   body=`${vzHd(z)}${vzTalk(i,z.rv)}<p class="mut">About 40 seconds for each word. ${vzStat(pl,i).ok} of ${pl.length} knew it.</p>`}
  else if(z.ph=="e"){btn=`<button class="btn g" data-vzg="start">Start again</button>`;body=`<h2>Quiz finished</h2><p class="mut">Students now see the words they need to learn again.</p>`}
- else{btn=`<button class="btn" data-vzg="start">▶ Start quiz</button>`;body=`<p>1. Students read a new sentence and <b>type the word from memory</b>. They see the first letters and the meaning.<br>2. The ${VZT} hardest words come back, and students <b>use them with a partner</b>.</p>`}
- const st=z.ph=="l"?"":`<div class="card"><h2>Words students know</h2>${[...Array(z.ph=="q"?z.i:z.i+1).keys()].map(i=>[i,vzStat(pl,i)]).sort((a,b)=>a[1].ok-b[1].ok).map(([i,d])=>`<div class="dr vzr"><span>${esc(W[VZ[i][0]][0])}</span><span class="bar"><div style="width:${d.n?d.ok/d.n*100:0}%"></div></span><b>${d.ok}/${d.n}</b></div>`).join("")||`<p class="mut">After the first word, results appear here.</p>`}</div>
-<div class="card"><h2>Students</h2>${pl.map(p=>[p,VZ.filter((x,i)=>vzOK(i,p.a[i])==2).length]).sort((a,b)=>a[1]-b[1]).map(([p,c])=>`<div class="fxa"><b>${esc(p.n)}</b> ${c} / ${z.ph=="q"?z.i:z.i+1}</div>`).join("")||`<p class="mut">No students yet.</p>`}</div>`;
- return `<div class="card"><div class="row" style="justify-content:space-between;margin:0 0 10px"><h2 style="margin:0">Vocabulary quiz</h2><div class="row" style="margin:0">${btn}${z.ph!="l"?`<button class="btn g sm" data-vzg="l">Reset</button>`:""}${LIVE?`<button class="btn g sm" id="pFull">🖥 Big screen</button>`:""}<label class="vzau"><input type="checkbox" id="vzAu" ${VZAU?"checked":""}> Auto</label></div></div>${body}<p class="mut" style="margin:10px 0 0">With Auto on, the quiz runs by itself: you don't need to press anything. Turn Auto off to stop and explain; then Space or → is the next step.</p></div>${st?`<div class="grid2">${st}</div>`:""}
+ else{btn=`<button class="btn" data-vzg="start">▶ Start quiz</button>`;body=`<p>Students read a new sentence and <b>type the word from memory</b>. They see the first letters and the meaning. The quiz waits for you: press <b>Start quiz</b> when everyone is ready.</p>`}
+ const st=z.ph=="l"?"":`<div class="card"><h2>Words students know</h2>${[...Array(z.ph=="q"?z.i:z.i+1).keys()].map(i=>[i,vzStat(pl,i)]).sort((a,b)=>a[1].ok-b[1].ok).map(([i,d])=>`<button class="dr vzr ${T.vw===i?"on":""}" data-vw="${i}"><span>${esc(W[VZ[i][0]][0])}</span><span class="bar"><div style="width:${d.n?d.ok/d.n*100:0}%"></div></span><b>${d.ok}/${d.n}</b></button>`).join("")||`<p class="mut">After the first word, results appear here.</p>`}</div>
+<div class="card"><h2>Students</h2>${pl.map(p=>[p,VZ.filter((x,i)=>vzOK(i,p.a[i])==2).length]).sort((a,b)=>a[1]-b[1]).map(([p,c])=>`<button class="fxa vsu" data-vsu="${esc(p.k)}"><b>${esc(p.n)}</b> ${c} / ${z.ph=="q"?z.i:z.i+1}</button>${T.vsu==p.k?`<div class="vwh">${VZ.map((x,i)=>i).filter(i=>i<(z.ph=="q"?z.i:z.i+1)&&vzOK(i,p.a[i])<2).map(i=>{const t=vzTy(i,p.a[i]);return `<div class="${t[0]}"><span>${esc(VZ[i][2][0])} · ${t[2]}</span><b>${esc(t[1])}</b></div>`}).join("")||`<p class="mut">No mistakes.</p>`}</div>`:""}`).join("")||`<p class="mut">No students yet.</p>`}</div>`;
+ return `<div class="card"><div class="row" style="justify-content:space-between;margin:0 0 10px"><h2 style="margin:0">Vocabulary quiz</h2><div class="row" style="margin:0">${btn}${z.ph!="l"?`<button class="btn g sm" data-vzg="l">Reset</button>`:""}${LIVE?`<button class="btn g sm" id="pFull">🖥 Big screen</button>`:""}<label class="vzau"><input type="checkbox" id="vzAu" ${VZAU?"checked":""}> Auto</label></div></div>${body}<p class="mut" style="margin:10px 0 0">After you start it, the quiz runs by itself while Auto is on: you don't need to press anything. Turn Auto off to stop and explain; then Space or → is the next step.</p></div>${vzTyped(z,pl)}${st?`<div class="grid2">${st}</div>`:""}
 <div class="card"><details><summary style="cursor:pointer;font-weight:700">All 20 words</summary><table class="vtab" style="margin-top:8px"><tr><th>Word</th><th>Meaning (Uzbek)</th><th>Example</th></tr>${W.map(w=>`<tr><td><b>${esc(w[0])}</b></td><td>${esc(w[1])}</td><td class="mut">${esc(w[2])}</td></tr>`).join("")}</table></details></div>`}
+const vzTy=(i,a)=>{const k=vzOK(i,a);return a==null?["","—","no answer"]:k==2?["y",a,"✓ correct"]:k==1?["sp",a,"right word, spelling"]:["n",a,"✗ wrong"]};
+function vzWho(i,pl){const o={n:0,sp:1,y:2,"":3};return `<div class="vwh">${pl.map(p=>[p.n,vzTy(i,p.a[i])]).sort((a,b)=>o[a[1][0]]-o[b[1][0]]||a[0].localeCompare(b[0])).map(([n,t])=>`<div class="${t[0]}"><span>${esc(n)} · ${t[2]}</span><b>${esc(t[1])}</b></div>`).join("")||`<p class="mut">No students yet.</p>`}</div>`}
+function vzTyped(z,pl){if(z.ph=="l")return"";const w=T.vw!=null&&T.vw<=z.i?T.vw:z.ph=="t"?z.t[z.ti]:z.i;return `<div class="card"><h2>What students typed: ${esc(VZ[w][2][0])}</h2><p class="mut">Only you see this. Press another word below to see its answers.</p>${vzWho(w,pl)}</div>`}
 // student
 function vocab(){const z=vzSt(),my=vzMine(S),bt=(p,l)=>LIVE?"":`<div class="row"><button class="btn" data-vzg="${p}">${l}</button></div>`;let h;
  if(z.ph=="q"){const a=my[z.i];h=`${vzHd(z)}<div class="vzqq">${vzGap(z.i)}</div><p class="mut">= ${esc(vzEn(z.i))}</p>${vzBarH(z)}${a!=null?`<div class="wp">Your answer: <b>${esc(a)}</b></div><p class="mut">Wait for the others.</p>`:`<form class="row" style="margin:0;flex-wrap:nowrap" onsubmit="return false"><input type="text" id="vzI" value="${esc(VZD)}" maxlength="60" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type the word…" aria-label="Missing word"><button type="button" class="btn" data-vzs="1">Send</button></form>`}`}
- else if(z.ph=="r"){const a=my[z.i],k=vzOK(z.i,a);h=`${vzHd(z)}<div class="fb ${k?"ok":"bad"} fxw">${k==2?"✓ Correct":k==1?"Right word. Check the spelling.":a==null?"No answer this time.":"Not this time."}${k<2&&a!=null?`<br><span class="dim">You wrote: ${esc(a)}</span>`:""}</div><div class="vzqq" style="margin-top:14px">${vzGap(z.i,1)}</div><p>${VZ[z.i][3]}</p>${bt(z.i>=VZ.length-1?"t":"next",z.i>=VZ.length-1?`The ${VZT} hardest words ▶`:"Next word ▶")}`}
+ else if(z.ph=="r"){const a=my[z.i],k=vzOK(z.i,a);h=`${vzHd(z)}<div class="fb ${k?"ok":"bad"} fxw">${k==2?"✓ Correct":k==1?"Right word. Check the spelling.":a==null?"No answer this time.":"Not this time."}${k<2&&a!=null?`<br><span class="dim">You wrote: ${esc(a)}</span>`:""}</div><div class="vzqq" style="margin-top:14px">${vzGap(z.i,1)}</div><p>${VZ[z.i][3]}</p>${bt(z.i>=VZ.length-1?VZEND:"next",z.i>=VZ.length-1?`The ${VZT} hardest words ▶`:"Next word ▶")}`}
  else if(z.ph=="t"){const last=z.ti>=z.t.length-1;h=`${vzHd(z)}${vzTalk(z.t[z.ti],z.rv)}${z.rv?bt(last?"e":"tn",last?"Finish":"Next ▶"):bt("tr","Show word")}`}
  else if(z.ph=="e"){const bad=VZ.map((x,i)=>i).filter(i=>vzOK(i,my[i])<2);h=`<div class="qk">Quiz finished</div><h2>You knew ${VZ.length-bad.length} of ${VZ.length} words</h2>${bad.length?`<h3>Learn these again at home</h3><table class="vtab">${bad.map(i=>{const w=W[VZ[i][0]];return `<tr><td>${esc(w[0])}</td><td>${esc(w[1])}</td></tr>`}).join("")}</table>`:"<p>You knew all of them. Now try to use 4 or more in Write again.</p>"}${bt("start","Start again")}`}
  else h=`<div class="qk">Vocabulary quiz</div><h2>${LIVE&&NAME?esc(NAME)+", get ready":"Get ready"}</h2><p>You will read ${VZ.length} new sentences. Type the missing word from memory. You see the first letters and the meaning.</p>${LIVE?`<p class="mut">Your teacher will start the quiz.</p>`:bt("start","▶ Start")}`;
@@ -884,13 +897,13 @@ function liveTabs(){const nb=$("nb"),B=$("nbB"),p=curPart(),pi=PI(p);delete B.da
  document.querySelectorAll("#tabs button[data-t]").forEach(b=>{const i=PI(b.dataset.t);if(i>pi){b.disabled=true;b.style.opacity=.35}});
  if("vk".includes(p)&&tab==p){nb.style.display="none";return}// quiz: the teacher moves everyone on, no "I'm done"
  if(tab!=p){$("nbT").textContent="You are looking back.";B.textContent=`Go to ${TABS[pi][1]} →`;B.dataset.go=p;return}
- const d=S.dn&&S.dn[p];$("nbT").textContent=`${NAME?NAME+" · ":""}${TABS[pi][1]} · ⏱ ${partClock()}`;B.textContent=d?"✓ Done. Wait for your teacher":"✅ I'm done";B.disabled=!!d}
+ const d=S.dn&&S.dn[p];$("nbT").textContent=`${NAME?NAME+" · ":""}${TABS[pi][1]} · ⏱ ${partClock()}`;const sp=wStop(p);B.textContent=sp?"Wait for your teacher":d?"✓ Done. Wait for your teacher":"✅ I'm done";B.disabled=!!d||sp}
 function toPart(p){CLS.db.ref("sessions/"+SID).update({part:p,partAt:firebase.database.ServerValue.TIMESTAMP});tab=p;draw();scrollTo(0,0)}
 function liveNext(B){const d=Object.assign({},B.dataset);
  if(LT){if(d.back){tab=d.back;draw();scrollTo(0,0);return}if(!d.go)return;toPart(d.go);return}
  if(d.go){tab=d.go;draw();scrollTo(0,0);return}
  S.dn=S.dn||{};S.dn[curPart()]=1;save();draw()}
-let lastPart=null,lastSl="",lastCnt="",lastVz="",lastFx="",lastVzc=null,rdT=0;
+let lastStp="{}",lastPart=null,lastSl="",lastCnt="",lastVz="",lastFx="",lastVzc=null,rdT=0;
 function busyInput(){const a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)}
 function softDraw(){if(busyInput()){tabs();return}const y=scrollY;draw();scrollTo(0,y)}
 function liveStart(){
@@ -908,6 +921,7 @@ function liveStart(){
   // a new sentence or its answer must appear even while a student is typing (typed text is already saved)
   const fo=FX(),fc=fo.l[fo.i],fx=LT?JSON.stringify(SESS.fx||{}):JSON.stringify([fo.i,fo.l.length,fc&&fc.k,fo.rv&&fc?fc.r:0]);
   if(fx!==lastFx){lastFx=fx;if(tab=="m"&&p===lastPart){if(LT)softDraw();else{const y=scrollY;draw();scrollTo(0,y)}}}
+  const sw=JSON.stringify(SESS.stp||{});if(sw!==lastStp){lastStp=sw;if(p===lastPart&&tab==p&&"wn".includes(p)){if(LT)softDraw();else{const y=scrollY;draw();scrollTo(0,y)}}}
   if(p!==lastPart){const first=lastPart===null;lastPart=p;if(!LT||first){tab=p;draw();scrollTo(0,0)}else softDraw()}
   else if(sl!==lastSl||cn!==lastCnt){if(tab=="g")softDraw();else tabs()}
   lastSl=sl;lastCnt=cn};
