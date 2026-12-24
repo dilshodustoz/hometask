@@ -122,6 +122,8 @@
   .og-chk{background:rgba(250,204,21,.14);border:2px solid #EAB308;border-radius:14px;padding:12px 14px;font-size:1.05rem;font-weight:700;line-height:1.5;margin:0 0 12px}
   .og-chk small{display:block;font:800 .72rem system-ui;color:#B45309;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
   html[data-theme="dark"] #og .og-chk small{color:#FACC15}
+  .og-ctx .og-yt,.og-yt{display:inline-block;margin:2px 0 6px;padding:8px 16px;border:0;border-radius:999px;background:#DC2626;color:#fff;font:700 .98rem system-ui;cursor:pointer}
+  .og-ytbox{display:block}.og-ytw{display:block;position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;margin:4px 0 6px}.og-ytw iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
   .og-lk{display:inline-block;margin:2px 0 4px;padding:7px 14px;border-radius:999px;background:#DC2626;color:#fff !important;font:700 .95rem system-ui;text-decoration:none}
   .og-lk.url{display:inline;padding:0;background:none;color:var(--vio) !important;font:inherit;text-decoration:underline;word-break:break-all}
   .og-ctx mark{background:rgba(250,204,21,.38);color:inherit;border-radius:4px;padding:0 2px;font-weight:700}
@@ -159,9 +161,19 @@
     const cWord = i => M.C[i].o[keyOf("C", i)] || "";
     const RD = M.kind === "reading";   // 30.11: Reading drill (matn gapi + izoh)
     // 23.12: [label](https://...) and bare https links open in a new tab (Day 2 podcast drill: "▶ Play 1:11–2:42" opens YouTube at that minute)
-    const lk = h => h.replace(/\[([^\[\]]+?)\]\((https:\/\/[^\s)<"]+)\)/g, '<a class="og-lk" href="$2" target="_blank" rel="noopener">$1</a>')
+    // 24.12: a YouTube link with &t=START s&end=END (Day 2 podcast) becomes a player INSIDE the card that plays only that part (no leaving the page)
+    const ytBtn = (lab, url) => { const m = url.match(/youtube\.com\/watch\?v=([\w-]{6,20})&amp;t=(\d+)s&amp;end=(\d+)/); return m ? `<button type="button" class="og-yt" data-v="${m[1]}" data-s="${m[2]}" data-e="${m[3]}">${lab}</button><span class="og-ytbox"></span>` : null; };
+    const lk = h => h.replace(/\[([^\[\]]+?)\]\((https:\/\/[^\s)<"]+)\)/g, (all, lab, url) => ytBtn(lab, url) || `<a class="og-lk" href="${url}" target="_blank" rel="noopener">${lab}</a>`)
       .replace(/(^|[\s(])(https:\/\/[^\s<)"]+)/g, '$1<a class="og-lk url" href="$2" target="_blank" rel="noopener">$2</a>');
     const mk = s => lk(esc(s).replace(/\[\[(.+?)\]\]/g, "<mark>$1</mark>")).replace(/\n/g, "<br>");
+    if (!window.__ogYt) { window.__ogYt = 1; document.addEventListener("click", e => {   // 24.12 in-card YouTube player
+      const b = e.target.closest && e.target.closest(".og-yt"); if (!b) return;
+      e.preventDefault(); e.stopPropagation();
+      const box = b.nextElementSibling; if (!box) return;
+      const src = `https://www.youtube-nocookie.com/embed/${b.dataset.v}?start=${b.dataset.s}&end=${b.dataset.e}&autoplay=1&playsinline=1&rel=0&modestbranding=1&cc_load_policy=0`;
+      box.innerHTML = `<span class="og-ytw"><iframe src="${src}" title="Podcast player" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></span><a class="og-lk url" href="https://www.youtube.com/watch?v=${b.dataset.v}&t=${b.dataset.s}s" target="_blank" rel="noopener">Not playing? Open it in YouTube</a>`;
+      b.textContent = b.textContent.replace(/^(▶|↻) ?(Play again|Play)?/, "↻ Play again");
+    }, true); }
     const NEWS = /^New sentence/;   // 20.12: new-sentence box (not from the text) = green
     const ctxBox = (x, lab) => x.ctx ? `<div class="og-ctx${NEWS.test(x.cl || "") ? " new" : ""}">${lab ? `<small>${esc(NEWS.test(lab) ? "✏️ New sentence (not from the text)" : lab === "From the text" ? "📖 The text says" : lab)}</small>` : ""}${mk(x.ctx)}</div>` : "";
     // 20.12: question vs text card. q = "§Q§<question sentence>§?§<prompt>"; ctx = the text sentence with [[...]]
