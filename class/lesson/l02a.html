@@ -353,13 +353,13 @@ const GK=[["A. The 8 speaking questions inside a sentence (other openings are fi
 // the listening part: what happens on paper, minute by minute (lesson plan PDF)
 const LSTEPS=[["Underline: model question 1 on the board, students do 2–5 and compare",5],["▶ Listen once",3],["Compare answers in pairs",2],["▶ Listen again",3],["You give the answers",3],["Hand out the audioscript sheet. For each question play its clip: students underline the answer, write A/B/C where a wrong option is mentioned, say why it is wrong",15],["Grammar: explain the rule box and the four openings (p.2)",6],["Grammar A (the 8 speaking questions) and B; check aloud",14]];
 
-// Speaking runs by itself: [round, what happens, seconds]. Round 3 = best sentences, 4 = compare.
-const RN=["Warm-up","Round 1","Round 2","Best sentence"];
-const SEG=[[0,"Student A asks questions 3, 4, 5",180],[0,"Student B asks questions 6, 7, 8",180],[1,"Find a new partner",60],[1,"Student A speaks",120],[1,"Student B speaks",120],[1,"Tell your partner one good sentence you heard",60],
-[2,"Find another partner",60],[2,"Student A speaks",120],[2,"Student B speaks",120],[2,"Tell your partner one good sentence you heard",60],[3,"Write your best sentence on page 4",120]];
+// Speaking runs by itself: [round, what happens, seconds]. Round 3 = partners hear their ticks.
+const RN=["Warm-up","Round 1","Round 2","Your ticks"];
+const SEG=[[0,"Student A asks questions 3, 4, 5",180],[0,"Student B asks questions 6, 7, 8",180],[1,"Find partner 2",60],[1,"Student A speaks",120],[1,"Student B speaks",120],[1,"Tell your partner one good sentence you heard",60],
+[2,"Find partner 3",60],[2,"Student A speaks",120],[2,"Student B speaks",120],[2,"Tell your partner one good sentence you heard",60],[3,"Tell each partner which words they used",120]];
 const SEGAT=SEG.reduce((a,s,i)=>a.concat([a[i]+s[2]]),[0]);
 const rQ=r=>r==1?SQ1:r==2?SQ2:"";
-const rSub=r=>r==0?"your partner · questions from page 3":r==1?"new partner":r==2?"another partner":"page 4";
+const rSub=r=>r==0?"partner 1 · questions on page 4":r==1?"partner 2":r==2?"partner 3":"page 4";
 
 const LKEY="b2d2a_live";let L={i:0};
 const setL=()=>{};
@@ -573,9 +573,9 @@ ${wStop("s")?`<div class="d2big stop"><span>Stop. Look at your teacher.</span></
   if(!z.n&&!z.on)return wrap("Listening","Before you listen",`<h2 class="sxT sm">Underline</h2><div class="d2tr"><div><b>Question</b><span>two key words at most: the ones that decide the answer</span></div><div><b>Options</b><span>one word in each: the one that makes it different</span></div></div><div class="sxNote">Questions 1–5 · page 1</div>`);
   if(z.on||pos>0)return wrap("Listening",z.n?`${ord(z.n)} time`:"",`<h2 class="sxT">🎧 Tom and Maya</h2><div class="sxSrc">Two students talk about their project on online learning.</div><div class="d2sbar"><i style="width:${pos/d*100}%"></i></div><div class="d2big"><span>${z.on?"Listening…":"Paused"}</span><b>${mmss(pos)} / ${mmss(d)}</b></div><div class="sxNote">Questions 1–5 · page 1 of your booklet</div>`);
   return `<div class="partS"><div class="mut">${esc(SESS?SESS.title||"":"")}</div><b>Listen + grammar</b><p class="scR">Phones away. Booklet pages 1–3.${z.done?" ":""}</p><div class="tmr" id="ptm">${partClock()}</div></div>`}
- if(p=="a"){const x=saPos(),s=SEG[x.i],r=s[0];return wrap("Speaking",RN[r]+" · "+rSub(r),`<h2 class="sxT sm">${rQ(r)?esc(rQ(r)):r==0?"Questions 3–8 (page 3)":"Write your best sentence on page 4"}</h2>
+ if(p=="a"){const x=saPos(),s=SEG[x.i],r=s[0];return wrap("Speaking",RN[r]+" · "+rSub(r),`<h2 class="sxT sm">${rQ(r)?esc(rQ(r)):r==0?"Questions 3–8 (page 4)":"Tell each partner which words they used"}</h2>
 <div class="d2big${x.stop?" stop":""}"><span>${x.stop?"Stop. Look at your teacher.":x.end?"Time is up":esc(s[1])}</span><b>${x.stop||x.end?"":mmss(x.left)}</b></div>
-${x.stop?"":r==0?`<div class="sxNote">Answer aloud in two sentences: an opening + your reason.</div>`:r<3?`<div class="sxNote">Your partner listens, then tells you which openings and phrases from page 4 you used.</div>`:`<div class="sxNote">Write your best sentence at the bottom of page 4.</div>`}`)}
+${x.stop?"":r==0?`<div class="sxNote">Answer aloud in two sentences: an opening + your reason. Your partner ticks the words you use (page 4).</div>`:r<3?`<div class="sxNote">Your partner listens and ticks each word you use (page 4).</div>`:`<div class="sxNote">Look at your three cards on page 4.</div>`}`)}
  if(p=="h")return `<div class="partS"><div class="mut">${esc(SESS?SESS.title||"":"")}</div><b>Finish</b><p class="scQ">${wStop("h")?"Stop typing. Thank you!":"On your phone: your best sentence with a question inside a sentence."}</p><p class="scR">Then tell your teacher how the lesson was.</p><div class="tmr" id="ptm">${partClock()}</div></div>`;
  const t=TABS[PI(p)]||["","Lesson"];return `<div class="partS"><b>${t[1]}</b><div class="tmr" id="ptm">${partClock()}</div></div>`}
 
