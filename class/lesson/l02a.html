@@ -240,6 +240,7 @@ button.ut,button.uop{cursor:pointer}button.ut:disabled,button.uop:disabled{curso
 .d2tm{display:flex;justify-content:space-between;align-items:baseline;gap:12px;background:var(--pbg);border-radius:16px;padding:12px 16px;margin-top:10px}.d2tm span{font-weight:700}.d2tm b{font-size:30px;color:var(--p);font-variant-numeric:tabular-nums}
 .d2go{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.d2go .btn{min-width:150px;font-size:18px;min-height:54px}
 .d2bar{height:10px;background:var(--soft);border-radius:999px;overflow:hidden;margin-top:12px}.d2bar i{display:block;height:10px;background:var(--p);border-radius:999px}
+.d2sk{position:relative;padding:4px 0 26px}.d2sk input{width:100%;accent-color:#E8590C}.d2mk{position:absolute;bottom:0;transform:translateX(-50%);font:700 12px/1 inherit;padding:4px 6px;border-radius:8px;border:1px solid #E8590C;background:#FFF1E8;color:#B04208;cursor:pointer}.d2clp{border:2px solid #E8590C;border-radius:14px;padding:10px 12px;margin:0 0 10px}.item.on{outline:2px solid #E8590C}
 .d2opt{display:grid;gap:4px;margin-top:6px;font-size:15px}.d2opt span{padding:4px 10px;border-radius:10px;background:var(--card)}.d2opt span.ok{background:var(--okbg);color:var(--ok);font-weight:700}.d2opt b{margin-right:6px}
 .d2sl{margin:0 0 10px;line-height:1.6}.d2sl b{display:inline-block;min-width:3.3em;font-size:13px;color:var(--muted)}
 .d2an{background:var(--okbg);border-radius:4px;padding:0 2px}.d2an sup{font-weight:800;color:var(--ok);margin-right:2px}u.d2eq{text-decoration:2px underline var(--p);text-underline-offset:3px}
@@ -300,9 +301,10 @@ const W=[
 const SO={"I'm not entirely sure whether":"it is unclear whether","get sidetracked":"become distracted","hardly anyone":"very few people","pile up":"accumulate","tech-savvy":"skilled at using technology","it comes down to":"it depends mainly on"};
 
 // speaking questions (booklet pages 1 and 4)
-const SQ1="Why do you think many students give up online courses before the end?",SQ1F="What could universities do to stop this?",SQ2="Will online courses ever replace universities?";
+const WQ=["Can computer games help people develop skills?","Why do some people have better memory than others?","Are good teachers always popular among students?","How does technology help with time management?","Do people read more nowadays?","Why do people want to be popular?"];
+const SQ1="Why do students give up online courses before the end?",SQ1F="What could universities do to stop this?",SQ2="Will online courses ever replace universities?";
 // model answers (teacher answer key): read one aloud after each round
-const MOD=[["Speak first · Round 1",`I think it largely comes down to self-discipline. At home it's easy to get sidetracked, and when nobody checks your progress, the work just piles up. Students who fall behind for one week often feel they can't catch up. Honestly, I'm not entirely sure whether money is the main reason, because hardly anyone in my group complains about the price.`],
+const MOD=[["Round 1",`I think it largely comes down to self-discipline. At home it's easy to get sidetracked, and when nobody checks your progress, the work just piles up. Students who fall behind for one week often feel they can't catch up. Honestly, I'm not entirely sure whether money is the main reason, because hardly anyone in my group complains about the price.`],
 ["Follow-up",`Universities could give students a fixed routine, for example a weekly deadline and a short live lesson, so that they learn from their peers and stay motivated.`],
 ["Round 2",`I don't think so. Flexibility is the main selling point of online courses, but it largely depends on what you study: doctors and engineers need hands-on practice. There's little evidence that online students learn less, but whether they learn as well in every subject still needs further research. I think universities will strike a balance between the two.`]];
 
@@ -335,31 +337,35 @@ const SCRIPT=[["TOM","So, Maya, have you had a chance to look at the survey resu
 // traps: the word students write, how it sounds, what it does (booklet p.1)
 const TR=[["THOUGHT","“I expected that”","true, but not the surprise: they expected it or already knew it"],["NOT","“not this, not that”","wrong reasons are named and rejected"],["PLAN","change of plan","an idea is suggested, then dropped"],["CLAIM","“people say …, but …”","a belief that is not proven"],["DONE","already done","someone has done it, so it is not the next step"]];
 const QT=["THOUGHT","NOT","PLAN","CLAIM","DONE"];
-// Trap clinic: four clips cut from the recording (questions 1–4), signal words for the answer key
+// Audioscript check: five clips cut from the recording (questions 1–5)
 const CLIPS=[["l02a_trap1.mp3","“I expected the number … to be high, and it was” (true, but expected) · “I thought the late-night study figures would be the shocking part, but they weren't really.” · “What actually surprised me was …”"],
 ["l02a_trap2.mp3","“I assumed money would be the reason, but hardly anyone said …” · “it wasn't that …” · “What they kept saying was …” · “A few also mentioned …” (only a few)"],
 ["l02a_trap3.mp3","“I was going to suggest that, but …” · “We'd need data we haven't got.” · “Agreed. Let's go with that.”"],
 ["l02a_trap4.mp3","“It is widely believed …, but whether that's actually true is still unclear.” · “I wouldn't call them …” · “we've got no evidence for that”"]];
-const Q5SIG="“I've already drafted that.” · “Already booked.”";
+CLIPS.push(["l02a_trap5.mp3","“Actually, I've already drafted that.” · “Already booked.”"]);
+const Q5SIG=CLIPS[4][1];
+const ANSW=["C · “What actually surprised me was how few people watched the recorded lectures.”","B · “nobody told them when to study, so they couldn't keep up with the work”","C · “A few short quotes from the interviews would bring it to life.” “Agreed. Let's go with that.”","A · “We can say it needs further research.”","A · “I'll email them tonight, then.”"];
+// where the answer to each question starts (seconds): in the whole recording and inside each clip
+const AQ=[22.5,58.0,97.9,124.0,157.7],CQM=[12.9,13.1,24.5,19.0,14.3];
 // grammar on paper (booklet p.3): answers only in the teacher view
-const GK=[["A. Put the question inside the sentence",["It largely depends on how much the course costs.","I'm not entirely sure whether online courses will replace universities.","Nobody really knows why they left the course.","It's hard to say how much time teenagers spend online.","Nobody really knows whether students learn as much online."]],
-["B. Find and fix the mistake",["It depends on how hard the student works.","I'm not sure whether online learning is cheaper.","Nobody knows why so many students dropped out."]],
-["C. Your turn (model)",["It largely depends on how motivated the student is. For adults with a fixed routine it can be a genuine alternative, but I'm not entirely sure whether teenagers can stay motivated without a teacher."]]];
+const GK=[["A. The 8 speaking questions inside a sentence (other openings are fine)",["I'm not entirely sure whether online courses will ever replace universities.","Nobody really knows why students give up online courses before the end.","I'm not entirely sure whether computer games can help people develop skills.","Nobody really knows why some people have better memory than others.","I'm not entirely sure whether good teachers are always popular among students.","It's hard to say how technology helps with time management.","It's hard to say whether people read more nowadays.","Nobody really knows why people want to be popular."]],
+["B. Find and fix the mistake",["It depends on how hard the student works.","I'm not sure whether online learning is cheaper.","Nobody knows why so many students dropped out."]]];
 // the listening part: what happens on paper, minute by minute (lesson plan PDF)
-const LSTEPS=[["Predict the trap: a trap word next to each question (p.1)",5],["▶ Listen once",3],["Compare answers in pairs",2],["Trap clinic: clips 1–4, trap word + signal words (p.2)",10],["▶ Listen again",3],["You give the answers; students name the trap",3],["Hand out the audioscript sheet. Script check: why is each wrong option wrong? (p.2)",7],["Phrase hunt (p.2, with the audioscript sheet)",5],["Grammar: explain the rule box and the four openings (p.3)",6],["Grammar A, B and C; check A and B aloud",12]];
+const LSTEPS=[["Underline: model question 1 on the board, students do 2–5 and compare",5],["▶ Listen once",3],["Compare answers in pairs",2],["▶ Listen again",3],["You give the answers",3],["Hand out the audioscript sheet. For each question play its clip: students underline the answer, write A/B/C where a wrong option is mentioned, say why it is wrong",15],["Grammar: explain the rule box and the four openings (p.2)",6],["Grammar A (the 8 speaking questions) and B; check aloud",14]];
 
-// Speak again runs by itself: [round, what happens, seconds]. Round 3 = best sentences, 4 = compare.
-const RN=["Round 1","Round 2","Best sentences","Compare"];
-const SEG=[[0,"Student A speaks",120],[0,"B says what A used",60],[0,"Student B speaks",120],[0,"A says what B used",60],[1,"Find another partner",60],
-[1,"Student A speaks",120],[1,"B says what A used",60],[1,"Student B speaks",120],[1,"A says what B used",60],[2,"3 students say their best sentence",180],[3,"Count your reasons again",180]];
+// Speaking runs by itself: [round, what happens, seconds]. Round 3 = best sentences, 4 = compare.
+const RN=["Warm-up","Round 1","Round 2","Best sentence"];
+const SEG=[[0,"Student A asks questions 3, 4, 5",180],[0,"Student B asks questions 6, 7, 8",180],[1,"Find a new partner",60],[1,"Student A speaks",120],[1,"Student B speaks",120],[1,"Tell your partner one good sentence you heard",60],
+[2,"Find another partner",60],[2,"Student A speaks",120],[2,"Student B speaks",120],[2,"Tell your partner one good sentence you heard",60],[3,"Write your best sentence on page 4",120]];
 const SEGAT=SEG.reduce((a,s,i)=>a.concat([a[i]+s[2]]),[0]);
-const rQ=r=>r==0?SQ1:r==1?SQ2:"";
+const rQ=r=>r==1?SQ1:r==2?SQ2:"";
+const rSub=r=>r==0?"your partner · questions from page 3":r==1?"new partner":r==2?"another partner":"page 4";
 
 const LKEY="b2d2a_live";let L={i:0};
 const setL=()=>{};
 addEventListener("storage",e=>{if(e.key=="b2d2a"){try{S=JSON.parse(e.newValue||"{}")}catch(x){}if(role=="T"&&!busyInput())draw()}});
 const ST=["Student 1","Student 2","Student 3","Student 4","Student 5","Student 6","Student 7","Student 8"];
-const TABS=[["v","Quiz","15"],["s","Speak first","12"],["l","Listen + grammar","63"],["a","Speak again","22"],["h","Finish","8"]];
+const TABS=[["v","Quiz","15"],["l","Listen + grammar","60"],["a","Speaking","35"],["h","Finish","10"]];
 const SKEY=LIVE?"b2d2a_"+SID+"_"+KK:"b2d2a";
 let role=LT?"T":"S",tab="v",S={};try{S=JSON.parse(localStorage.getItem(SKEY)||"{}")}catch(e){}
 // answers are saved per part (ls/<part>), so only the changed part travels to the teacher
@@ -408,7 +414,7 @@ function saPos(){let o0,i0=0;const sr=LIVE?SESS&&SESS.sr:T.sr;
  let i=SEG.findIndex((s,j)=>el<SEGAT[j+1]);const end=i<0;if(end)i=SEG.length-1;
  return{i,end,left:end?0:SEGAT[i+1]-el,stop:!!st}}
 function saGo(i){const o={i,at:LIVE?firebase.database.ServerValue.TIMESTAMP:Date.now()};if(LIVE){if(LT)CLS.db.ref("sessions/"+SID).update({sr:o,stp:Object.assign({},SESS&&SESS.stp||{},{a:null})})}else{T.sr=o;saveT();draw()}}
-const segBox=(x,big)=>{const s=SEG[x.i],r=s[0];return `<div class="d2seg${big?" big":""}"><div class="qk">${RN[r]}${r<2?" · "+(r==0?"new partner":"another partner"):""}</div>${rQ(r)?`<div class="wq">${esc(rQ(r))}</div>`:""}
+const segBox=(x,big)=>{const s=SEG[x.i],r=s[0];return `<div class="d2seg${big?" big":""}"><div class="qk">${RN[r]} · ${rSub(r)}</div>${rQ(r)?`<div class="wq">${esc(rQ(r))}</div>`:r==0?`<div class="mut">${WQ.map((q,i)=>`${i+3}. ${esc(q)}`).join("<br>")}</div>`:""}
 <div class="d2now"><b>${x.stop?"Stop":x.end?"Time is up":esc(s[1])}</b><span data-sal="1">${x.stop||x.end?"":mmss(x.left)}</span></div>${!x.end&&x.i<SEG.length-1&&!x.stop?`<div class="mut">Next: ${esc(SEG[x.i+1][1])}${SEG[x.i+1][0]!=r?` (${RN[SEG[x.i+1][0]]})`:""}</div>`:""}</div>`};
 
 // ---------- listening audio: it plays on the teacher's computer; the big screen shows where it is ----------
@@ -420,12 +426,14 @@ function auPlay(again){if(!AU)return;const z=auSt();if(again||AU.ended)AU.curren
  CA.forEach(x=>x&&x.pause());auPush({n:fresh?(z.n||0)+1:z.n,on:true,at:now()-AU.currentTime*1000,t:now()})}
 function auPause(){if(!AU)return;AU.pause();const z=auSt();auPush(Object.assign({},z,{on:false,pos:AU.currentTime,t:now()}))}
 if(AU){AU.addEventListener("ended",()=>{const z=auSt();auPush(Object.assign({},z,{on:false,pos:0,done:z.n}));draw()});AU.addEventListener("loadedmetadata",()=>{if(tab=="l")draw()})}
-// Trap clinic clips play on the teacher's computer too; sessions/<sid>/tc tells the big screen which clip
+// Audioscript-check clips play on the teacher's computer too; sessions/<sid>/tc tells the big screen which clip
 const CA=[];const tcSt=()=>(LIVE?SESS&&SESS.tc:T.tc)||null;
 function tcPush(o){if(LIVE){if(LT)CLS.db.ref("sessions/"+SID+"/tc").set(o)}else{T.tc=o;saveT()}}
 function tcPlay(c){if(!(LT||!LIVE))return;if(AU&&!AU.paused)auPause();CA.forEach(x=>{x.pause()});const a=CA[c]||(CA[c]=new Audio(CLIPS[c-1][0]));
- a.onended=()=>{tcPush({c,on:false,t:now()});draw()};a.currentTime=0;a.play().catch(()=>{});tcPush({c,on:true,t:now()})}
+ a.onended=()=>{tcPush({c,on:false,t:now()});draw()};a.currentTime=0;a.play().catch(()=>{});tcPush({c,on:true,t:now()});a.ontimeupdate=()=>{const r=$("tcSk"),t=$("tcT");if(r&&!r.matches(":active"))r.value=a.currentTime.toFixed(1);if(t)t.textContent=mmss(a.currentTime)+" / "+mmss(isFinite(a.duration)?a.duration:0)}}
+function tcSeek(t){const z=tcSt(),a=z&&CA[z.c];if(!a)return;a.currentTime=t;if(a.paused){a.play().catch(()=>{});tcPush({c:z.c,on:true,t:now()})}}
 function tcStop(){CA.forEach(x=>x&&x.pause());const z=tcSt();if(z)tcPush(Object.assign({},z,{on:false}))}
+function auSeek(t){if(!AU)return;AU.currentTime=t;const z=auSt();if(!AU.paused)auPush(Object.assign({},z,{at:now()-t*1000}));else auPush(Object.assign({},z,{pos:t,on:false,t:now()}))}
 const auDur=()=>AU&&isFinite(AU.duration)?AU.duration:165.5;
 const ord=n=>n==1?"1st":n==2?"2nd":n==3?"3rd":n+"th";
 
@@ -449,42 +457,42 @@ ${stopB("s")}<p class="mut" style="margin:8px 0 0">No recording and no checklist
 <div class="card"><details><summary style="cursor:pointer;font-weight:700">Model answer (only you see this)</summary>${MOD.slice(0,2).map((m,i)=>`<h3>${m[0]}</h3><p>${esc(m[1])}</p><button class="btn g sm" data-mod="${i}">📺 Show on screen</button>`).join("")}</details></div>`}
 
 // ---------- 3. Listen + grammar (all on paper) ----------
-function listen(){return `<div class="card"><div class="qk">Listen + grammar</div><h2>Put your phone away</h2><p>Everything is on paper: questions 1–5 and the trap words (page 1), the trap clinic, script check and phrase hunt (page 2), the grammar (page 3). Your teacher gives you the audioscript after the second listening. The recording plays from the big screen.</p><p class="mut">You need your phone again for Finish.</p></div>`}
+function listen(){return `<div class="card"><div class="qk">Listen + grammar</div><h2>Put your phone away</h2><p>Everything is on paper: questions 1–5 (page 1) and the grammar (pages 2–3). Your teacher gives you the audioscript after the answers. The recording plays from the big screen.</p><p class="mut">You need your phone again for Finish.</p></div>`}
 function scriptHTML(hl){return SCRIPT.map(([w,t])=>`<p class="d2sl"><b>${w}</b> ${esc(t).replace(/&lt;(\d)&gt;([\s\S]*?)&lt;\/\1&gt;/g,(m,n,x)=>hl?`<span class="d2an"><sup>${n}</sup>${x}</span>`:x).replace(/\[\[(.+?)\]\]/g,hl?"<mark>$1</mark>":"$1").replace(/\{\{(.+?)\}\}/g,hl?'<u class="d2eq">$1</u>':"$1")}</p>`).join("")}
 function auCard(){const z=auSt(),on=AU&&!AU.paused,pos=AU?AU.currentTime:0,n=z.n||0;
  return `<div class="card d2au"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0">🎧 Tom and Maya</h2><span class="mut">${n?`Played ${n}×`:"Not played yet"}</span></div>
-<div class="d2bar"><i id="auBar" style="width:${pos/auDur()*100}%"></i></div><div class="row" style="justify-content:space-between;margin-top:4px"><span class="mut" id="auT">${mmss(pos)} / ${mmss(auDur())}</span><span class="mut">The sound plays from this computer.</span></div>
+${skBar("auSk",auDur(),pos,AQ.map((t,i)=>[t,"Q"+(i+1)]))}<div class="row" style="justify-content:space-between;margin-top:4px"><span class="mut" id="auT">${mmss(pos)} / ${mmss(auDur())}</span><span class="mut">Drag the bar or press Q1–Q5 (where each answer starts). The sound plays from this computer.</span></div>
 <div class="row">${on?`<button class="btn" data-aupz="1">⏸ Pause</button>`:pos>0&&!AU.ended?`<button class="btn" data-aupl="1">▶ Go on</button><button class="btn g" data-aup="2">↺ From the start</button>`:`<button class="btn" data-aup="${n?2:1}">▶ Play${n?` (${ord(n+1)} time)`:""}</button>`}${LIVE?`<button class="btn g sm" id="pFull">🖥 Big screen</button>`:""}</div></div>`}
-function trapCard(){const z=tcSt();return `<div class="card"><h2>Before you listen: predict the trap <span class="mut">· 5 min · p.1</span></h2><p class="mut" style="margin:0 0 6px">Students write one trap word next to each question. It is a guess: ask two or three students why.</p>${TR.map(t=>`<div class="fxa"><b>${t[0]}</b> ${esc(t[1])}: ${esc(t[2])}</div>`).join("")}<div class="row"><button class="btn g sm" data-trs="1">📺 Trap words on screen</button></div></div>
-<div class="card"><h2>Trap clinic <span class="mut">· after the first listening · 10 min · p.2</span></h2><p class="mut" style="margin:0 0 6px">Play a clip (once or twice). Students write the trap word and the signal words. Then show the trap on screen.</p>
-${CLIPS.map((c,i)=>{const n=i+1,on=z&&z.c==n&&z.on;return `<div class="item"><div class="row" style="justify-content:space-between;margin:0"><b>Clip ${n} · question ${n} · ${QT[i]}</b><span>${on?`<button class="btn sm" data-tcx="1">⏸ Stop</button>`:`<button class="btn sm" data-tcl="${n}">▶ Clip ${n}</button>`} <button class="btn g sm" data-tcs="${n}">📺 Show the trap</button></span></div><p class="mut" style="margin:6px 0 0">${esc(c[1])}</p></div>`}).join("")}
-<p class="mut" style="margin:6px 0 0">Question 5 is not in the clinic: students find it in the script check with the audioscript sheet (DONE: ${esc(Q5SIG)}).</p></div>`}
-function tListen(){return auCard()+trapCard()+`<div class="grid2"><div><div class="card"><h2>On paper, step by step</h2><table><tr><th>Min</th><th>Step</th></tr>${LSTEPS.map(s=>`<tr><td>${s[1]}</td><td>${esc(s[0])}</td></tr>`).join("")}</table><p class="mut">The listening comes before the grammar. If time runs out, cut grammar C and the phrase hunt, never the trap steps.</p></div>
-<div class="card"><h2>Answers 1–5 <span class="mut">· only you see this</span></h2>${LQ.map((q,i)=>`<div class="item"><div><b>${i+1}.</b> ${esc(q[0])}</div><div class="d2opt">${q[1].map((o,j)=>`<span class="${j==q[2]?"ok":""}"><b>${"ABC"[j]}</b> ${esc(o)}</span>`).join("")}</div><p class="mut" style="margin:6px 0"><b>${QT[i]}</b> · ${esc(q[3])}</p><div class="tbtn"><button class="btn g sm" data-lqs="${i}">📺 Show answer on screen</button></div></div>`).join("")}
+function trapCard(){const z=tcSt(),c=z&&z.c||0,a=c&&CA[c],on=a&&!a.paused,d=a&&isFinite(a.duration)?a.duration:0,pos=a?a.currentTime:0;
+ return `<div class="card"><h2>Before you listen: underline <span class="mut">· 5 min · p.1</span></h2><p style="margin:0 0 6px">In the question: <b>two key words at most</b>, the ones that decide the answer. In each option: <b>one word</b>, the one that makes it different.</p><p class="mut" style="margin:0">Model question 1 on the board: <b>Maya · surprised most</b> → number · late at night · lectures. Students do 2–5 (3 min) and compare in pairs.</p><div class="row"><button class="btn g sm" data-uls="1">📺 Rule on screen</button></div></div>
+<div class="card"><h2>Audioscript check <span class="mut">· after the answers · 15 min · audioscript sheet</span></h2><p class="mut" style="margin:0 0 6px">Hand out the audioscript. For each question play its clip. Students underline the words that give the answer and write A, B or C next to the words where a wrong option is mentioned. The class says in one sentence why it is wrong.</p>
+${c?`<div class="d2clp"><div class="row" style="justify-content:space-between;margin:0"><b>Clip ${c} · question ${c}</b><span class="mut" id="tcT">${mmss(pos)} / ${mmss(d||0)}</span></div>${skBar("tcSk",d,pos,[[CQM[c-1],"answer"]])}
+<div class="row">${on?`<button class="btn sm" data-tcx="1">⏸ Pause</button>`:`<button class="btn sm" data-tcg="1">▶ ${pos>0&&!(a&&a.ended)?"Go on":"Play"}</button>`}<button class="btn g sm" data-tcr="1">↺ From the start</button><button class="btn g sm" data-tcm="1">⤳ Answer (${mmss(CQM[c-1])})</button></div></div>`:""}
+${CLIPS.map((cl,i)=>{const n=i+1;return `<div class="item${n==c?" on":""}"><div class="row" style="justify-content:space-between;margin:0"><b>Clip ${n} · question ${n}</b><span><button class="btn sm${n==c?" g":""}" data-tcl="${n}">▶ Clip ${n}</button> <button class="btn g sm" data-tcs="${n}">📺 Answer words on screen</button></span></div><p class="mut" style="margin:6px 0 0"><b>Answer:</b> ${esc(ANSW[i])}<br><b>Wrong options:</b> ${esc(cl[1])}</p></div>`}).join("")}</div>`}
+// a bar the teacher can drag, with marks (seconds, label)
+function skBar(id,d,pos,marks){d=d||1;return `<div class="d2sk"><input type="range" id="${id}" min="0" max="${d.toFixed(1)}" step="0.1" value="${Math.min(pos,d).toFixed(1)}">${marks.map(m=>`<button class="d2mk" data-skm="${id}:${m[0]}" style="left:${m[0]/d*100}%" title="${mmss(m[0])}">${esc(m[1])}</button>`).join("")}</div>`}
+function tListen(){return auCard()+trapCard()+`<div class="grid2"><div><div class="card"><h2>On paper, step by step</h2><table><tr><th>Min</th><th>Step</th></tr>${LSTEPS.map(s=>`<tr><td>${s[1]}</td><td>${esc(s[0])}</td></tr>`).join("")}</table><p class="mut">If time is short: at 9:55 (Morning) or 15:25 (Afternoon) move to Speak again. Cut grammar B first, then grammar A 5–8. Never cut the audioscript check.</p></div>
+<div class="card"><h2>Answers 1–5 <span class="mut">· only you see this</span></h2>${LQ.map((q,i)=>`<div class="item"><div><b>${i+1}.</b> ${esc(q[0])}</div><div class="d2opt">${q[1].map((o,j)=>`<span class="${j==q[2]?"ok":""}"><b>${"ABC"[j]}</b> ${esc(o)}</span>`).join("")}</div><p class="mut" style="margin:6px 0">${esc(q[3])}</p><div class="tbtn"><button class="btn g sm" data-lqs="${i}">📺 Show answer on screen</button></div></div>`).join("")}
 <div class="row"><button class="btn g" data-lqa="1">📺 All 5 answers on screen</button></div></div>
 <div class="card"><h2>Grammar answers <span class="mut">· p.3</span></h2>${GK.map(g=>`<h3>${esc(g[0])}</h3><ol class="wplan">${g[1].map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`).join("")}<div class="row"><button class="btn g sm" data-gks="0">📺 A on screen</button><button class="btn g sm" data-gks="1">📺 B on screen</button></div></div></div>
 <div class="stick"><div class="card pass"><div class="row" style="justify-content:space-between;margin:0"><h2 style="margin:0">Audioscript <span class="mut">· separate sheet</span></h2><button class="btn g sm" data-tsc="1">${T.sc?"Hide marks":"Show marks"}</button></div>
-${T.sc?`<p class="mut"><mark>home phrase</mark> · <u class="d2eq">question inside a sentence</u> · <span class="d2an"><sup>1</sup>answer</span></p>`:`<p class="mut">Press Show marks for the answers, the 6 phrases and the 3 questions inside a sentence.</p>`}${scriptHTML(T.sc)}</div></div></div>`}
+${T.sc?`<p class="mut"><mark>home phrase</mark> · <u class="d2eq">question inside a sentence</u> · <span class="d2an"><sup>1</sup>answer</span></p>`:`<p class="mut">Press Show marks to see where each answer is.</p>`}${scriptHTML(T.sc)}</div></div></div>`}
 
-// ---------- 4. Speak again (runs by itself) ----------
+// ---------- 4. Speaking (runs by itself) ----------
 function tick1(){const p=$("app").querySelector("[data-sal]");if(!p)return;const x=saPos();if(x.i!==tick1.i||x.end!==tick1.e||x.stop!==tick1.s){tick1.i=x.i;tick1.e=x.end;tick1.s=x.stop;softDraw();return}p.textContent=x.stop||x.end?"":mmss(x.left)}
-function again(){const x=saPos();return `<div class="card">${segBox(x,1)}${stopS("a")}<p class="mut" style="margin:12px 0 0">Your partner ticks the card on page 4 while you speak, then tells you what you used.</p></div>
-<div class="card"><h3 style="margin-top:0">How many reasons did you give this time?</h3><p class="mut" style="margin:0 0 8px">First time: ${S.r1!=null?`<b>${esc(S.r1)}</b>`:"page 1"}.</p><div class="xo xsc">${[0,1,2,3,4,5,6].map(n=>chip("r2",String(n),n==6?"6+":n)).join("")}</div></div>`}
-function tAgain(){const x=saPos(),a=WS(),r1=a.filter(s=>s.S.r1!=null&&s.S.r2!=null);return `<div class="card"><div class="row" style="justify-content:space-between;margin:0 0 6px"><div class="qk" style="margin:0">Speak again · runs by itself</div>${LIVE?`<button class="btn g sm" id="pFull">🖥 Big screen</button>`:""}</div>${segBox(x)}
+function again(){const x=saPos();return `<div class="card">${segBox(x,1)}${stopS("a")}<p class="mut" style="margin:12px 0 0">Answer in two sentences: an opening (page 4) + your reason.</p></div>`}
+function tAgain(){const x=saPos();return `<div class="card"><div class="row" style="justify-content:space-between;margin:0 0 6px"><div class="qk" style="margin:0">Speaking · runs by itself</div>${LIVE?`<button class="btn g sm" id="pFull">🖥 Big screen</button>`:""}</div>${segBox(x)}
 ${stopB("a")}<h3>The steps</h3><div class="d2tl">${SEG.map((s,i)=>`<button class="${i==x.i&&!x.end?"on":i<x.i||x.end?"done":""}" data-sag="${i}"><span>${RN[s[0]]}</span>${esc(s[1])}<i>${s[2]/60} min</i></button>`).join("")}</div>
 <p class="mut">The big screen and the phones follow the timer. Press a step to jump there (it starts again from that step).</p></div>
-<div class="card"><h2>Reasons: before → now</h2><p><b>${avg(r1.map(s=>+s.S.r1))} → ${avg(r1.map(s=>+s.S.r2))}</b> on average (${r1.length} students)</p>${a.filter(s=>s.S.r1!=null||s.S.r2!=null).map(s=>`<div class="fxa"><b>${esc(s.n)}</b> ${s.S.r1!=null?esc(s.S.r1):"–"} → ${s.S.r2!=null?esc(s.S.r2):"–"}</div>`).join("")||`<p class="mut">Students tap the number on their phones.</p>`}</div>
-<div class="card"><h2>Model answers <span class="mut">· read one aloud after each round</span></h2>${[0,2].map(i=>`<h3>${MOD[i][0]}</h3><p>${esc(MOD[i][1])}</p><button class="btn g sm" data-mod="${i}">📺 Show on screen</button>`).join("")}</div>
-<div class="card"><h3 style="margin-top:0">Tick card (page 4)</h3><p class="mut" style="margin:0">□ a question inside a sentence · □ a second one · □ 3 phrases from the list · □ a reason + an example</p></div>`}
+<div class="card"><h2>Model answers <span class="mut">· read one aloud after each round</span></h2>${[0,2].map(i=>`<h3>${MOD[i][0]}</h3><p>${esc(MOD[i][1])}</p><button class="btn g sm" data-mod="${i}">📺 Show on screen</button>`).join("")}</div>`}
 
 // ---------- 5. Finish ----------
 function finish(){const c=eqChk(S.bs),lock=wStop("h"),my=vzMine(S),q=VZ.filter((x,i)=>vzOK(i,my[i])==2).length;
- return `<div class="card"><h2>Your day in numbers</h2><div class="xs"><div><b>${S.vz?q+" / "+VZ.length:"—"}</b>quiz</div><div><b>${S.r1!=null?S.r1:"–"} → ${S.r2!=null?S.r2:"–"}</b>reasons, first → second time</div><div><b>${S.tk!=null?S.tk+" / 4":"—"}</b>ticks in round 2</div></div></div>
+ return `<div class="card"><h2>Your day in numbers</h2><div class="xs"><div><b>${S.vz?q+" / "+VZ.length:"—"}</b>quiz</div></div></div>
 <div class="card"><h2>Your best sentence today</h2><p class="mut" style="margin:0 0 8px">Your best answer to today's question, with a question inside a sentence (it depends on how / whether …, I'm not entirely sure whether …).</p>
 ${lock?`<div class="wp">${S.bs?esc(S.bs):"Nothing written."}</div>`:`<textarea id="bs" maxlength="600" spellcheck="false" autocorrect="off" autocomplete="off" placeholder="It largely depends on how …">${esc(S.bs||"")}</textarea>`}
 <div id="bsC">${bsTip(c,S.bs)}</div>${stopS("h")}</div>
-<div class="card"><h2>Tell your teacher</h2><p style="margin:0">Round 2: how many boxes did your partner tick?</p><div class="xo xsc">${[0,1,2,3,4].map(n=>chip("tk",String(n),n)).join("")}</div>${S.r2==null?`<p style="margin:0">Reasons this time</p><div class="xo xsc">${[0,1,2,3,4,5,6].map(n=>chip("r2",String(n),n==6?"6+":n)).join("")}</div>`:""}
-<p style="margin:0">Today's lesson was…</p><div class="xo">${chip("xe","easy","too easy")}${chip("xe","ok","just right")}${chip("xe","hard","too hard")}</div><p style="margin:0">Will it help you in IELTS?</p><div class="xo">${chip("xu","yes","yes, a lot")}${chip("xu","bit","a little")}${chip("xu","no","not really")}</div>
+<div class="card"><h2>Tell your teacher</h2><p style="margin:0">Today's lesson was…</p><div class="xo">${chip("xe","easy","too easy")}${chip("xe","ok","just right")}${chip("xe","hard","too hard")}</div><p style="margin:0">Will it help you in IELTS?</p><div class="xo">${chip("xu","yes","yes, a lot")}${chip("xu","bit","a little")}${chip("xu","no","not really")}</div>
 <p style="margin:0 0 6px">What question do you still have?</p>${lock?`<div class="wp">${S.xt?esc(S.xt):"—"}</div>`:`<textarea id="xt" maxlength="600" placeholder="Write here… (optional)">${esc(S.xt||"")}</textarea>`}</div>
 <p class="mut" style="text-align:center">Notes on your sentence will come to your kabinet.</p>`}
 const bsTip=(c,t)=>!String(t||"").trim()?"":`<div class="wgoal" style="grid-template-columns:1fr 1fr"><div class="${c.ok?"y":""}"><b>${c.ok?"✓":"○"} Question inside</b>it depends on how …</div><div class="${c.ph.length?"y":""}"><b>${c.ph.length?"✓":"○"} ${c.ph.length} phrase${c.ph.length==1?"":"s"}</b>from the home list</div></div>${c.bad?`<div class="wtip">Check the word order after <b>how / whether / why</b>: no do / does / did, and the subject comes first: how hard <b>the student works</b>.</div>`:""}`;
@@ -492,18 +500,18 @@ function tFinish(){const a=WS(),c=(k,v)=>cnt(a,x=>x.S[k]==v),q=a.filter(x=>x.S.x
  return `<div class="card"><div class="qk">Finish · on phones</div><h2>Best sentences · ${b.length} / ${a.length}</h2>${stopB("h")}
 <div class="row"><button class="btn g" data-tcp="1">📋 Copy all sentences</button><span class="mut" id="cpS"></span></div>
 ${b.map(x=>{const k=eqChk(x.S.bs);return `<div class="wp" style="margin-top:8px"><b>${esc(x.n)}</b> ${k.ok?`<span class="ok">✓ question inside</span>`:`<span class="mut">○ no question inside</span>`}${k.bad?` <span class="bad">· word order?</span>`:""}<br>${esc(x.S.bs)}</div>`}).join("")||`<p class="mut">No sentences yet.</p>`}</div>
-<div class="card"><h2>Speaking</h2><div class="xs"><div><b>${avg(a.filter(x=>x.S.r1!=null).map(x=>+x.S.r1))} → ${avg(a.filter(x=>x.S.r2!=null).map(x=>+x.S.r2))}</b>reasons, first → second time</div><div><b>${avg(tk.map(x=>+x.S.tk))} / 4</b>ticks in round 2 (${tk.length} students)</div><div><b>${cnt(b,x=>eqChk(x.S.bs).ok)} / ${b.length}</b>sentences with a question inside</div></div></div>
+<div class="card"><h2>Speaking</h2><div class="xs"><div><b>${cnt(b,x=>eqChk(x.S.bs).ok)} / ${b.length}</b>sentences with a question inside</div></div></div>
 <div class="card"><h2>What students say</h2><p>Today's lesson was…</p><div class="xs"><div><b>${c("xe","easy")}</b>too easy</div><div><b>${c("xe","ok")}</b>just right</div><div><b>${c("xe","hard")}</b>too hard</div></div><p>Will it help you in IELTS?</p><div class="xs"><div><b>${c("xu","yes")}</b>yes, a lot</div><div><b>${c("xu","bit")}</b>a little</div><div><b>${c("xu","no")}</b>not really</div></div>
 <h3>Their questions</h3>${q.map(x=>`<div class="wp" style="margin-top:8px"><b>${esc(x.n)}:</b> ${esc(x.S.xt)}</div>`).join("")||`<p class="mut">No questions yet.</p>`}</div>`}
 
 // ---------- teacher: who is where ----------
-function prog(){const a=WS();return `<div class="card"><h2>Who is where</h2><p class="mut">Green dot = online now.</p><div class="scroll"><table><tr><th>Student</th><th>Now on</th><th>Quiz</th><th>Reasons</th><th>Ticks</th><th>Best sentence</th></tr>${a.map(x=>{const my=vzMine(x.S),q=x.S.vz?VZ.filter((y,i)=>vzOK(i,my[i])==2).length+"/"+VZ.length:"—",k=eqChk(x.S.bs);
- return `<tr><td>${x.on?"🟢":"⚪"} ${esc(x.n)}</td><td>${esc((TABS[PI(x.part)]||[0,"—"])[1])}</td><td>${q}</td><td>${x.S.r1!=null?esc(x.S.r1):"–"} → ${x.S.r2!=null?esc(x.S.r2):"–"}</td><td>${x.S.tk!=null?esc(x.S.tk)+"/4":"—"}</td><td>${(x.S.bs||"").trim()?k.ok?"✓":"○":"—"}</td></tr>`}).join("")||`<tr><td colspan="6" class="mut">No students yet.</td></tr>`}</table></div></div>`}
+function prog(){const a=WS();return `<div class="card"><h2>Who is where</h2><p class="mut">Green dot = online now.</p><div class="scroll"><table><tr><th>Student</th><th>Now on</th><th>Quiz</th><th>Best sentence</th></tr>${a.map(x=>{const my=vzMine(x.S),q=x.S.vz?VZ.filter((y,i)=>vzOK(i,my[i])==2).length+"/"+VZ.length:"—",k=eqChk(x.S.bs);
+ return `<tr><td>${x.on?"🟢":"⚪"} ${esc(x.n)}</td><td>${esc((TABS[PI(x.part)]||[0,"—"])[1])}</td><td>${q}</td><td>${(x.S.bs||"").trim()?k.ok?"✓":"○":"—"}</td></tr>`}).join("")||`<tr><td colspan="4" class="mut">No students yet.</td></tr>`}</table></div></div>`}
 
 // timers on the page (one-minute timer, Speak again, audio bar)
 function tick(){const m=$("app").querySelector("[data-tml]");if(m){const l=tmLeft();m.textContent=l>0?mmss(l):"Time! Swap."}
  if(tab=="a")tick1();
- const b=$("auBar");if(b&&AU){b.style.width=AU.currentTime/auDur()*100+"%";const t=$("auT");if(t)t.textContent=mmss(AU.currentTime)+" / "+mmss(auDur())}}
+ const b=$("auSk");if(b&&AU&&!b.matches(":active")){b.value=AU.currentTime.toFixed(1);const t=$("auT");if(t)t.textContent=mmss(AU.currentTime)+" / "+mmss(auDur())}}
 setInterval(()=>{if(!SCR)tick()},500);
 
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(!b)return;tab=b.dataset.t;draw();scrollTo(0,0)});
@@ -536,17 +544,22 @@ $("app").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  if(d.tol){if(LT)toPart("l");else{tab="l";draw();scrollTo(0,0)}return}
  if(d.tcl){tcPlay(+d.tcl);draw();return}
  if(d.tcx){tcStop();draw();return}
- if(d.tcs){const n=+d.tcs,t=TR.find(x=>x[0]==QT[n-1]);showScr(`<h2>Clip ${n}: ${t[0]}</h2><p>${esc(t[1])}: ${esc(t[2])}</p><p style="font-size:.8em;line-height:1.4">${esc(CLIPS[n-1][1])}</p>`);return}
- if(d.trs){showScr(`<h2>Predict the trap</h2><p style="font-size:.75em">Which trap do you expect? Write the word next to each question on page 1.</p>`);$("scrL").innerHTML=TR.map(t=>`<li><b>${t[0]}</b> ${esc(t[1])}: ${esc(t[2])}</li>`).join("");return}
+ if(d.tcg){const z=tcSt(),a=z&&CA[z.c];if(a){if(AU&&!AU.paused)auPause();if(a.ended)a.currentTime=0;a.play().catch(()=>{});tcPush({c:z.c,on:true,t:now()})}draw();return}
+ if(d.tcr){tcSeek(0);draw();return}
+ if(d.tcm){const z=tcSt();if(z)tcSeek(CQM[z.c-1]);draw();return}
+ if(d.skm){const [id,t]=d.skm.split(":");if(id=="auSk"){auSeek(+t);if(AU.paused)auPlay(false)}else{const z=tcSt();if(z)tcSeek(+t)}draw();return}
+ if(d.uls){showScr(`<h2>Before you listen: underline</h2><p>In the question: <b>two key words at most</b>, the ones that decide the answer.</p><p>In each option: <b>one word</b>, the one that makes it different.</p><p style="font-size:.75em">1. <b>Maya</b> … <b>surprised most</b> → <b>number</b> · <b>late at night</b> · <b>lectures</b></p>`);return}
+ if(d.tcs){const n=+d.tcs;showScr(`<h2>Question ${n}</h2><p>✅ ${esc(ANSW[n-1])}</p><p style="font-size:.8em;line-height:1.4">Wrong options: ${esc(CLIPS[n-1][1])}</p>`);return}
  if(d.aupz){auPause();draw();return}
  if(d.sag!=null){saGo(+d.sag);return}
  if(d.tsc){T.sc=!T.sc;saveT();draw();return}
  if(d.mod!=null){const m=MOD[+d.mod];showScr(`<h2>${esc(m[0])}: a model answer</h2><p style="font-size:.9em;line-height:1.45">${esc(m[1])}</p>`);return}
- if(d.lqs!=null){const i=+d.lqs,q=LQ[i];showScr(`<h2>${i+1}. ${esc(q[0])}</h2><p>✅ <b>${"ABC"[q[2]]} ${esc(q[1][q[2]])}</b> &nbsp;·&nbsp; trap: <b>${QT[i]}</b></p><p style="font-size:.8em;line-height:1.4">${esc(q[3])}</p>`);return}
+ if(d.lqs!=null){const i=+d.lqs,q=LQ[i];showScr(`<h2>${i+1}. ${esc(q[0])}</h2><p>✅ <b>${"ABC"[q[2]]} ${esc(q[1][q[2]])}</b></p><p style="font-size:.8em;line-height:1.4">${esc(q[3])}</p>`);return}
  if(d.lqa){showScr(`<h2>Listening: answers 1–5</h2>`);$("scrL").innerHTML=LQ.map(q=>`<li><b>${"ABC"[q[2]]}</b> ${esc(q[1][q[2]])}</li>`).join("");return}
  if(d.gks!=null){const g=GK[+d.gks];showScr(`<h2>Grammar ${esc(g[0])}</h2>`);$("scrL").innerHTML=g[1].map(x=>`<li>${esc(x)}</li>`).join("");return}
  if(d.tcp){copyText(WS().filter(x=>(x.S.bs||"").trim()).map(x=>`### ${x.n}\n${x.S.bs.trim()}`).join("\n\n"));return}});
-$("app").addEventListener("input",e=>{const t=e.target;if(t.id=="vzI")VZD=t.value;if(t.id=="bs"||t.id=="xt"){S[t.id]=t.value;save();if(t.id=="bs")$("bsC").innerHTML=bsTip(eqChk(t.value),t.value)}});
+$("app").addEventListener("change",e=>{const t=e.target;if(t.id=="auSk"){auSeek(+t.value);draw()}if(t.id=="tcSk"){tcSeek(+t.value);draw()}});
+$("app").addEventListener("input",e=>{const t=e.target;if(t.id=="auSk"&&$("auT"))$("auT").textContent=mmss(+t.value)+" / "+mmss(auDur());if(t.id=="vzI")VZD=t.value;if(t.id=="bs"||t.id=="xt"){S[t.id]=t.value;save();if(t.id=="bs")$("bsC").innerHTML=bsTip(eqChk(t.value),t.value)}});
 $("nbB").addEventListener("click",e=>{if(LIVE){liveNext(e.currentTarget);return}const n=e.currentTarget.dataset.next;if(n){tab=n;draw();scrollTo(0,0)}});
 $("scrX").addEventListener("click",()=>$("scr").classList.remove("on"));
 
@@ -556,14 +569,13 @@ function d2Screen(){const p=curPart(),wrap=(k,n,b)=>`<div class="sx"><div class=
  if(p=="s"){const t=TM(),l=tmLeft();return wrap("Speak first","Pairs · no help",`<div class="d2sQ"><span>Student A · 1 minute</span><h2 class="sxT sm">${esc(SQ1)}</h2></div><div class="d2sQ"><span>Student B · 1 minute</span><div class="sxSrc">${esc(SQ1F)}</div></div>
 ${wStop("s")?`<div class="d2big stop"><span>Stop. Look at your teacher.</span></div>`:t?`<div class="d2big"><span>${esc(t.l)}</span><b>${l>0?mmss(l):"Time! Swap."}</b></div>`:`<div class="sxNote">Your partner listens and counts your reasons. Then swap.</div>`}`)}
  if(p=="l"){const z=auSt(),d=auDur(),pos=z.on?Math.min(d,(now()-z.at)/1000):z.pos||0,c=tcSt();
-  const trG=`<div class="d2tr">${TR.map(t=>`<div><b>${t[0]}</b><span>${esc(t[1])}: ${esc(t[2])}</span></div>`).join("")}</div>`;
-  if(c&&!z.on&&(c.on||c.t>(z.t||0)))return wrap("Trap clinic",`Clip ${c.c} of 4`,`<h2 class="sxT">🎧 Clip ${c.c}</h2>${c.on?`<div class="d2big"><span>Listening…</span><b>🎧</b></div>`:`<div class="sxSrc">Page 2: write the trap word and the signal words you heard.</div>`}${trG}`);
-  if(!z.n&&!z.on)return wrap("Listening","Before you listen",`<h2 class="sxT sm">Predict the trap</h2><div class="sxSrc">Read questions 1–5 on page 1. Which trap do you expect? Write the word in the box.</div>${trG}`);
+    if(c&&!z.on&&(c.on||c.t>(z.t||0)))return wrap("Audioscript",`Question ${c.c} of 5`,`<h2 class="sxT">🎧 Question ${c.c}</h2>${c.on?`<div class="d2big"><span>Listening…</span><b>🎧</b></div>`:""}<div class="d2tr"><div><b>1</b><span>Underline the words that give the answer.</span></div><div><b>2</b><span>Write A, B or C next to the words where a wrong option is mentioned. Why is it wrong?</span></div></div>`);
+  if(!z.n&&!z.on)return wrap("Listening","Before you listen",`<h2 class="sxT sm">Underline</h2><div class="d2tr"><div><b>Question</b><span>two key words at most: the ones that decide the answer</span></div><div><b>Options</b><span>one word in each: the one that makes it different</span></div></div><div class="sxNote">Questions 1–5 · page 1</div>`);
   if(z.on||pos>0)return wrap("Listening",z.n?`${ord(z.n)} time`:"",`<h2 class="sxT">🎧 Tom and Maya</h2><div class="sxSrc">Two students talk about their project on online learning.</div><div class="d2sbar"><i style="width:${pos/d*100}%"></i></div><div class="d2big"><span>${z.on?"Listening…":"Paused"}</span><b>${mmss(pos)} / ${mmss(d)}</b></div><div class="sxNote">Questions 1–5 · page 1 of your booklet</div>`);
   return `<div class="partS"><div class="mut">${esc(SESS?SESS.title||"":"")}</div><b>Listen + grammar</b><p class="scR">Phones away. Booklet pages 1–3.${z.done?" ":""}</p><div class="tmr" id="ptm">${partClock()}</div></div>`}
- if(p=="a"){const x=saPos(),s=SEG[x.i],r=s[0];return wrap("Speak again",RN[r]+(r<2?(r==0?" · new partner":" · another partner"):""),`<h2 class="sxT sm">${rQ(r)?esc(rQ(r)):r==2?"Say your best sentence to the class":"Count your reasons again"}</h2>
+ if(p=="a"){const x=saPos(),s=SEG[x.i],r=s[0];return wrap("Speaking",RN[r]+" · "+rSub(r),`<h2 class="sxT sm">${rQ(r)?esc(rQ(r)):r==0?"Questions 3–8 (page 3)":"Write your best sentence on page 4"}</h2>
 <div class="d2big${x.stop?" stop":""}"><span>${x.stop?"Stop. Look at your teacher.":x.end?"Time is up":esc(s[1])}</span><b>${x.stop||x.end?"":mmss(x.left)}</b></div>
-${r<2&&!x.stop?`<div class="sxNote">Your partner ticks the card on page 4, then tells you what you used.</div>`:r==3?`<div class="sxNote">Page 1 → page 4: did you give more reasons this time?</div>`:""}`)}
+${x.stop?"":r==0?`<div class="sxNote">Answer aloud in two sentences: an opening + your reason.</div>`:r<3?`<div class="sxNote">Your partner listens, then tells you which openings and phrases from page 4 you used.</div>`:`<div class="sxNote">Write your best sentence at the bottom of page 4.</div>`}`)}
  if(p=="h")return `<div class="partS"><div class="mut">${esc(SESS?SESS.title||"":"")}</div><b>Finish</b><p class="scQ">${wStop("h")?"Stop typing. Thank you!":"On your phone: your best sentence with a question inside a sentence."}</p><p class="scR">Then tell your teacher how the lesson was.</p><div class="tmr" id="ptm">${partClock()}</div></div>`;
  const t=TABS[PI(p)]||["","Lesson"];return `<div class="partS"><b>${t[1]}</b><div class="tmr" id="ptm">${partClock()}</div></div>`}
 
@@ -758,7 +770,7 @@ const vzNow=()=>LIVE&&window.CLS?CLS.now():Date.now();
 let DZ=null,VZDK=null,VZD="";// demo state (no live lesson); what the student is typing now
 let VZAU=true;try{VZAU=localStorage.getItem("b2_auto")!="0"}catch(e){}
 // auto mode (on at first): the teacher presses Start; then answers, next words and "On paper" follow by themselves, in ms
-// "e" (the 4 hardest words on the screen) stays 3 minutes, so you can go over them; then Speak first opens
+// "e" (the 4 hardest words on the screen) stays 3 minutes, so you can go over them; then the listening opens
 const VZAUT={r:7000,t:10000,tr:30000,e:180000};let vzRan=false;
 let vzPh="",vzPhAt=0,vzKT=0;
 function vzSt(){return LIVE?(SESS&&SESS.vz)||{ph:"l"}:(DZ||{ph:"l",r:1})}
@@ -798,7 +810,7 @@ function vzTick(){const z=vzSt(),k=[LIVE?curPart():"",z.r||0,z.i,z.ph,z.ti,z.rv]
  if(VZAU&&(LT?SESS&&curPart()=="v":!LIVE&&role=="T"&&z.ph!="l")){const w=VZAUT[z.ph=="t"&&z.rv?"tr":z.ph];if(w&&Date.now()-vzPhAt>w){vzPhAt=Date.now()+60000;
   if(z.ph=="r"){const end=z.i>=VZ.length-1;if(end)vzRan=true;vzGo(end?VZEND:"next")}
   else if(z.ph=="t"){vzRan=true;vzGo(!z.rv?"tr":z.ti<z.t.length-1?"tn":"e")}
-  else if(z.ph=="e"&&LT&&vzRan){vzRan=false;toPart("s")}
+  else if(z.ph=="e"&&LT&&vzRan){vzRan=false;toPart("l")}
   return}}
  if(z.ph!="q")return;const l=vzLeft(z),t=$("vzT"),bar=$("vzBar");if(t)t.textContent=Math.ceil(l/1000);if(bar)bar.style.width=l/VZLIM*100+"%";
  if(role=="S"&&!SCR&&l<=0&&VZD.trim())vzSubmit();
@@ -830,7 +842,7 @@ function tVocab(){const z=vzSt(),pl=vzPlayers(),n=VZ.length;let btn,body;
   body=`${vzHd(z)}<div class="vzqq">${vzGap(z.i,1)}</div><p>${VZ[z.i][3]}</p><p><b>${d.ok} of ${d.n}</b> knew it.${d.w.length?` Other answers: ${d.w.map(x=>`${esc(x[0])} ×${x[1]}`).join(", ")}`:""}</p>`}
  else if(z.ph=="t"){const i=z.t[z.ti],last=z.ti>=z.t.length-1;btn=`<button class="btn g" data-vzg="tp" ${z.ti?"":"disabled"}>◀</button><button class="btn g" data-vzg="tr">${z.rv?"Hide word":"Show word"}</button><button class="btn" data-vzg="${last?"e":"tn"}">${last?"Finish quiz":"Next ▶"}</button>`;
   body=`${vzHd(z)}${vzTalk(i,z.rv)}<p class="mut">About 40 seconds for each word. ${vzStat(pl,i).ok} of ${pl.length} knew it.</p>`}
- else if(z.ph=="e"){btn=`<button class="btn g" data-vzg="start">Start again</button>`;body=`<h2>Quiz finished</h2><p class="mut">The big screen shows the ${VZT} hardest words: go over them now (press a word above to see what students typed). Speak first opens by itself after 3 minutes while Auto is on, or press the black Next button.</p>`}
+ else if(z.ph=="e"){btn=`<button class="btn g" data-vzg="start">Start again</button>`;body=`<h2>Quiz finished</h2><p class="mut">The big screen shows the ${VZT} hardest words: go over them now (press a word above to see what students typed). The listening opens by itself after 3 minutes while Auto is on (no sound yet), or press the black Next button.</p>`}
  else{btn=`<button class="btn" data-vzg="start">▶ Start quiz</button>`;body=`<p>Students read a new sentence and <b>type the word from memory</b>. They see the first letters and the meaning. The quiz waits for you: press <b>Start quiz</b> when everyone is ready.</p>`}
  const st=z.ph=="l"?"":`<div class="card"><h2>Words students know</h2>${[...Array(z.ph=="q"?z.i:z.i+1).keys()].map(i=>[i,vzStat(pl,i)]).sort((a,b)=>a[1].ok-b[1].ok).map(([i,d])=>`<button class="dr vzr ${T.vw===i?"on":""}" data-vw="${i}"><span>${esc(VZ[i][0])}</span><span class="bar"><div style="width:${d.n?d.ok/d.n*100:0}%"></div></span><b>${d.ok}/${d.n}</b></button>`).join("")||`<p class="mut">After the first word, results appear here.</p>`}</div>
 <div class="card"><h2>Students</h2>${pl.map(p=>[p,VZ.filter((x,i)=>vzOK(i,p.a[i])==2).length]).sort((a,b)=>a[1]-b[1]).map(([p,c])=>`<button class="fxa vsu" data-vsu="${esc(p.k)}"><b>${esc(p.n)}</b> ${c} / ${z.ph=="q"?z.i:z.i+1}</button>${T.vsu==p.k?`<div class="vwh">${VZ.map((x,i)=>i).filter(i=>i<(z.ph=="q"?z.i:z.i+1)&&vzOK(i,p.a[i])<2).map(i=>{const t=vzTy(i,p.a[i]);return `<div class="${t[0]}"><span>${esc(VZ[i][2][0])} · ${t[2]}</span><b>${esc(t[1])}</b></div>`}).join("")||`<p class="mut">No mistakes.</p>`}</div>`:""}`).join("")||`<p class="mut">No students yet.</p>`}</div>`;
