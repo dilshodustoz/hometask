@@ -1,7 +1,7 @@
 {"weeks":[["Education","🎓"],["Technology","💻"],["Environment","🌿"],["Health","🩺"],["Work","💼"],["Cities","🏙️"],["Media","📰"],["Science","🔬"]],
 "lessons":[
  {"n":"Day 1","id":"l01a","pilot":true,"start":"w","names":["Write","Quiz","On paper","Write again","Finish"],"parts":[10,15,65,20,10],"title":"Online learning: reading and writing","deep":"Reading + Writing","ready":true,"grammar":"Whether … depends on … / …, which allows …"},
- {"n":"Day 2","id":"l02a","pilot":true,"start":"v","names":["Quiz","Speak first","Listen + grammar","Speak again","Finish"],"parts":[15,12,58,25,10],"title":"Online learning: listening and speaking","deep":"Listening + Speaking","ready":true,"grammar":"Questions inside a sentence (it depends on how / whether …)"},
+ {"n":"Day 2","id":"l02a","pilot":true,"start":"v","names":["Quiz","Speak first","Listen + grammar","Speak again","Finish"],"parts":[15,12,63,22,8],"title":"Online learning: listening and speaking","deep":"Listening + Speaking","ready":true,"grammar":"Questions inside a sentence (it depends on how / whether …)"},
  {"n":1,"w":1,"id":"l01","parts":[10,20,45,10,10,15],"title":"Online learning","deep":"Reading","ready":true,"grammar":"Noun clauses: What… / Whether… / It is … that…"},
  {"n":2,"w":1,"id":"l02","title":"University vs vocational","deep":"Writing","ready":false},
  {"n":3,"w":1,"id":"l03","title":"Children and discipline","deep":"Listening + Speaking","ready":false}
