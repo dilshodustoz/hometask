@@ -301,12 +301,12 @@ const W=[
 const SO={"I'm not entirely sure whether":"it is unclear whether","get sidetracked":"become distracted","hardly anyone":"very few people","pile up":"accumulate","tech-savvy":"skilled at using technology","it comes down to":"it depends mainly on"};
 
 // speaking questions (booklet pages 1 and 4)
-const WQ=["Can computer games help people develop skills?","Why do some people have better memory than others?","Are good teachers always popular among students?","How does technology help with time management?","Do people read more nowadays?","Why do people want to be popular?"];
+const WQ=["Will online courses ever replace universities?","Why do students give up online courses before the end?","Can computer games help people develop skills?","Why do some people have better memory than others?","Are good teachers always popular among students?","How does technology help with time management?","Do people read more nowadays?","Why do people want to be popular?"];
 const SQ1="Why do students give up online courses before the end?",SQ1F="What could universities do to stop this?",SQ2="Will online courses ever replace universities?";
 // model answers (teacher answer key): read one aloud after each round
-const MOD=[["Round 1",`I think it largely comes down to self-discipline. At home it's easy to get sidetracked, and when nobody checks your progress, the work just piles up. Students who fall behind for one week often feel they can't catch up. Honestly, I'm not entirely sure whether money is the main reason, because hardly anyone in my group complains about the price.`],
+const MOD=[["Question 2",`I think it largely comes down to self-discipline. At home it's easy to get sidetracked, and when nobody checks your progress, the work just piles up. Students who fall behind for one week often feel they can't catch up. Honestly, I'm not entirely sure whether money is the main reason, because hardly anyone in my group complains about the price.`],
 ["Follow-up",`Universities could give students a fixed routine, for example a weekly deadline and a short live lesson, so that they learn from their peers and stay motivated.`],
-["Round 2",`I don't think so. Flexibility is the main selling point of online courses, but it largely depends on what you study: doctors and engineers need hands-on practice. There's little evidence that online students learn less, but whether they learn as well in every subject still needs further research. I think universities will strike a balance between the two.`]];
+["Question 1",`I don't think so. Flexibility is the main selling point of online courses, but it largely depends on what you study: doctors and engineers need hands-on practice. There's little evidence that online students learn less, but whether they learn as well in every subject still needs further research. I think universities will strike a balance between the two.`]];
 
 // listening: Tom and Maya (the same recording as Lesson 1, Phonon voices), questions on paper p.1
 const AUD="lesson1_part3.mp3";
@@ -354,12 +354,12 @@ const GK=[["A. The 8 speaking questions inside a sentence (other openings are fi
 const LSTEPS=[["Underline: model question 1 on the board, students do 2–5 and compare",5],["▶ Listen once",3],["Compare answers in pairs",2],["▶ Listen again",3],["You give the answers",3],["Hand out the audioscript sheet. For each question play its clip: students underline the answer, write A/B/C where a wrong option is mentioned, say why it is wrong",15],["Grammar: explain the rule box and the four openings (p.2)",6],["Grammar A (the 8 speaking questions) and B; check aloud",14]];
 
 // Speaking runs by itself: [round, what happens, seconds]. Round 3 = partners hear their ticks.
-const RN=["Warm-up","Round 1","Round 2","Your ticks"];
-const SEG=[[0,"Student A asks questions 3, 4, 5",180],[0,"Student B asks questions 6, 7, 8",180],[1,"Find partner 2",60],[1,"Student A speaks",120],[1,"Student B speaks",120],[1,"Tell your partner one good sentence you heard",60],
-[2,"Find partner 3",60],[2,"Student A speaks",120],[2,"Student B speaks",120],[2,"Tell your partner one good sentence you heard",60],[3,"Tell each partner which words they used",120]];
+const RN=["Partner 1","Partner 2","Partner 3","Your ticks"];
+const SEG=[[0,"Student A asks questions 1–4",240],[0,"Student B asks questions 5–8",240],[1,"Find partner 2",60],[1,"Student A asks any questions",120],[1,"Student B asks any questions",120],
+[2,"Find partner 3",60],[2,"Student A asks any questions",120],[2,"Student B asks any questions",120],[3,"Tell each partner which words they used",120]];
 const SEGAT=SEG.reduce((a,s,i)=>a.concat([a[i]+s[2]]),[0]);
-const rQ=r=>r==1?SQ1:r==2?SQ2:"";
-const rSub=r=>r==0?"partner 1 · questions on page 4":r==1?"partner 2":r==2?"partner 3":"page 4";
+const rQ=r=>"";
+const rSub=r=>r<3?"questions on page 4":"page 4";
 
 const LKEY="b2d2a_live";let L={i:0};
 const setL=()=>{};
@@ -414,7 +414,7 @@ function saPos(){let o0,i0=0;const sr=LIVE?SESS&&SESS.sr:T.sr;
  let i=SEG.findIndex((s,j)=>el<SEGAT[j+1]);const end=i<0;if(end)i=SEG.length-1;
  return{i,end,left:end?0:SEGAT[i+1]-el,stop:!!st}}
 function saGo(i){const o={i,at:LIVE?firebase.database.ServerValue.TIMESTAMP:Date.now()};if(LIVE){if(LT)CLS.db.ref("sessions/"+SID).update({sr:o,stp:Object.assign({},SESS&&SESS.stp||{},{a:null})})}else{T.sr=o;saveT();draw()}}
-const segBox=(x,big)=>{const s=SEG[x.i],r=s[0];return `<div class="d2seg${big?" big":""}"><div class="qk">${RN[r]} · ${rSub(r)}</div>${rQ(r)?`<div class="wq">${esc(rQ(r))}</div>`:r==0?`<div class="mut">${WQ.map((q,i)=>`${i+3}. ${esc(q)}`).join("<br>")}</div>`:""}
+const segBox=(x,big)=>{const s=SEG[x.i],r=s[0];return `<div class="d2seg${big?" big":""}"><div class="qk">${RN[r]} · ${rSub(r)}</div>${rQ(r)?`<div class="wq">${esc(rQ(r))}</div>`:r<3?`<div class="mut">${WQ.map((q,i)=>`${i+1}. ${esc(q)}`).join("<br>")}</div>`:""}
 <div class="d2now"><b>${x.stop?"Stop":x.end?"Time is up":esc(s[1])}</b><span data-sal="1">${x.stop||x.end?"":mmss(x.left)}</span></div>${!x.end&&x.i<SEG.length-1&&!x.stop?`<div class="mut">Next: ${esc(SEG[x.i+1][1])}${SEG[x.i+1][0]!=r?` (${RN[SEG[x.i+1][0]]})`:""}</div>`:""}</div>`};
 
 // ---------- listening audio: it plays on the teacher's computer; the big screen shows where it is ----------
@@ -484,7 +484,7 @@ function again(){const x=saPos();return `<div class="card">${segBox(x,1)}${stopS
 function tAgain(){const x=saPos();return `<div class="card"><div class="row" style="justify-content:space-between;margin:0 0 6px"><div class="qk" style="margin:0">Speaking · runs by itself</div>${LIVE?`<button class="btn g sm" id="pFull">🖥 Big screen</button>`:""}</div>${segBox(x)}
 ${stopB("a")}<h3>The steps</h3><div class="d2tl">${SEG.map((s,i)=>`<button class="${i==x.i&&!x.end?"on":i<x.i||x.end?"done":""}" data-sag="${i}"><span>${RN[s[0]]}</span>${esc(s[1])}<i>${s[2]/60} min</i></button>`).join("")}</div>
 <p class="mut">The big screen and the phones follow the timer. Press a step to jump there (it starts again from that step).</p></div>
-<div class="card"><h2>Model answers <span class="mut">· read one aloud after each round</span></h2>${[0,2].map(i=>`<h3>${MOD[i][0]}</h3><p>${esc(MOD[i][1])}</p><button class="btn g sm" data-mod="${i}">📺 Show on screen</button>`).join("")}</div>`}
+<div class="card"><h2>Model answers <span class="mut">· only if you need one</span></h2>${[0,2].map(i=>`<h3>${MOD[i][0]}</h3><p>${esc(MOD[i][1])}</p><button class="btn g sm" data-mod="${i}">📺 Show on screen</button>`).join("")}</div>`}
 
 // ---------- 5. Finish ----------
 function finish(){const c=eqChk(S.bs),lock=wStop("h"),my=vzMine(S),q=VZ.filter((x,i)=>vzOK(i,my[i])==2).length;
@@ -573,7 +573,7 @@ ${wStop("s")?`<div class="d2big stop"><span>Stop. Look at your teacher.</span></
   if(!z.n&&!z.on)return wrap("Listening","Before you listen",`<h2 class="sxT sm">Underline</h2><div class="d2tr"><div><b>Question</b><span>two key words at most: the ones that decide the answer</span></div><div><b>Options</b><span>one word in each: the one that makes it different</span></div></div><div class="sxNote">Questions 1–5 · page 1</div>`);
   if(z.on||pos>0)return wrap("Listening",z.n?`${ord(z.n)} time`:"",`<h2 class="sxT">🎧 Tom and Maya</h2><div class="sxSrc">Two students talk about their project on online learning.</div><div class="d2sbar"><i style="width:${pos/d*100}%"></i></div><div class="d2big"><span>${z.on?"Listening…":"Paused"}</span><b>${mmss(pos)} / ${mmss(d)}</b></div><div class="sxNote">Questions 1–5 · page 1 of your booklet</div>`);
   return `<div class="partS"><div class="mut">${esc(SESS?SESS.title||"":"")}</div><b>Listen + grammar</b><p class="scR">Phones away. Booklet pages 1–3.${z.done?" ":""}</p><div class="tmr" id="ptm">${partClock()}</div></div>`}
- if(p=="a"){const x=saPos(),s=SEG[x.i],r=s[0];return wrap("Speaking",RN[r]+" · "+rSub(r),`<h2 class="sxT sm">${rQ(r)?esc(rQ(r)):r==0?"Questions 3–8 (page 4)":"Tell each partner which words they used"}</h2>
+ if(p=="a"){const x=saPos(),s=SEG[x.i],r=s[0];return wrap("Speaking",RN[r]+" · "+rSub(r),`<h2 class="sxT sm">${rQ(r)?esc(rQ(r)):r<3?(r==0?"A asks 1–4 · B asks 5–8":"Any questions, any order"):"Tell each partner which words they used"}</h2>
 <div class="d2big${x.stop?" stop":""}"><span>${x.stop?"Stop. Look at your teacher.":x.end?"Time is up":esc(s[1])}</span><b>${x.stop||x.end?"":mmss(x.left)}</b></div>
 ${x.stop?"":r==0?`<div class="sxNote">Answer aloud in two sentences: an opening + your reason. Your partner ticks the words you use (page 4).</div>`:r<3?`<div class="sxNote">Your partner listens and ticks each word you use (page 4).</div>`:`<div class="sxNote">Look at your three cards on page 4.</div>`}`)}
  if(p=="h")return `<div class="partS"><div class="mut">${esc(SESS?SESS.title||"":"")}</div><b>Finish</b><p class="scQ">${wStop("h")?"Stop typing. Thank you!":"On your phone: your best sentence with a question inside a sentence."}</p><p class="scR">Then tell your teacher how the lesson was.</p><div class="tmr" id="ptm">${partClock()}</div></div>`;
