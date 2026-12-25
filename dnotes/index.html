@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>DNotes</title>
+<meta name="claude:search" content="A note and PDF annotation app for iPad and other tablets, in Uzbek. Open PDF files or pictures or start a blank notebook, write with a stylus with pressure, highlight, erase, draw shapes, type text and cover answers. Two documents stand side by side and a present mode shows only one of them. Folders, a round tool menu, page thumbnails and PDF export; similar to GoodNotes or Notability.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="app.css">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DNotes">
+<style>.site-note{position:fixed;z-index:99;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:min(560px,90vw);padding:12px 18px;border:0;border-radius:14px;background:#18181B;color:#fff;font:15px/1.4 system-ui;text-align:left;box-shadow:0 6px 24px #0005}</style>
+<script type="module" src="pages.js"></script>
+</head>
+<body>
+<main id="home">
+  <header>
+    <h1>DNotes</h1><img class="logo day" src="brand-logo-gorizontal-qora.png" alt="Dilshod Ustoz"><img class="logo night" src="brand-logo-gorizontal-oq.png" alt="">
+    <span class="grow"></span><button class="cloud" id="cloud1"></button><button class="ib" data-do="settings" aria-label="Sozlamalar"></button>
+  </header>
+  <section class="new">
+    <button class="big" data-do="open"><i></i><b>Fayl ochish</b><small>PDF yoki rasm</small></button>
+    <button data-do="blank"><i></i><b>Toza daftar</b></button>
+    <button data-do="folder"><i></i><b>Yangi papka</b></button>
+  </section>
+  <nav id="crumbs" aria-label="Papkalar"></nav>
+  <div id="shelf" aria-live="polite"></div>
+</main>
+<main id="desk" hidden>
+  <header id="bar">
+    <button class="ib" data-do="home" aria-label="Bosh sahifa"></button><button class="ib" data-do="side" aria-label="Sahifalar"></button>
+    <button class="ib" data-do="undo" aria-label="Bekor qilish"></button><button class="ib" data-do="redo" aria-label="Qaytarish"></button>
+    <button id="title" data-do="rename"></button>
+    <button class="cloud" id="cloud2"></button>
+    <button id="count" data-do="goto" aria-label="Sahifaga o'tish"></button>
+    <button class="ib" data-do="split" aria-label="Yonma-yon"></button><button class="ib" data-do="export" aria-label="PDF saqlash"></button><button class="ib" data-do="settings" aria-label="Sozlamalar"></button>
+    <button id="show" data-do="present"><i></i><span>Taqdimot</span></button>
+  </header>
+  <div id="work">
+    <aside id="thumbs" hidden></aside>
+    <div id="halves">
+      <section class="half" id="L"><h2><i></i><b>O'quvchilar ko'radi</b><span></span></h2><div class="pane"></div></section>
+      <div id="grip" role="separator" aria-orientation="vertical" aria-label="Ikki qism chegarasi"></div>
+      <section class="half" id="R"><h2><i></i><b>Faqat men</b><span></span><button class="ib" data-do="swap" aria-label="O'rnini almashtirish"></button><button class="ib" data-do="unsplit" aria-label="Yopish"></button></h2><div class="pane"></div></section>
+    </div>
+  </div>
+  <div id="dock"></div><button id="ball" data-do="ball" aria-label="Asboblar halqasi" hidden></button>
+  <button id="end" data-do="endshow" aria-label="Taqdimotni tugatish"></button>
+  <div id="picked" hidden></div>
+</main>
+<div id="ringwrap" hidden><div id="ring" role="dialog" aria-label="Asboblar"></div></div>
+<dialog id="box"></dialog>
+<div id="menu" hidden></div>
+<div id="toast" role="status" hidden></div>
+<input type="file" id="pick" multiple accept="application/pdf,.pdf,image/*" hidden>
+<input type="color" id="anycolor" tabindex="-1" aria-hidden="true">
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
