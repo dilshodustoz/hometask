@@ -92,7 +92,59 @@
   document.addEventListener("visibilitychange", () => { if (document.hidden && R && (R.phase === "new" || R.phase === "retry")) leaves++; });
   document.addEventListener("paste", e => { if (e.target && (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT")) { e.preventDefault(); pastes++; save(); modal("Pasting does not work", "Write the sentence yourself."); } });
 
-  function save() { if (R && (R.phase === "new" || R.phase === "retry")) lsSet({ phase: R.phase, ans: ans, pastes: pastes, leaves: leaves }); progress(); }
+  function save() { if (R && (R.phase === "new" || R.phase === "retry")) { lsSet({ phase: R.phase, ans: ans, pastes: pastes, leaves: leaves }); dirty = true; } progress(); }
+
+  // ⏰ Avtomatik topshirish (25.12, Dilshod): Submit bosilmasa ham muddatda ishlangan qismi topshiriladi.
+  // 1) Ishlangan joy har 30 soniyada (va sahifadan chiqilganda) serverga qoralama bo'lib yoziladi -> muddat o'tgach server o'zi topshiradi.
+  // 2) Sahifa ochiq turganda muddat kelsa, sahifaning o'zi hozirgi holatni yuboradi.
+  let dirty = false, autoSent = false, skew = 0;
+  // v3 o'yin: jami kartalar = navbatdagi asosiy kartalar (mashq_oyin.js dagi BASE bilan bir xil hisob)
+  function baseN(M) {
+    if (Array.isArray(M.order) && M.order.length) return M.order.length + M.order.filter(q => /^Cm\d+$/.test(q)).length;
+    return (M.B || []).length + 2 * (M.A || []).length + 2 * (M.C || []).length + (M.D || []).length;
+  }
+  function workDone() {   // {d: ishlangan, n: jami, st?}
+    const M = R.me;
+    if (M.v === 3) {
+      const G = ans.og3 || {}, F = G.first || {}, ids = Object.keys(F), n = Math.max(baseN(M), ids.length), first = ids.filter(k => F[k]).length;
+      if (ans.st) return { d: n, n: n, st: ans.st };
+      return { d: ids.length, n: n, st: { v: 3, n: n, first: first, pct: Math.round(100 * first / Math.max(1, n)), miss: G.miss || {}, done: ids.length } };
+    }
+    const tot = M.A.length + M.B.length + M.C.length + M.D.length;
+    const d = M.A.filter((x, i) => (ans.A[i] || "").trim() && (ans.A[i] || "").trim() !== x.s).length + ["B", "C", "D"].reduce((s, k) => s + M[k].filter((_, i) => ans[k][i] !== "" && ans[k][i] != null).length, 0);
+    return { d: d, n: tot };
+  }
+  function bodyNew(extra) {
+    const M = R.me, w = workDone();
+    const b = Object.assign({ skill: "writing", mq: 1, t: TID, k: KEY, A: M.A.map((x, i) => ans.A[i] != null ? ans.A[i] : x.s), B: ans.B, C: ans.C, D: ans.D, minutes: Math.ceil(active / 60), pastes: pastes, leaves: leaves }, extra || {});
+    if (w.st) b.st = w.st;
+    return { b: b, w: w };
+  }
+  function pushDraft(beacon) {
+    if (!R || R.phase !== "new" || R.closed || autoSent || !dirty || busy) return;
+    const x = bodyNew({ mq: "draft" }); if (!x.w.d) return;
+    dirty = false;
+    try { fetch(API, { method: "POST", body: JSON.stringify(x.b), headers: { "Content-Type": "text/plain;charset=utf-8" }, keepalive: !!beacon }).catch(() => { dirty = true; }); } catch (e) { dirty = true; }
+  }
+  setInterval(() => pushDraft(false), 30000);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pushDraft(true); });
+  window.addEventListener("pagehide", () => pushDraft(true));
+  function autoSubmit() {
+    if (!R || R.phase !== "new" || autoSent || busy) return;
+    autoSent = true; R.closed = true;
+    const x = bodyNew({ auto: 1 });
+    const og = document.getElementById("og");
+    if (og) { og.className = "hide"; og.innerHTML = ""; document.documentElement.classList.remove("og-lock"); }
+    if (!x.w.d) { render(); return; }   // hech narsa ishlanmagan
+    busy = true;
+    post(x.b).then(r => {
+      busy = false;
+      if (!r.ok) { render(); modal("⏰ Time is up", esc(r.error || "The deadline has passed.")); return; }
+      try { localStorage.removeItem(LS); } catch (e) {}
+      load(`⏰ <b>Time is up.</b> Your work was submitted automatically: ${x.w.d} / ${x.w.n} done.` + (x.b.st ? ` Correct on the first try: <b>${x.b.st.pct}%</b>.` : ""));
+    }).catch(() => { busy = false; render(); modal("⏰ Time is up", "Internet error. Your answers are saved on this device and on the server; they will be submitted automatically."); });
+  }
+  setInterval(() => { if (R && R.due && R.phase === "new" && !autoSent && Date.now() + skew >= Date.parse(R.due)) autoSubmit(); }, 5000);
   function progress() {
     if (!R) return;
     const M = R.me;
@@ -134,7 +186,7 @@
       out.push(`<div class="intro"><b>${esc(R.name)}, this practice is made from your own mistakes.</b> The mistakes you made most often in your last essays: <b>${esc(M.focus.join(", ") || "grammar")}</b>.<ol>
         <li><b>A.</b> Fix the mistake: the wrong part has a red line. Find the correct form yourself and write the sentence again.</li>
         <li><b>B.</b> Read the rule and choose the correct answer.</li><li><b>C.</b> Words you got wrong.</li><li><b>D.</b> Reading: find the synonym.</li></ol>
-        <div style="margin-top:6px">B, C and D are checked at once. Your teacher checks part A, then you fix the wrong sentences a second time. Your answers are saved on this device.</div></div>`);
+        <div style="margin-top:6px">B, C and D are checked at once. Your teacher checks part A, then you fix the wrong sentences a second time. Your answers are saved as you work, and at the deadline whatever you have done is submitted automatically.</div></div>`);
     } else if (ph === "wait1" || ph === "wait2") {
       out.push(`<div class="banner wait">⏳ <b>${ph === "wait1" ? "Submitted." : "2nd try sent."}</b> Your teacher is checking your part A sentences. When the feedback is ready, you will get a message in your cabinet.</div>`);
     } else if (ph === "retry") {
@@ -243,7 +295,10 @@
       const st = lsGet();
       if (st && st.phase === r.phase) { ans = Object.assign(ans, st.ans || {}); pastes = st.pastes || 0; leaves = st.leaves || 0; }
       document.title = r.title;
+      skew = r.now ? Date.parse(r.now) - Date.now() : 0;
+      dirty = !!st;   // qurilmadagi ishlangan joy serverda yo'q bo'lishi mumkin
       render();
+      if (r.phase === "new" && r.closed && st && st.phase === "new" && !msg) { autoSubmit(); return; }   // muddat o'tgan, lekin qurilmada ishlangan qism bor
       if (oyinOn() && !msg) oyin();
       if (msg) modal("Yuborildi ✅", msg);
     }).catch(() => { $("who").textContent = "⛔ Internet error"; $("main").innerHTML = `<div class="banner re">Please reload the page.</div>`; });
