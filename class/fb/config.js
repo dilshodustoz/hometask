@@ -80,7 +80,7 @@ window.RT_BASE = "https://lc-server.ielts-lms.workers.dev";
     if (!isObj(v)) return v;
     const ks = Object.keys(v); let max = -1, allInt = ks.length > 0;
     for (const k of ks) { if (!/^(0|[1-9]\d*)$/.test(k)) { allInt = false; break; } if (+k > max) max = +k; }
-    const o = allInt && max < 2 * ks.length ? new Array(max + 1).fill(null) : {};
+    const o = allInt && max < 2 * ks.length ? [] : {};   // bo'sh joylar "teshik" (Firebase kabi): Object.keys ularni sanamaydi
     for (const k of ks) o[k] = exportArr(v[k]);
     return o;
   }
