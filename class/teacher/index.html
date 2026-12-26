@@ -2647,7 +2647,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
     $("auH").onchange = auSave;
     const bkNow = (btn, tg) => { const b0 = $(btn), t0 = b0.textContent; b0.disabled = true; b0.textContent = "Working…";
       fbBackup(true).catch(() => {}).then(() => api({ admin: "backup_now", tg: tg }))
-        .then(b => { if (!b.ok) throw new Error(b.error); auLoad(); $("setupMsg").textContent = "✅ Backup done: " + b.name + (tg ? (b.tg === true ? ", sent to Telegram" : ", Telegram: " + b.tg) : ""); })
+        .then(b => { if (!b.ok) throw new Error(b.error); auLoad(); $("setupMsg").textContent = b.queued ? "✅ " + b.msg : "✅ Backup done: " + b.name + (tg ? (b.tg === true ? ", sent to Telegram" : ", Telegram: " + b.tg) : ""); if (b.queued) { b0.disabled = false; b0.textContent = t0; } })
         .catch(e => { b0.disabled = false; b0.textContent = t0; $("setupMsg").textContent = "⚠️ " + e.message; }); };
     $("auBk").onclick = () => bkNow("auBk", false);
     $("auBkTg").onclick = () => bkNow("auBkTg", true);
