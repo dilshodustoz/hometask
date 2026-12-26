@@ -1446,7 +1446,9 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
       else localStorage.removeItem(AUTH_BK);   // zaxira (cls_auth_keep) qoladi: keyingi ochilishda undan tiklashga urinamiz
     } catch (e) {}
   });
-  const DEFAULT_API = "https://script.google.com/macros/s/AKfycbyG1ztRvvg2zdwdel1FhDjUytbhkZ0BGjITPkUAo_DNSddF23lbtlVMvbvex6CsG1ZGDw/exec";
+  const DEFAULT_API = "https://lc-server.ielts-lms.workers.dev/";
+  // 4.01.2027 Cloudflare: Firebase admin.api da eski Google manzili qolgan bo'lsa, e'tiborga olinmaydi
+  const apiOf = () => (admin.api && !/script\.google\.com/.test(admin.api)) ? admin.api : DEFAULT_API;
   const STUDENT_URL = "https://dilshodustoz.github.io/hometask/class/";
   let spCur = null;
   let admin = {}, roster = {}, group = null, sid = null, sess = null, live = {}, offS = null, offL = null, tab = "listening", mode = "phone";
@@ -1602,7 +1604,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
   }
   function apNet(body, bg) {
     const done = bg ? () => {} : busyStart(body);
-    return fetch(admin.api || DEFAULT_API, { method: "POST", body: JSON.stringify(Object.assign({ secret: admin.secret }, body)),
+    return fetch(apiOf(), { method: "POST", body: JSON.stringify(Object.assign({ secret: admin.secret }, body)),
       headers: { "Content-Type": "text/plain;charset=utf-8" }, redirect: "follow" }).then(r => r.json())
       .then(r => { done(r && r.ok); return r; }, e => { done(false); throw e; });
   }
@@ -2985,7 +2987,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
       if (b.dataset.card) { stCards([b.dataset.card]); return; }
       if (b.dataset.view) {   // ustoz ko'rinishi: kabinet yangi tabda, kalit manzilning # qismida (serverga ketmaydi, sahifa darhol olib tashlaydi)
         if (!admin.secret) { alert("First test the LC Panel connection in Settings."); return; }
-        const h = new URLSearchParams({ s: admin.secret }); if (admin.api && admin.api !== DEFAULT_API) h.set("api", admin.api);
+        const h = new URLSearchParams({ s: admin.secret }); if (apiOf() !== DEFAULT_API) h.set("api", apiOf());
         window.open("../../kabinet/?tv=" + encodeURIComponent(b.dataset.view) + "#" + h, "_blank");
         return;
       }
@@ -3624,7 +3626,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
     const tpl = JSON.parse(JSON.stringify({ id: T.id, name: T.name, task: T.task, rule: T.rule, order: T.steps.map(st => st.id), steps: steps }));
     const d = new Date(CLS.now()), id = `w_${T.id}_${group}_${d.toISOString().slice(0, 10).replace(/-/g, "")}_${randKey(5)}`;
     const s = { skill: "writing", test: T.id, title: T.name, group: group, chat: CLS.GROUPS[group].chat, state: "wait", created: CLS.TS, minutes: 0,
-      prompt: prompt, tpl: tpl, open: open, focus: picked[0], tries: Math.max(1, Math.min(10, parseInt($("wTries").value, 10) || 3)), api: admin.api || DEFAULT_API };
+      prompt: prompt, tpl: tpl, open: open, focus: picked[0], tries: Math.max(1, Math.min(10, parseInt($("wTries").value, 10) || 3)), api: apiOf() };
     if (wImg) s.img = wImg;
     $("wMsg").textContent = "Opening…";
     wBankEnsure(T, prompt).catch(e => { $("wMsg").textContent = "⚠️ The model was not saved to the bank (" + e.message + "), opening the class without a model…"; return ""; })
