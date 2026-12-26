@@ -838,6 +838,9 @@
   window.addEventListener("appinstalled", () => $("a2hs").classList.add("hide"));
   // ---------- Telefon bildirishnomalari (push) ----------
   // Android/noutbuk: Chrome, Edge, Firefox. iPhone/iPad: faqat bosh ekranga qo'shilgan ilovada (iOS 16.4+).
+  // 26.12: server Cloudflare bo'lsa o'z Web Push (wp-sw.js, doira ./wp/, Firebase kerak emas). Firebase bilan yoqilgan qurilmalar
+  // keyingi ochilishda o'zi o'tadi (ruxsat bor, tugma shart emas; eski token serverdan o'chiriladi, Firebase obunasi tegilmaydi).
+  // Server Google bo'lsa yoki kalit kelmasa — avvalgidek Firebase (FCM).
   const PUSH_OK = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
   const lsG = k => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
   const lsS = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} };
@@ -876,6 +879,54 @@
       .then(() => pushToken1().then(x => x[0]))
       .catch(e2 => { throw e2 || e1; }));
   }
+  // --- o'z Web Push (Cloudflare) ---
+  const WP_API = !/script\.google\.com\//.test(API || "");
+  let wpKeyP = null;
+  function wpKey() {   // serverning ochiq kaliti; internet uzilsa oxirgi ma'lum kalit
+    if (!WP_API || !PUSH_OK) return Promise.resolve("");
+    if (!wpKeyP) wpKeyP = fetch(API + (API.indexOf("?") < 0 ? "?" : "&") + "action=vapid").then(r => r.json().then(j => {
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const k = j && j.ok && /^[A-Za-z0-9_-]{80,100}$/.test(j.key || "") ? j.key : "";
+      lsS("kab_vapid", k); return k;
+    })).catch(() => lsG("kab_vapid"));
+    return wpKeyP;
+  }
+  const u8 = s => { const b = atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), o = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) o[i] = b.charCodeAt(i); return o; };
+  const b64u = buf => { const a = new Uint8Array(buf); let s = ""; for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+  function wpReg() {   // obuna faol service worker'ni talab qiladi
+    return navigator.serviceWorker.register("wp-sw.js", { scope: "./wp/" }).then(reg => reg.active ? reg : new Promise((ok, no) => {
+      const w = reg.installing || reg.waiting;
+      if (!w) return ok(reg);
+      const tm = setTimeout(() => no(new Error("Service worker did not start")), 15000);
+      const ch = () => { if (w.state === "activated") { clearTimeout(tm); ok(reg); } else if (w.state === "redundant") { clearTimeout(tm); no(new Error("Service worker failed")); } };
+      w.addEventListener("statechange", ch); ch();
+    }));
+  }
+  function wpSub(key, fresh) {   // shu kalit bilan obuna bo'lsa o'shani, bo'lmasa yangisini
+    return wpReg().then(reg => reg.pushManager.getSubscription().then(s => {
+      const sk = !s ? "" : s.options && s.options.applicationServerKey ? b64u(s.options.applicationServerKey) : lsG("kab_push_key");
+      if (s && !fresh && sk === key) return s;
+      return (s ? s.unsubscribe().catch(() => {}) : Promise.resolve()).then(() => reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: u8(key) }));
+    }));
+  }
+  // Ba'zi Android'larda birinchi urinish "push service error" bilan tushadi: 2 soniyadan keyin yangi obuna bilan bir marta qayta
+  function wpSubR(key) { return wpSub(key).catch(e1 => new Promise(ok => setTimeout(ok, 2000)).then(() => wpSub(key, true)).catch(e2 => { throw e2 || e1; })); }
+  // Qurilma: o'z Web Push {sub, key} yoki Firebase {token}
+  function pushDev() { return wpKey().then(key => key ? wpSubR(key).then(s => ({ sub: s.toJSON(), key })) : pushToken().then(t => ({ token: t }))); }
+  const devId = x => x.sub ? x.sub.endpoint : x.token;
+  function devPost(x, extra) {
+    const b = Object.assign({ cab: "push", on: true, ua: navigator.userAgent.slice(0, 120) }, extra || {}, auth());
+    if (x.sub) { b.sub = x.sub; const old = lsG("kab_push"); if (old && old !== x.sub.endpoint) b.old = old; }   // shu qurilmaning eski yozuvi serverdan o'chadi
+    else b.token = x.token;
+    return post(b);
+  }
+  function devSave(x) { lsS("kab_push", devId(x)); lsS("kab_push_key", x.key || ""); lsS("kab_push_at", String(Date.now())); }
+  let swMsg = false;
+  function swListen() {   // kabinet ochiq turganda bildirishnoma kelsa ro'yxat yangilanadi
+    if (swMsg || !("serviceWorker" in navigator)) return;
+    swMsg = true;
+    navigator.serviceWorker.addEventListener("message", ev => { if (ev.data && ev.data.type === "kab-push" && D) load(false, true).catch(() => {}); });
+  }
   // Chrome bo'lmagan Android brauzerlari (Mi Browser, Yandex, Opera, ...) push'ni ko'pincha ishlata olmaydi
   const ODD_BR = (UA.match(/MiuiBrowser|XiaoMi|YaBrowser|YaApp|OPR\/|Opera|UCBrowser|HeyTapBrowser|VivoBrowser|HuaweiBrowser|Instagram|FBAN|FBAV|Telegram|; wv\)/) || [""])[0];
   function pushErr(e) {
@@ -912,16 +963,20 @@
   function pushInit() {
     if (!PUSH_OK) { pushUI(isIOS ? (STANDALONE ? "na" : "ios") : "na"); if (!isIOS && !isAnd) $("push").classList.add("hide"); return; }
     if (Notification.permission === "denied") { pushUI("denied"); return; }
+    swListen();
     if (Notification.permission === "granted" && lsG("kab_push") && lsG("kab_push_who") === (D && D.k || "")) {
       pushUI("on");
-      // token vaqti-vaqti bilan yangilanadi: o'zgargan bo'lsa serverga qayta yozamiz (kuniga bir marta)
-      if (Date.now() - Number(lsG("kab_push_at") || 0) > 86400000) pushToken().then(t => {
-        if (!t) return;
-        return post(Object.assign({ cab: "push", token: t, on: true, ua: navigator.userAgent.slice(0, 120) }, auth())).then(r => {
-          if (r.ok) { lsS("kab_push", t); lsS("kab_push_at", String(Date.now())); }
-        });
-      }).catch(() => {});
-      else fbReady().catch(() => {});
+      // qurilma yozuvi kuniga bir marta yangilanadi; Firebase qurilmasi Cloudflare serverida o'z Web Push'ga o'tadi (urinish 6 soatda bir)
+      const fcmDev = !/^https:/.test(lsG("kab_push")), due = Date.now() - Number(lsG("kab_push_at") || 0) > 86400000;
+      const move = WP_API && fcmDev && Date.now() - Number(lsG("kab_wp_try") || 0) > 6 * 3600000;
+      if (due || move) {
+        if (move) lsS("kab_wp_try", String(Date.now()));
+        pushDev().then(x => {
+          if (!devId(x)) return;
+          return devPost(x).then(r => { if (r.ok) devSave(x); });
+        }).catch(() => {});
+      }
+      else if (fcmDev) fbReady().catch(() => {});
       return;
     }
     pushUI("off");
@@ -932,15 +987,16 @@
     const b = $("pushOn");
     if (!PUSH_OK) return Promise.resolve(false);
     b.disabled = true; b.textContent = "⏳ Turning on…";
+    wpKey();   // server kaliti ruxsat oynasi turgan paytda kelib tursin
     // ruxsat so'rovi tugma bosilgan zahoti bo'lishi kerak (iPhone talabi)
     return Promise.resolve(Notification.requestPermission()).then(p => {
       if (p !== "granted") { pushUI(p === "denied" ? "denied" : "off"); return false; }
-      return pushToken().then(t => {
-        if (!t) throw new Error("Could not get a device token");
-        return post(Object.assign({ cab: "push", token: t, on: true, test: true, ua: navigator.userAgent.slice(0, 120) }, auth())).then(r => {
+      return pushDev().then(x => {
+        if (!devId(x)) throw new Error("Could not get a device token");
+        return devPost(x, { test: true }).then(r => {
           if (!r.ok) throw new Error(r.error || "Server error");
-          lsS("kab_push", t); lsS("kab_push_who", D && D.k || ""); lsS("kab_push_at", String(Date.now()));
-          setOpen = false; pushUI("on");
+          devSave(x); lsS("kab_push_who", D && D.k || "");
+          setOpen = false; pushUI("on"); swListen();
           toast(r.test ? "✅ Turned on. A test message was sent." : "✅ Turned on. Messages will start arriving once the teacher sets up the server.");
           return true;
         });
@@ -950,16 +1006,18 @@
   $("pushTest").onclick = () => {
     const t = lsG("kab_push"); if (!t) return;
     $("pushTest").disabled = true;
-    post(Object.assign({ cab: "push", token: t, on: true, test: true, ua: navigator.userAgent.slice(0, 120) }, auth()))
+    (WP_API ? pushDev().then(x => devPost(x, { test: true }).then(r => { if (r.ok) devSave(x); return r; }))
+      : post(Object.assign({ cab: "push", token: t, on: true, test: true, ua: navigator.userAgent.slice(0, 120) }, auth())))
       .then(r => toast(!r.ok ? "⚠️ " + (r.error || "error") : r.test ? "📨 Test message sent. It will arrive in a few seconds." : "⚠️ Not sent yet (the server is not set up yet)."))
       .catch(e => toast("⚠️ " + e.message)).finally(() => $("pushTest").disabled = false);
   };
   function pushOff(silent) {
-    const t = lsG("kab_push");
-    lsS("kab_push", ""); lsS("kab_push_who", ""); lsS("kab_push_at", "");
+    const t = lsG("kab_push"), wp = /^https:/.test(t);
+    lsS("kab_push", ""); lsS("kab_push_who", ""); lsS("kab_push_at", ""); lsS("kab_push_key", "");
     if (!t) return Promise.resolve();
-    const p = post(Object.assign({ cab: "push", token: t, on: false }, auth())).catch(() => {});
-    if (fbMsg) fbMsg.deleteToken().catch(() => {});
+    const p = post(Object.assign({ cab: "push", on: false }, wp ? { sub: { endpoint: t } } : { token: t }, auth())).catch(() => {});
+    if (wp) navigator.serviceWorker.getRegistration("./wp/").then(reg => reg && reg.pushManager.getSubscription()).then(x => x && x.unsubscribe()).catch(() => {});
+    else if (fbMsg) fbMsg.deleteToken().catch(() => {});
     if (!silent) { pushUI("off"); toast("🔕 Notifications turned off"); }
     return p;
   }
