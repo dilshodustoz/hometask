@@ -1618,7 +1618,7 @@ async function afterSubmit() {
 (function () {
   const P = new URLSearchParams(location.search), SID = P.get("cls") || "", K = P.get("k") || "";
   if (!SID || !K || typeof renderPassage !== "function") return;
-  const DB = "https://dilshod-ielts-class-default-rtdb.europe-west1.firebasedatabase.app";
+  const DB = "https://lc-server.ielts-lms.workers.dev/rt";   // 4.01.2027: jonli sinf bazasi Cloudflare'da
   const norm = s => String(s || "").replace(/\s+/g, " ").trim();
   const H = {};
   function box() { return document.querySelector("#passage-container .passage-text"); }

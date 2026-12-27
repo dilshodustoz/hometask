@@ -167,7 +167,7 @@ td.m{font-family:var(--f-mono);font-size:.85rem}
 
 <script>
 let DATA=[];
-const API="https://script.google.com/macros/s/AKfycbyG1ztRvvg2zdwdel1FhDjUytbhkZ0BGjITPkUAo_DNSddF23lbtlVMvbvex6CsG1ZGDw/exec";
+const API="https://lc-server.ielts-lms.workers.dev/";
 const QP=new URLSearchParams(location.search);
 let KEY=QP.get("k")||"";const TVIEW=QP.get("tv")==="1";
 try{if(KEY)localStorage.setItem("ad_k",KEY);else KEY=localStorage.getItem("ad_k")||"";}catch(e){}
