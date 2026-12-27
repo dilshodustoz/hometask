@@ -1,5 +1,5 @@
 // Keeps the whole app on the device. A new version is taken in the background and used from the next start.
-const VERSION = 'abf367798b63', FILES = ["app.css", "brand-logo-gorizontal-oq.png", "brand-logo-gorizontal-qora.png", "icon-180.png", "icon-192.png", "icon-512.png", "index.html", "js/app.js", "js/art.js", "js/doc.js", "js/ink.js", "js/pane.js", "js/store.js", "lib/cmaps.json", "lib/fonts.json", "lib/pdf-lib.min.js", "lib/pdf.min.js", "lib/pdf.worker.min.js", "lib/wasm.json", "manifest.json", "pages.js"];
+const VERSION = 'ec1b7b1a9d78', FILES = ["app.css", "brand-logo-gorizontal-oq.png", "brand-logo-gorizontal-qora.png", "icon-180.png", "icon-192.png", "icon-512.png", "index.html", "js/app.js", "js/art.js", "js/doc.js", "js/ink.js", "js/pane.js", "js/store.js", "lib/cmaps.json", "lib/fonts.json", "lib/pdf-lib.min.js", "lib/pdf.min.js", "lib/pdf.worker.min.js", "lib/wasm.json", "manifest.json", "pages.js"];
 const NAME = 'dnotes-app-' + VERSION;
 self.addEventListener('install', e => e.waitUntil((async () => {
   const box = await caches.open(NAME);

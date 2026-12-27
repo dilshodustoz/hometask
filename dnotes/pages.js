@@ -1,5 +1,5 @@
 // Only on the web site (not in the Claude artifact): starts without internet, asks to keep the data, shows how to install.
-const MINE = 'abf367798b63';
+const MINE = 'ec1b7b1a9d78';
 const app = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 const say = (text, ms) => {
   const b = document.createElement('button');

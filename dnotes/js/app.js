@@ -93,9 +93,26 @@ async function shelf(fetch = true) {
   const inside = folders.filter(f => (f.parent || null) === here), list = docs.filter(d => !d.gone && (d.folder && folders.some(f => f.id === d.folder) ? d.folder : null) === here);
   box.append(...inside.map(f => {
     const n = docs.filter(d => !d.gone && d.folder === f.id).length + folders.filter(g => g.parent === f.id).length, c = make('button', { className: 'card', onclick: go(f.id, false) }, make('span', { className: 'face', innerHTML: icon('folder', 48) }), make('b', { textContent: f.name }), make('small', { textContent: `${n} ta` }));
-    return slot('fold', c, b => menu(b, [['edit', 'Nomini o\'zgartirish', async () => { const t = (await ask('Papka nomi', f.name))?.trim(); if (t) { await saveFolder(f, { name: t }); } }], ['folder', 'Ko\'chirish', async () => { const to = await where(f.id); if (to !== undefined) await saveFolder(f, { parent: to }); }], ['trash', 'Papkani o\'chirish', async () => { if (await sure('Papka o\'chirilsinmi?', 'Ichidagi hujjatlar o\'chmaydi, bir pog\'ona yuqoriga chiqadi.', 'O\'chirish')) { for (const d of docs.filter(d => d.folder === f.id)) await change(d, { folder: f.parent || null }); for (const g of folders.filter(g => g.parent === f.id)) { const { id, ...v } = g; await S.set('f_' + id, { ...v, parent: f.parent || null }); } await S.del('f_' + f.id); shelf(); } }, 'red']]));
+    return slot('fold', c, b => menu(b, [['edit', 'Nomini o\'zgartirish', async () => { const t = (await ask('Papka nomi', f.name))?.trim(); if (t) { await saveFolder(f, { name: t }); } }], ['folder', 'Ko\'chirish', async () => { const to = await where(f.id); if (to !== undefined) await saveFolder(f, { parent: to }); }], ['trash', 'Papkani o\'chirish', () => dropFolder(f), 'red']]));
   }), ...list.map(card));
   if (!inside.length && !list.length) box.append(make('div', { className: 'empty' }, make('b', { textContent: here ? 'Papka bo\'sh' : 'Hali hujjat yo\'q' }), here ? 'Yuqoridan fayl oching yoki daftar yarating, u shu papkaga tushadi.' : 'PDF kitob, test yoki rasmni oching va Pencil bilan ustiga yozing.'));
+}
+/** A folder goes with everything in it: its documents into the bin, the folders inside it for good. */
+async function dropFolder(f) {
+  const all = [f];
+  for (const g of all) all.push(...folders.filter(h => h.parent === g.id && !all.includes(h)));
+  const inside = docs.filter(d => !d.gone && all.some(g => g.id === d.folder)), n = all.length - 1;
+  const what = [n && `${n} ta papka`, inside.length && `${inside.length} ta hujjat`].filter(Boolean).join(' va ');
+  if (!await sure(`“${f.name}” o'chirilsinmi?`, what ? `Ichidagi ${what} ham o'chadi.${inside.length ? ' Hujjatlar 30 kun Savatda turadi.' : ''}` : 'Papka bo\'sh.', 'O\'chirish')) return;
+  const now = Date.now();
+  for (const d of inside) await change(d, { gone: now });
+  for (const g of all.reverse()) await S.del('f_' + g.id);
+  await shelf();
+  toast('Papka o\'chirildi', 'Qaytarish', async () => {
+    for (const { id, ...v } of all) await S.set('f_' + id, v);
+    for (const d of inside) await change(d, { gone: null });
+    shelf();
+  });
 }
 const saveFolder = async (f, v) => { const { id, ...d } = f; await S.set('f_' + id, { ...d, ...v }); shelf(); };
 const slot = (c, card, f) => { const b = make('button', { className: 'ib', ariaLabel: 'Amallar', innerHTML: icon('more', 20) }); b.onclick = () => f(b); return make('div', { className: 'slot ' + c }, card, b); };
