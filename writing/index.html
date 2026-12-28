@@ -231,6 +231,11 @@
 
   if (!KEY || !TID || !API) { $("who").textContent = "⛔ Havola noto'g'ri"; show("Havola noto'g'ri", "Kabinetingizdagi tugma orqali qayta kiring."); return; }
   api({ action: "hello", skill: "writing", k: KEY, t: TID }).then(r => {
+    if (r.first) {   // this task opens after a drill (the Band 8 samples)
+      $("who").textContent = r.name || "";
+      show("🔒 One step before writing", `This task opens after you finish and submit this drill:<br><b>${esc(r.first.title)}</b>`, "Open the drill", () => { location.href = "mashq.html?" + new URLSearchParams({ k: KEY, t: r.first.t }); });
+      return;
+    }
     if (!r.ok) { $("who").textContent = "⛔ " + (r.error || "Xato"); show("Kirish mumkin emas", esc(r.error || "Xato")); return; }
     me = r; total = (r.minutes || 40) * 60; left = total;
     $("who").textContent = r.name; $("ttl").textContent = r.title + " · muddat: " + r.deadline;
