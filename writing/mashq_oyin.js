@@ -421,7 +421,7 @@
           : k === "B" && x.type === "Check" ? `<div class="og-chk"><small>💡 From a note you read</small>${mk(String(x.q).replace(/^From an earlier 💡 note:\s*/, ""))}</div>`
           : k === "C" ? ctxBox(x, "") + `<div class="og-ex">${esc(x.q).replace(/_{2,}/, '<span class="og-gap">?</span>')}</div>`
           : x.au ? auHtml(x) + `<div class="og-q">${mk(x.q)}</div>`
-          : cmpOf(x) || ctxBox(x, x.cl || "From the text") + `<div class="og-q">${mk(x.q)}</div>`)
+          : (x.img ? `<img class="og-img" src="${esc(auSrc(x.img))}" alt="">` : "") + (cmpOf(x) || ctxBox(x, x.cl || "From the text") + `<div class="og-q">${mk(x.q)}</div>`))
         : k === "D" ? `<div class="og-q" style="font-size:1.5rem;text-align:center;margin:10px 0 18px">${esc(x.q)} = ?</div>` : `<div class="og-ex">${esc(x.q).replace(/_{2,}/, '<span class="og-gap">?</span>')}</div>`;
       let miss = 0;
       const draw = () => {
