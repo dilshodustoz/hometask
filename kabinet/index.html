@@ -121,6 +121,16 @@
   .sdl li .dl{color:var(--muted);white-space:nowrap;font-size:.78rem}
   .sdl li .st{flex:none;font-size:.95rem}
   .sback{margin-bottom:12px}
+  /* 📅 hafta -> dars (28.12) */
+  .wkh{display:flex;align-items:center;gap:10px;margin:18px 2px 8px}
+  .wkh b{font-size:1.1rem}.wkh .now{background:var(--primary);color:#fff;border-radius:8px;font-size:.72rem;font-weight:700;padding:2px 8px}
+  .wkh .r{margin-left:auto;color:var(--muted);font-size:.82rem;font-weight:600;text-align:right}
+  .wsum{border-radius:12px;padding:10px 14px;margin-bottom:10px;font-weight:700;font-size:.9rem;background:var(--warnbg);color:var(--warn)}
+  .wsum.ok{background:var(--okbg);color:var(--ok)}
+  .lrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:10px}
+  button.lrow{cursor:pointer}
+  .lrow.none{background:none;border-style:dashed}
+  .lrow .g{flex:1;min-width:0}.lrow .go{color:var(--muted);font-size:1.1rem}
   .score{flex:none;text-align:right}.score b{display:block;font:600 1.15rem 'JetBrains Mono',monospace}.score span{color:var(--muted);font-size:.74rem}
   .note{border-left:3px solid var(--line)}.note.new{border-left-color:var(--primary);background:#FFFCFA}
   .note .when{color:var(--muted);font-size:.76rem;margin-bottom:4px}
@@ -458,15 +468,70 @@
   function setRow(x) {   // to'plam kartochkasidagi qisqa qator: vazifa · muddat · holat
     const [ic] = skOf(x), ok = setDone(x), l = left(x.deadline);
     const st = ok ? "✅" : x.mq && x.phase === "retry" ? "🔁" : l ? (urgent(x.deadline) ? "🔴" : "⏳") : "⛔";
-    return `<li><span class="st">${st}</span><span class="nm">${ic} ${esc(x.title)}</span><span class="dl">⏰ ${esc(x.deadline_text || "—")}</span></li>`;
+    return `<li><span class="st">${st}</span><span class="nm">${ic} ${esc(shortT(x.title))}</span><span class="dl">⏰ ${esc(x.deadline_text || "—")}</span></li>`;
   }
-  function setCard(name, L) {
-    const I = setInfo(L), ord = L.slice().sort((a, b) => String(a.deadline).localeCompare(String(b.deadline)));
+  const setOrd = (a, b) => String(a.deadline).localeCompare(String(b.deadline)) || String(a.title).localeCompare(String(b.title), "en", { numeric: true });
+  function setCard(name, L, label) {
+    const I = setInfo(L), ord = L.slice().sort(setOrd);
     return `<div class="card set" data-set="${esc(name)}" role="button" tabindex="0"><div class="row"><div class="ic set">📦</div><div style="flex:1;min-width:0">
-      <div class="tt">${esc(name)}</div><div class="mt">${I.n} task${I.n === 1 ? "" : "s"}${I.at ? " · 📨 sent: " + dt(I.at) : ""}</div>${I.chip}
+      <div class="tt">${esc(label || name)}</div><div class="mt">${I.n} task${I.n === 1 ? "" : "s"}${I.at ? " · 📨 sent: " + dt(I.at) : ""}</div>${I.chip}
       </div><div class="score"><b>${I.pct}%</b><span>complete</span></div></div>${I.bar}
       <ul class="sdl">${ord.map(setRow).join("")}</ul>
       <div class="act"><span class="btn${I.d === I.n ? " sec" : ""}">${I.d === I.n ? "👁 Open" : "▶ Open"} (${I.n} task${I.n === 1 ? "" : "s"})</span></div></div>`;
+  }
+  // 📅 Hafta -> dars (28.12, Dilshod: "o'quvchilar adashib qolmaydimi?"). Ustoz sahifasidagi hwweek.js bilan bir xil qoida:
+  // vazifa to'plam yoki o'z nomidan ("Week N · Lesson M …") darsga, bo'lmasa kurs davomida yuborilgan sanasidan o'sha haftaning Extra bo'limiga tushadi.
+  const WK = { start: new Date("2027-01-04T00:00:00+05:00").getTime(), weeks: 8, day: 864e5, extra: 4 };   // INT kursi: darslar Du/Cho/Ju
+  const WK_RX = /^\s*Week\s+(\d+)\s*[·.\-–|]\s*(?:Lesson\s+(\d+)|Extra(?:\s+tasks?)?)\b/i;
+  const wkAt = ms => { const n = Math.floor((ms - WK.start) / (7 * WK.day)) + 1; return n >= 1 && n <= WK.weeks ? n : 0; };
+  function wkOf(x) {   // {w, l} yoki null (kursdan oldingi vazifa, darsdagi test)
+    if (x.klass) return null;
+    const m = WK_RX.exec(x.set || "") || WK_RX.exec(x.title || "");
+    if (m) return { w: +m[1], l: m[2] ? +m[2] : WK.extra };
+    const w = x.at ? wkAt(new Date(x.at).getTime()) : 0;
+    return w ? { w: w, l: WK.extra } : null;
+  }
+  const lesName = l => l === WK.extra ? "Extra tasks" : `Lesson ${l} homework`;
+  const wkKey = m => `Week ${m.w} · ${lesName(m.l)}`;
+  const shortT = t => String(t || "").replace(WK_RX, "").replace(/^\s*[·\-–|:]\s*/, "").trim() || t;
+  let wkOpen = {}, oldOpen = false;   // ochib qo'yilgan o'tgan haftalar / eski vazifalar
+  $("tasks").addEventListener("click", e => {
+    const b = e.target.closest("[data-wk],[data-old],[data-les]"); if (!b) return;
+    if (b.dataset.les) return hwSetOpen(b.dataset.les);
+    if (b.dataset.wk) wkOpen[b.dataset.wk] = !wkOpen[b.dataset.wk]; else oldOpen = !oldOpen;
+    renderTasks();
+  });
+  function lessonRow(w, l, L) {
+    if (L.length) {
+      if (L.some(x => !setDone(x) && left(x.deadline))) return setCard(wkKey({ w: w, l: l }), L, lesName(l));   // qilinadigani bor: to'liq kartochka
+      const I = setInfo(L), miss = I.n - I.d;
+      return `<button class="lrow" type="button" data-les="${esc(wkKey({ w: w, l: l }))}"><span>${miss ? "⛔" : "✅"}</span><span class="g"><span class="tt">${lesName(l)}</span>
+        <span class="mt" style="display:block">${I.d} / ${I.n} done${miss ? ` · ${miss} missed` : ""}</span></span><span class="go">›</span></button>`;
+    }
+    if (l === WK.extra) return "";
+    const day = WK.start + ((w - 1) * 7 + (l - 1) * 2) * WK.day, next = day + (l === 3 ? 3 : 2) * WK.day, now = Date.now();
+    const d = new Date(day + 5 * 3600e3), dn = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getUTCDay()] + " " + d.getUTCDate() + " " + OY[d.getUTCMonth()];
+    const tx = D.partial && now >= day ? "Loading…" : now < day ? "Homework comes after the lesson" : now < next ? "No homework sent yet" : "No homework for this lesson";
+    return `<div class="lrow none"><span>${now < next ? "🕒" : "➖"}</span><span class="g"><span class="tt">Lesson ${l} · ${dn}</span><span class="mt" style="display:block">${tx}</span></span></div>`;
+  }
+  function weeksHtml(W) {   // W: {hafta: {dars: [vazifalar]}}
+    const cur = wkAt(Date.now()), all = w => Object.values(W[w] || {}).flat(), todo = w => all(w).filter(x => !setDone(x) && left(x.deadline)).length;
+    const list = Object.keys(W).map(Number).filter(w => w !== cur).sort((a, b) => b - a), body = w => [1, 2, 3, WK.extra].map(l => lessonRow(w, l, (W[w] || {})[l] || [])).join("");
+    const count = w => { const A = all(w); return A.length ? `${A.filter(setDone).length} / ${A.length} done` : ""; };
+    let h = "";
+    if (cur) {
+      const n = todo(cur), sent = all(cur).length, more = list.reduce((s, w) => s + todo(w), 0);   // more: boshqa haftalardan qolgani
+      const sum = D.partial ? "⏳ Loading your tasks…" : n ? `📝 ${n} task${n === 1 ? "" : "s"} to do this week${more ? ` · ${more} more from another week, see below` : ""}`
+        : more ? `📝 ${more} task${more === 1 ? "" : "s"} left from another week, see below` : sent ? "✅ Nothing to do right now" : "✅ No homework this week yet";
+      h += `<div class="wkh"><b>Week ${cur}</b><span class="now">this week</span><span class="r">${count(cur)}</span></div>
+        <div class="wsum${n || more || D.partial ? "" : " ok"}">${sum}</div>` + body(cur);
+    }
+    list.forEach(w => {
+      const n = todo(w);
+      if (n) h += `<div class="wkh"><b>Week ${w}</b><span class="r">${n} still to do · ${count(w)}</span></div>` + body(w);   // muddati o'tmagan vazifasi bor hafta doim ochiq
+      else h += `<button class="lrow" type="button" data-wk="${w}" aria-expanded="${!!wkOpen[w]}"><span>📅</span><span class="g"><span class="tt">Week ${w}</span><span class="mt" style="display:block">${count(w)}</span></span><span class="go">${wkOpen[w] ? "▴" : "▾"}</span></button>` + (wkOpen[w] ? body(w) : "");
+    });
+    return h;
   }
   function renderTasks() {
     // darsdagi test (🏫): natija bor, vazifa = error log (muddat ustoz belgilagan)
@@ -494,17 +559,22 @@
       const btn = x.mq ? (x.phase === "retry" ? "🔁 2nd attempt" : x.done ? "👁 Result" : "▶ Start") : x.prep ? (x.done ? "👁 Workbook" : x.draft != null ? "▶ Continue" : "▶ Start") : x.done ? (x.skill === "speaking" ? "👁 View" : x.skill === "writing" ? "👁 Essay" : "👁 Result and key") : (x.skill === "speaking" && x.n ? "▶ Continue" : "▶ Start");
       const can = x.done || left(x.deadline) || D.test;
       return `<div class="card"><div class="row"><div class="ic ${x.skill}">${ic}</div><div style="flex:1;min-width:0">
-        <div class="tt">${esc(x.title)}</div><div class="mt">${nm}${x.at ? " · 📨 sent: " + dt(x.at) : ""}</div><div class="mt">⏰ Deadline: ${esc(x.deadline_text || "—")}</div>
+        <div class="tt">${esc(openSet ? shortT(x.title) : x.title)}</div><div class="mt">${nm}${x.at ? " · 📨 sent: " + dt(x.at) : ""}</div><div class="mt">⏰ Deadline: ${esc(x.deadline_text || "—")}</div>
         <span class="chip ${cls}">${lab}</span>${x.nolog ? "" : x.log != null && x.done ? ` <span class="chip ${x.log >= 100 ? "ok" : "todo"}">✍️ Error log ${x.log}%</span>` : (x.done && (x.skill === "reading" || x.skill === "listening") ? ' <span class="chip todo">✍️ Error log not written</span>' : "")}
         </div>${scoreHtml(x)}</div>${x.done ? "" : tbar(x.at, x.deadline)}
         ${can && !(TV && !x.done) ? `<div class="act"><a class="btn${x.done ? " sec" : ""}" href="${esc(x.url)}">${btn}</a></div>` : ""}</div>`;
     };
     // 📦 to'plamlar: guruhlab, to'plam ro'yxatda o'zining eng yangi vazifasi turgan joyda chiqadi
-    const SETS = {};
-    T.forEach(x => { if (x.set && !x.klass) (SETS[x.set] = SETS[x.set] || []).push(x); });
+    const SETS = {}, W = {}, rest = [];
+    T.forEach(x => {
+      const m = wkOf(x), k = m ? wkKey(m) : x.klass ? "" : x.set;
+      if (k) (SETS[k] = SETS[k] || []).push(x);
+      if (m) { const o = W[m.w] = W[m.w] || {}; (o[m.l] = o[m.l] || []).push(x); } else rest.push(x);
+    });
+    const weekly = wkAt(Date.now()) > 0 || Object.keys(W).length > 0;   // kurs boshlanguncha sahifa eskicha
     if (openSet && !SETS[openSet]) openSet = null;
     if (openSet) {
-      const L = SETS[openSet].slice().sort((a, b) => String(a.deadline).localeCompare(String(b.deadline)) || String(a.title).localeCompare(String(b.title), "en", { numeric: true })), I = setInfo(L);
+      const L = SETS[openSet].slice().sort(setOrd), I = setInfo(L);
       $("tasks").innerHTML = `<button class="btn sec sback" id="setBack" type="button">← All tasks</button>
         <div class="card"><div class="row"><div class="ic set">📦</div><div style="flex:1;min-width:0"><div class="tt">${esc(openSet)}</div>
         <div class="mt">${I.n} task${I.n === 1 ? "" : "s"}, each with its own deadline${I.at ? " · 📨 sent: " + dt(I.at) : ""}</div>${I.chip}</div>
@@ -513,11 +583,15 @@
       $("setBack").onclick = hwSetClose;
       return;
     }
-    const seen = {}, items = [];
-    T.forEach(x => { if (x.set && !x.klass) { if (!seen[x.set]) { seen[x.set] = 1; items.push(setCard(x.set, SETS[x.set])); } } else items.push(card(x)); });
+    const listOf = A => { const seen = {}; return A.map(x => !x.set || x.klass ? card(x) : seen[x.set] ? "" : (seen[x.set] = 1, setCard(x.set, SETS[x.set]))).join(""); };
+    let body;
+    if (weekly) {
+      const now = rest.filter(x => todo.includes(x) || (x.set && !x.klass && SETS[x.set].some(y => todo.includes(y)))), old = rest.filter(x => !now.includes(x));
+      body = (now.length ? `<h3>Also to do</h3>` + listOf(now) : "") + weeksHtml(W) +
+        (old.length ? `<button class="lrow" type="button" data-old="1" aria-expanded="${oldOpen}"><span>🗂</span><span class="g"><span class="tt">Other tasks</span><span class="mt" style="display:block">${old.length} class tests and earlier tasks</span></span><span class="go">${oldOpen ? "▴" : "▾"}</span></button>` + (oldOpen ? listOf(old) : "") : "");
+    } else body = T.length ? `<h3>All tasks</h3>` + listOf(T) : `<div class="empty">No tasks yet. They will appear here when the teacher sends them.</div>`;
     $("tasks").innerHTML =
-      `<div class="stats"><div class="stat"><b>${todo.length}</b><span>to do</span></div><div class="stat"><b>${done.length}</b><span>submitted</span></div><div class="stat"><b>${T.length ? Math.round(100 * done.length / T.length) : 0}%</b><span>completion</span></div></div>` + surveyCard() + kkHtml(D.kk) + dictCard() +
-      (T.length ? `<h3>All tasks</h3>` + items.join("") : `<div class="empty">No tasks yet. They will appear here when the teacher sends them.</div>`);
+      `<div class="stats"><div class="stat"><b>${todo.length}</b><span>to do</span></div><div class="stat"><b>${done.length}</b><span>submitted</span></div><div class="stat"><b>${T.length ? Math.round(100 * done.length / T.length) : 0}%</b><span>completion</span></div></div>` + surveyCard() + kkHtml(D.kk) + (weekly ? body + dictCard() : dictCard() + body);
   }
   function renderNotes() {
     const N = D.notes.slice().reverse();   // eskisi tepada, yangisi pastda (suhbat kabi)
