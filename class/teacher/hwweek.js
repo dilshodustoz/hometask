@@ -2,6 +2,8 @@
 // yuborilmagan bo'lsa ro'yxat + bitta Send, yuborilgan bo'lsa o'quvchilar x vazifalar jadvali.
 // Server o'zgarmagan: hw_send / status / remind / hw_deadline. Vazifa darsga nomidan ("Week N · Lesson M · Step K: …") yoki
 // to'plam nomidan ("Week N · Lesson M homework") biriktiriladi. Eski bo'limlar "⋯ Other tasks" ichida. index.html bilan aloqa: window.CLS_HW.
+// ➕ Extra (28.12, Dilshod): har haftada 4-bo'lim — dars orasida yoki yakshanba kuni beriladigan qo'shimcha vazifalar ("Week N · Extra tasks").
+// Darsga ham, to'plamga ham tegishli bo'lmagan, kurs davomida yuborilgan vazifa yuborilgan haftasining Extra bo'limida ko'rinadi.
 (function () {
   const START = "2027-01-04", WEEKS = 8, DAY = 864e5, TZ = 5 * 3600e3;   // INT kursi: 1-hafta dushanbasi; darslar Du/Cho/Ju
   const FOCUS = ["Reading", "Writing", "Listening + Speaking"];
@@ -18,7 +20,9 @@
   const planned = (w, l) => dayMs(START) + ((w - 1) * 7 + (l - 1) * 2) * DAY;
   const skOf = (skill, t) => skill === "writing" && X().isMM(t) ? "drill" : skill || "reading";
   const real = sk => sk === "drill" ? "writing" : sk;
-  const RX = /^\s*Week\s+(\d+)\s*[·.\-–|]\s*Lesson\s+(\d+)\b/i;
+  const RX = /^\s*Week\s+(\d+)\s*[·.\-–|]\s*(?:Lesson\s+(\d+)|Extra(?:\s+tasks?)?)\b/i, EX = 4;   // EX: Extra bo'limining raqami
+  const wl = str => { const m = RX.exec(str || ""); return m ? { w: +m[1], l: m[2] ? +m[2] : EX } : null; };
+  const lName = l => l === EX ? "Extra tasks" : `Lesson ${l} homework`;
 
   let week = null, les = null, other = false, sending = false, msg = "", asked = {}, dr = {};
   try { dr = JSON.parse(localStorage.getItem("cls_hwk_draft") || "{}") || {}; } catch (e) {}
@@ -27,8 +31,8 @@
   // ---------- vazifalar ----------
   function catalog() {   // hamma tayyor vazifalar: {id, sk, t, title, w, l, step}
     const C = X(), out = [], add = (sk, t, title) => {
-      const m = RX.exec(title || ""), st = /\bStep\s+(\d+)/i.exec(title || "");
-      out.push({ id: real(sk) + "_" + t, sk: sk, t: t, title: title || t, w: m ? +m[1] : 0, l: m ? +m[2] : 0, step: m && st ? +st[1] : 99 });
+      const m = wl(title), st = /\bStep\s+(\d+)/i.exec(title || "");
+      out.push({ id: real(sk) + "_" + t, sk: sk, t: t, title: title || t, w: m ? m.w : 0, l: m ? m.l : 0, step: m && st ? +st[1] : 99 });
     };
     (window.CLASS_TESTS || []).forEach(t => add(t.skill, t.key, t.title.replace(/ · (Reading|Listening)$/, "")));
     (C.wTasks || []).forEach(t => add(skOf("writing", t.t), t.t, t.title));
@@ -37,15 +41,16 @@
   }
   const short = x => { const s = x.title.replace(RX, "").replace(/^\s*[·\-–|:]\s*/, "").replace(/^Step\s+\d+\s*[:·]?\s*/i, "").trim() || x.title; return s[0].toUpperCase() + s.slice(1); };
   const infoOf = (id, g) => { const h = (X().log || {})[id]; return h && h.chats && h.chats[chatOf(g)]; };
-  const setName = (w, l) => `Week ${w} · Lesson ${l} homework`;
+  const setName = (w, l) => `Week ${w} · ${lName(l)}`;
+  const weekOf = at => { const n = Math.floor((new Date(at).getTime() - dayMs(START)) / (7 * DAY)) + 1; return n >= 1 && n <= WEEKS ? n : 0; };
   function lesson(w, l) {   // {name, sent: [...], open: [...]} joriy guruh uchun
     const g = X().group, L = X().log || {}, cat = catalog(), by = {}, sent = [];
     cat.forEach(x => { by[x.id] = x; });
-    const isL = (x, info) => { const m = RX.exec((info && info.set) || ""); return m ? +m[1] === w && +m[2] === l : x.w === w && x.l === l; };
+    const isL = (x, info) => { const m = wl(info.set) || (x.w ? x : { w: weekOf(info.at), l: EX }); return m.w === w && m.l === l; };
     Object.keys(L).forEach(id => {
       const h = L[id], info = h.chats && h.chats[chatOf(g)]; if (!info || h.cls) return;
-      const m = RX.exec(h.title || ""), st = /\bStep\s+(\d+)/i.exec(h.title || "");
-      const x = by[id] || { id: id, sk: skOf(h.skill, h.t), t: h.t, title: h.title, w: m ? +m[1] : 0, l: m ? +m[2] : 0, step: m && st ? +st[1] : 99 };
+      const m = wl(h.title), st = /\bStep\s+(\d+)/i.exec(h.title || "");
+      const x = by[id] || { id: id, sk: skOf(h.skill, h.t), t: h.t, title: h.title, w: m ? m.w : 0, l: m ? m.l : 0, step: m && st ? +st[1] : 99 };
       if (isL(x, info)) sent.push(Object.assign({}, x, { info: info }));
     });
     const has = {}; sent.forEach(x => { has[x.id] = 1; });
@@ -57,7 +62,7 @@
   function earlier() {   // kursdan oldingi to'plamlar ("Day 2 Homework" …): eng yangisi o'ngda
     const L = X().log || {}, c = chatOf(X().group), S = {};
     Object.keys(L).forEach(id => {
-      const h = L[id], info = h.chats && h.chats[c]; if (!info || h.cls || !info.set || RX.test(info.set)) return;
+      const h = L[id], info = h.chats && h.chats[c]; if (!info || h.cls || !info.set || wl(info.set) || weekOf(info.at)) return;
       const s = S[info.set] = S[info.set] || { name: info.set, sent: [], open: [], at: "" };
       s.sent.push({ id: id, sk: skOf(h.skill, h.t), t: h.t, title: h.title.replace(/^Day\s+\d+\s*[·:]\s*/i, ""), info: info, step: 99 });
       if ((info.at || "") > s.at) s.at = info.at || "";
@@ -69,7 +74,7 @@
     if (n < 0) { week = 1; les = 1; return; }
     week = Math.min(WEEKS, Math.floor(n / 7) + 1); les = n >= WEEKS * 7 ? 3 : Math.min(3, Math.floor((n % 7) / 2) + 1);
   }
-  const lessons = () => week === 0 ? earlier() : [1, 2, 3].map(l => lesson(week, l));
+  const lessons = () => week === 0 ? earlier() : [1, 2, 3, EX].map(l => lesson(week, l));
 
   // ---------- natijalar ----------
   function names(k) { return (X().roster[k] || {}).name || k; }
@@ -116,7 +121,7 @@
 
   // ---------- yuborish ro'yxati ----------
   function defDl(x, S) {   // odatiy muddat, 20:00: dars kunining ertasi; Task 1 +2 kun, Task 2 +5 kun, 3-darsning 2-qadamidan +2 kun
-    const today = dayMs(iso(CLS.now()).slice(0, 10)), base = Math.max(today, planned(S.w, S.l));
+    const today = dayMs(iso(CLS.now()).slice(0, 10)), base = Math.max(today, planned(S.w, S.l === EX ? 1 : S.l));
     const add = S.l === 2 && x.sk === "writing" ? (/task\s*2|essay/i.test(x.title) ? 5 : 2) : S.l === 3 && x.step > 1 ? 2 : 1;
     return iso(base + add * DAY).slice(0, 10) + "T20:00";
   }
@@ -125,16 +130,16 @@
   function pickHtml(S) {
     const D = dOf(S), T = targets(), on = S.open.filter(x => !D.off[x.id]).length, realG = ["morning", "afternoon"].indexOf(X().group) >= 0;
     const load = !X().wTasks || !X().sTasks;
-    return `<div class="card"><div class="hk-h"><h3>${S.sent.length ? "Not sent yet" : `Lesson ${S.l} homework`}</h3><span class="muted">${S.open.length ? `${on} of ${S.open.length} ticked` : ""}</span></div>
+    return `<div class="card"><div class="hk-h"><h3>${S.sent.length ? "Not sent yet" : lName(S.l)}</h3><span class="muted">${S.open.length ? `${on} of ${S.open.length} ticked` : ""}</span></div>
       ${S.open.map((x, i) => `<div class="hk-r ${D.off[x.id] ? "off" : ""}"><label class="hk-n"><input type="checkbox" data-ck="${E(x.id)}" ${D.off[x.id] ? "" : "checked"}><span>${IC[x.sk]} <b>${E(short(x))}</b></span></label>
         <span class="hk-d">⏰ <input type="datetime-local" class="hk-dl" data-dl="${E(x.id)}" value="${E(D.dl[x.id] || defDl(x, S))}" aria-label="Deadline"></span>
         ${i === 0 && S.open.length > 1 ? `<button class="hk-l" type="button" data-same title="Copy this deadline to every task below">same for all</button>` : `<span class="hk-sp"></span>`}
         <button class="btn btn-secondary btn-sm" type="button" data-pv="${E(x.id)}" title="Open the task as a student sees it">👁</button>
         ${x.extra ? `<button class="btn btn-secondary btn-sm" type="button" data-rm="${E(x.id)}" title="Remove from the list">✕</button>` : ""}</div>`).join("")
-        || `<div class="muted" style="padding:10px 0">${load ? "Loading tasks…" : "No tasks are prepared for this lesson yet. You can add one from the full list below."}</div>`}
-      <div class="hk-add"><button class="hk-l" type="button" data-addb>➕ Add another task</button><span class="hide" id="hkAddBox"><select class="field" id="hkAddSk">${SKN.map(([v, n]) => `<option value="${v}">${n}</option>`).join("")}</select>
+        || `<div class="muted" style="padding:10px 0">${load ? "Loading tasks…" : S.l === EX ? "For tasks between lessons or on Sunday. Choose a task below, set its deadline and send." : "No tasks are prepared for this lesson yet. You can add one from the full list below."}</div>`}
+      <div class="hk-add"><button class="hk-l" type="button" data-addb>➕ Add another task</button><span class="${S.l === EX && !S.open.length ? "" : "hide"}" id="hkAddBox"><select class="field" id="hkAddSk">${SKN.map(([v, n]) => `<option value="${v}">${n}</option>`).join("")}</select>
         <select class="field" id="hkAddT"></select><button class="btn btn-secondary btn-sm" type="button" id="hkAddOk">Add</button></span></div>
-      ${S.open.length ? `<div class="hk-s"><button class="btn btn-orange" type="button" id="hkSend" ${on && !sending && X().fresh ? "" : "disabled"}>📤 ${S.sent.length ? "Send these" : "Send Lesson " + S.l}</button>
+      ${S.open.length ? `<div class="hk-s"><button class="btn btn-orange" type="button" id="hkSend" ${on && !sending && X().fresh ? "" : "disabled"}>📤 ${S.sent.length ? "Send these" : S.l === EX ? "Send extra tasks" : "Send Lesson " + S.l}</button>
         ${realG ? `<div class="seg" id="hkBoth"><button type="button" data-b="1" class="${X().both() ? "active" : ""}">👥 Both groups</button><button type="button" data-b="0" class="${X().both() ? "" : "active"}">Only ${E(CLS.GROUPS[X().group].name)}</button></div>` : ""}
         <span class="muted">${T.map(g => E(CLS.GROUPS[g].name) + " " + X().keys(g).length).join(" + ")} students · in the cabinet: “${E(S.name)}”</span></div>` : ""}</div>`;
   }
@@ -166,7 +171,7 @@
   function matrixHtml(S) {
     const ks = students(S), Rs = S.sent.map(stOf), cs = ks.map(k => S.sent.map((x, j) => cell(x, k, Rs[j])));
     const ahead = S.sent.some(x => !lateOf(x));
-    return `<div class="card"><div class="hk-h"><h3>${E(S.w ? `Lesson ${S.l} homework` : S.name)}</h3><span class="hk-b">${ahead ? `<button class="btn btn-secondary btn-sm" type="button" id="hkRem">🔔 Remind missing</button>` : ""}<button class="btn btn-secondary btn-sm" type="button" id="hkRef">Refresh</button></span></div>
+    return `<div class="card"><div class="hk-h"><h3>${E(S.w ? lName(S.l) : S.name)}</h3><span class="hk-b">${ahead ? `<button class="btn btn-secondary btn-sm" type="button" id="hkRem">🔔 Remind missing</button>` : ""}<button class="btn btn-secondary btn-sm" type="button" id="hkRef">Refresh</button></span></div>
       <div class="hk-w"><table class="hk-m"><thead><tr><th>Student</th>${S.sent.map((x, j) => {
         const c = cs.map(r => r[j]).filter(q => q.s !== "-"), n = c.filter(done).length;
         return `<th><button type="button" class="hk-t" data-st="${E(x.id)}" title="${E(x.title)}: details, reopen, extend for one student"><span>${IC[x.sk]}</span>${E(short(x))}</button><small>${Rs[j] ? n + "/" + c.length : "…"}</small>
@@ -203,10 +208,10 @@
     if (other) { box.innerHTML = top; bind(null); return; }
     const S = LS[les - 1], wait = !C.log;
     const sw = (box.querySelector(".hk-w") || {}).scrollLeft || 0;
-    box.innerHTML = top + `<div class="hk-ls">${LS.map((s, i) => {
+    box.innerHTML = top + `<div class="hk-ls ${week ? "w4" : ""}">${LS.map((s, i) => {
       const p = s.sent.length ? pct(s) : null, at = s.sent.length ? s.sent[0].info.at : "";
-      return `<button type="button" data-l="${i + 1}" class="${i + 1 === les ? "on" : ""}"><b>${week ? "Lesson " + s.l : E(s.name)}</b><small>${at ? dTxt(new Date(at).getTime()) : dTxt(planned(s.w, s.l))}${week ? " · " + FOCUS[s.l - 1] : ""}</small><em class="${s.sent.length ? "ok" : s.open.length ? "rd" : ""}">${wait ? "…" : s.sent.length ? "✓ Sent" + (p == null ? "" : " · " + p + "%") : s.open.length ? "Ready to send" : !C.wTasks ? "…" : "No tasks yet"}</em></button>`; }).join("")}</div>
-      ${msg ? `<div class="msg hk-msg">${E(msg)}</div>` : ""}` + (wait ? `<div class="card muted">${window.HWK.err ? "⚠️ " + E(window.HWK.err) + ` <button class="btn btn-secondary btn-sm" type="button" id="hkRetry">Try again</button>` : "Loading…"}</div>` : S ? (S.sent.length ? matrixHtml(S) : "") + (week && (S.open.length || !S.sent.length) ? pickHtml(S) : S.sent.length && week ? `<div class="hk-add"><button class="hk-l" type="button" data-addb2>➕ Add another task to this lesson</button></div>` : "") : "");
+      return `<button type="button" data-l="${i + 1}" class="${i + 1 === les ? "on" : ""} ${s.l === EX ? "ex" : ""}"><b>${week ? (s.l === EX ? "Extra" : "Lesson " + s.l) : E(s.name)}</b><small>${s.l === EX ? (s.sent.length ? s.sent.length + (s.sent.length > 1 ? " tasks" : " task") : "Between lessons, Sunday") : dTxt(at ? new Date(at).getTime() : planned(s.w, s.l)) + (week ? " · " + FOCUS[s.l - 1] : "")}</small><em class="${s.sent.length ? "ok" : s.open.length ? "rd" : ""}">${wait ? "…" : s.sent.length ? "✓ Sent" + (p == null ? "" : " · " + p + "%") : s.open.length ? "Ready to send" : s.l === EX ? "➕ Add a task" : !C.wTasks ? "…" : "No tasks yet"}</em></button>`; }).join("")}</div>
+      ${msg ? `<div class="msg hk-msg">${E(msg)}</div>` : ""}` + (wait ? `<div class="card muted">${window.HWK.err ? "⚠️ " + E(window.HWK.err) + ` <button class="btn btn-secondary btn-sm" type="button" id="hkRetry">Try again</button>` : "Loading…"}</div>` : S ? (S.sent.length ? matrixHtml(S) : "") + (week && (S.open.length || !S.sent.length) ? pickHtml(S) : S.sent.length && week ? `<div class="hk-add"><button class="hk-l" type="button" data-addb2>➕ Add another task${S.l === EX ? "" : " to this lesson"}</button></div>` : "") : "");
     const w2 = box.querySelector(".hk-w"); if (w2) w2.scrollLeft = sw;
     bind(S);
     if (C.tab() !== "hw") return;
@@ -218,7 +223,7 @@
   function bind(S) {
     const box = $("hkBox"), all = (q, f) => box.querySelectorAll(q).forEach(f), closeSt = () => X().closeSt();
     $("hkOther").onclick = () => { other = !other; msg = ""; closeSt(); redraw(); X().showList(); };
-    all("[data-w]", b => b.onclick = () => { week = +b.dataset.w; les = week ? 1 : earlier().length; if (week) { const L = lessons(); les = (L.findIndex(s => !s.sent.length) + 1) || 3; } msg = ""; closeSt(); redraw(); });
+    all("[data-w]", b => b.onclick = () => { week = +b.dataset.w; les = week ? 1 : earlier().length; if (week) { const L = lessons(); les = (L.slice(0, 3).findIndex(s => !s.sent.length) + 1) || 3; } msg = ""; closeSt(); redraw(); });
     all("[data-l]", b => b.onclick = () => { les = +b.dataset.l; msg = ""; closeSt(); redraw(); });
     if ($("hkRetry")) $("hkRetry").onclick = () => { window.HWK.err = ""; redraw(); X().load(); };
     if (!S) return;
@@ -244,7 +249,7 @@
     });
     const fill = () => { const sk = $("hkAddSk").value, T = catalog().filter(x => x.sk === sk && !infoOf(x.id, X().group) && !S.open.some(o => o.id === x.id)); $("hkAddT").innerHTML = T.map(x => `<option value="${E(x.id)}">${E(x.title)}</option>`).join("") || "<option value=''>No tasks left</option>"; };
     all("[data-addb]", b => b.onclick = () => { $("hkAddBox").classList.toggle("hide"); fill(); });
-    if ($("hkAddSk")) { $("hkAddSk").onchange = fill; $("hkAddOk").onclick = () => { const v = $("hkAddT").value; if (!v) return; D.add.push(v); drSave(); redraw(); }; }
+    if ($("hkAddSk")) { if (!$("hkAddBox").classList.contains("hide")) fill(); $("hkAddSk").onchange = fill; $("hkAddOk").onclick = () => { const v = $("hkAddT").value; if (!v) return; D.add.push(v); drSave(); redraw(); }; }
     all("[data-addb2]", b => b.onclick = () => { b.parentNode.outerHTML = pickHtml(S); bind(S); $("hkAddBox").classList.remove("hide"); fillNow(); });
     const fillNow = () => { if ($("hkAddSk")) $("hkAddSk").onchange(); };
     all("#hkBoth button", b => b.onclick = () => { X().setBoth(b.dataset.b === "1"); redraw(); });
