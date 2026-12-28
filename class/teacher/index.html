@@ -1664,7 +1664,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
     drawGroupSeg();
     ["reading", "listening"].forEach(sk => {
       const sel = $(sk === "reading" ? "rdTest" : "lsTest");
-      window.CLASS_TESTS.filter(t => t.skill === sk).forEach(t => sel.add(new Option(t.title.replace(/ · (Reading|Listening)$/, ""), t.key)));
+      window.CLASS_TESTS.filter(t => t.skill === sk && !t.hwOnly).forEach(t => sel.add(new Option(t.title.replace(/ · (Reading|Listening)$/, ""), t.key)));
       try { const v = localStorage.getItem("cls_test_" + sk); if (v && testOf(sk + "/" + v)) sel.value = v; } catch (e) {}
       sel.onchange = () => { try { localStorage.setItem("cls_test_" + sk, sel.value); } catch (e) {} };
     });
@@ -2358,7 +2358,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
       if (SK === "reading" || SK === "listening") {
         const wrong = r.items.filter(x => !x.ok);
         const logBy = {}; ((r.log || {}).items || []).forEach(x => { logBy[x.q] = x; });
-        $("hwdB").innerHTML = `<div class="hwd-sum"><b>${r.raw}/${r.total}</b> · Band <b>${E(r.band)}</b> · ❌ ${wrong.length} wrong${r.log ? ` · ✍️ error log ${r.log.done}/${r.log.wrong} (${r.log.pct}%)` : " · ✍️ error log not written"}</div>
+        $("hwdB").innerHTML = `<div class="hwd-sum"><b>${r.raw}/${r.total}</b>${r.band ? ` · Band <b>${E(r.band)}</b>` : ""} · ❌ ${wrong.length} wrong${r.log ? ` · ✍️ error log ${r.log.done}/${r.log.wrong} (${r.log.pct}%)` : " · ✍️ error log not written"}</div>
           <label class="hwd-f"><input type="checkbox" id="hwdOnly" checked> Mistakes only</label>
           <table class="hwd-t"><thead><tr><th>#</th><th>Student's answer</th><th>Correct answer</th><th></th></tr></thead><tbody>${r.items.map(x => `<tr class="${x.ok ? "ok" : "bad"}"><td>${x.n}</td><td>${x.you ? E(x.you) : '<span class="muted">(blank)</span>'}</td><td>${E(x.ans)}</td><td>${x.ok ? "✅" : "❌"}</td></tr>` +
             (!x.ok && logBy[x.n] ? `<tr class="bad lg"><td></td><td colspan="3">✍️ ${E(logBy[x.n].type || "")}${logBy[x.n].why ? " — " + E(logBy[x.n].why) : ""}</td></tr>` : "")).join("")}</tbody></table>`;
@@ -2455,7 +2455,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
         if (x) { n++; sum += Number(W ? x.words : x.band) || 0; }
         const st = x ? `<span class="badge b-ok">Submitted</span>` + (x.timeUp ? ` <span class="badge b-warn">time up</span>` : "")
           : late ? `<span class="badge b-bad">Not submitted</span>` : `<span class="badge b-mut">Waiting</span>`;
-        return `<tr${x ? ` data-det="${CLS.esc(k)}" class="hwd-row"` : ""}><td>${i + 1}</td><td>${CLS.esc(nm)}${C ? "" : extB(id, k)}</td><td>${st}</td><td>${!x ? "—" : W ? x.words : x.raw + "/40"}</td><td>${!x ? "—" : W ? (x.pastes || 0) + " · " + (x.leaves || 0) : CLS.esc(x.band)}</td><td>${x ? x.minutes : "—"}</td>${L ? lgCell(k, x) : ""}<td>${x ? fmtAt(x.at) : "—"}</td><td>${x && !C ? `<button class="btn btn-secondary btn-sm" data-reopen="${CLS.esc(k)}" title="The submission is removed (a backup copy is kept) and the student redoes the test from the start">↺ Reopen</button>` : ""}</td></tr>`;
+        return `<tr${x ? ` data-det="${CLS.esc(k)}" class="hwd-row"` : ""}><td>${i + 1}</td><td>${CLS.esc(nm)}${C ? "" : extB(id, k)}</td><td>${st}</td><td>${!x ? "—" : W ? x.words : x.raw + "/" + qTotal(t)}</td><td>${!x ? "—" : W ? (x.pastes || 0) + " · " + (x.leaves || 0) : CLS.esc(x.band) || "—"}</td><td>${x ? x.minutes : "—"}</td>${L ? lgCell(k, x) : ""}<td>${x ? fmtAt(x.at) : "—"}</td><td>${x && !C ? `<button class="btn btn-secondary btn-sm" data-reopen="${CLS.esc(k)}" title="The submission is removed (a backup copy is kept) and the student redoes the test from the start">↺ Reopen</button>` : ""}</td></tr>`;
       }).join("");
       const fbSend = (k, b) => {
         const one = !!k, nm = one ? ((roster[k] || {}).name || k) : "";
@@ -3059,6 +3059,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
   }
 
   // ---------- dars ----------
+  const qTotal = t => Number((/^intw\d+[rl](\d+)$/.exec(t) || [])[1] || 40);   // short extra homework: the number of questions is in its id (intw1r14)
   function testOf(v) { const [sk, key] = String(v).split("/"); return window.CLASS_TESTS.find(x => x.skill === sk && x.key === key); }
   function watchGroup() {
     if (offS) offS(); if (offL) offL();

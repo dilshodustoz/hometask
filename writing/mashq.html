@@ -68,7 +68,7 @@
 <div class="foot hide" id="foot"><div class="st" id="fst"></div><button class="btn" id="btnGo">Submit</button></div>
 <div id="modal" class="hide"><div class="box"><h3 id="mt"></h3><div id="mb"></div><div class="acts" id="ma"></div></div></div>
 <script src="config.js"></script>
-<script src="mashq_oyin.js?v=12"></script>
+<script src="mashq_oyin.js?v=13"></script>
 <script>
 (function () {
   const $ = id => document.getElementById(id), P = new URLSearchParams(location.search);
@@ -176,10 +176,15 @@
       const txt = (L, i) => { const x = ((M[L] || [])[i]) || {}; return L === "A" ? x.s : x.q; };
       const ks = Object.keys(miss).filter(k => miss[k] > 0).sort((x, y) => miss[y] - miss[x]);
       out.push(`<div class="banner ok">🏆 <b>Practice submitted.</b> Correct on the first try: <b>${esc(q.pct != null ? q.pct : R.pct)}%</b>${q.n ? ` (${q.first} / ${q.n})` : ""}.</div>`);
+      if (R.shut) out.push(`<div class="banner wait">🔒 <b>The samples are closed now.</b> Next step: your own report and essay, in your own words.</div>`);
       if (ks.length) out.push(`<div class="sec"><h2>🔁 Practise these more</h2>${ks.map(k => { const L = k[0], i = parseInt(k.replace(/^\D+/, ""), 10); const t = txt(L, i); return t ? `<div class="orig">${sec[L] || ""} · ${esc(t)} <span class="muted">(${miss[k]} mistakes)</span></div>` : ""; }).join("")}</div>`);
       else out.push(`<div class="sec"><h2>✨ Excellent!</h2><p class="hint">You got every card right on the first try.</p></div>`);
       $("main").innerHTML = out.join(""); $("foot").classList.add("hide");
       $("score").className = "pill ok"; $("score").textContent = (q.pct != null ? q.pct : R.pct) + "%";
+      return;
+    }
+    if (R.shut) {   // the deadline passed before the drill was submitted: the samples stay closed
+      $("main").innerHTML = `<div class="banner re">⛔ The deadline (${esc(R.deadline)}) has passed. This drill and its samples are closed.</div>`; $("foot").classList.add("hide"); $("score").textContent = "—";
       return;
     }
     if (ph === "new") {

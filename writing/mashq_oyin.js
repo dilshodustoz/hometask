@@ -131,6 +131,12 @@
   .og-aub{font:800 1rem system-ui;padding:12px 18px;border-radius:14px;border:2px solid var(--vio);background:var(--card);color:var(--vio);cursor:pointer}
   .og-aub.on{background:var(--vio);color:#fff}.og-aub:disabled{opacity:.5;cursor:default}
   #ogAuN{font-size:.85rem;color:var(--muted)}
+  .og-pl{margin:0 0 14px;padding:12px 14px;border:1px solid var(--line,#ddd);border-radius:14px}
+  .og-pl input{display:block;width:100%;height:32px;margin:0;accent-color:#7c3aed;cursor:pointer;touch-action:pan-y}
+  .og-pt{display:flex;justify-content:space-between;font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums;margin:0 0 8px}
+  .og-pk{display:flex;justify-content:center;align-items:center;gap:10px}.og-pk .og-aub{min-width:150px}
+  .og-pn{font-size:.85rem;color:var(--muted);text-align:center;margin:10px 0 0}.og-pn:empty{display:none}.og-o.lk{opacity:.45}
+  .og-sk{min-width:64px;min-height:44px;border:1px solid var(--line,#ddd);border-radius:12px;background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer}
   .og-img{display:block;max-width:100%;border-radius:12px;border:2px solid var(--line);margin:0 0 12px}
   .og-ctx small{display:block;font:700 .72rem system-ui;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
   .og-o span{line-height:1.4}
@@ -183,16 +189,45 @@
     // 8.12 🎧 Listening drill: karta audio bo'lagi (au), rasm (img, masalan xarita), javobdan keyin audio matni (rv, [[javob]] belgilangan)
     const rvOf = x => x.rv ? `<div class="og-ctx" style="margin-top:8px"><small>🎧 In the audio</small>${mk(x.rv)}</div>` : "";
     const auSrc = s => /^(https?:|data:|\/)/.test(s) ? s : "../" + s;
-    const auHtml = x => x.au ? `<div class="og-au"><button class="og-aub" id="ogAu" type="button">▶ Listen</button><span id="ogAuN">${(x.pl | 0) > 0 ? (x.pl | 0) + " plays allowed" : ""}</span></div>${x.img ? `<img class="og-img" src="${esc(auSrc(x.img))}" alt="">` : ""}` : "";
-    let AU = null;
+    const AUF = /^([^#]+)#t=([\d.]+),([\d.]+)$/, auLong = u => { const m = AUF.exec(u || ""); return !!m && m[3] - m[2] > 60; };
+    const mmss = t => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+    // 28.12 (Dilshod): the whole podcast part = a full player: bar and 5 seconds back / forward, but only inside what was already heard; answers open after it was heard to the end
+    const auHtml = x => auLong(x.au) ? (([, , s, e]) => `<div class="og-pl"><input type="range" id="ogAuR" min="0" max="${Math.floor(e - s)}" step="1" value="0" aria-label="Place in the audio"><div class="og-pt"><span id="ogAuT">0:00</span><span>${mmss(e - s)}</span></div>
+      <div class="og-pk"><button class="og-sk" id="ogAuB" type="button" aria-label="Back 5 seconds">« 5 s</button><button class="og-aub" id="ogAu" type="button">▶ Listen</button><button class="og-sk" id="ogAuF" type="button" aria-label="Forward 5 seconds">5 s »</button></div><div class="og-pn" id="ogAuL"></div></div>`)(AUF.exec(x.au)) : x.au ? `<div class="og-au"><button class="og-aub" id="ogAu" type="button">▶ Listen</button><span id="ogAuN">${(x.pl | 0) > 0 ? (x.pl | 0) + " plays allowed" : ""}</span></div>${x.img ? `<img class="og-img" src="${esc(auSrc(x.img))}" alt="">` : ""}` : "";
+    let AU = null; const HEARD = {};
     function auWire(x) {
       if (AU) { try { AU.pause(); } catch (e) {} AU = null; }
       const b = $("ogAu"); if (!b || !x.au) return;
-      const lim = x.pl | 0; let left = lim, a = new Audio(auSrc(x.au)); AU = a; a.preload = "auto";
+      // 28.12: "https://…mp3#t=START,END" plays only that part of a long file (podcast on its own site); a part over 1 minute can be paused and continued, also after the page was closed (place kept in localStorage)
+      const fr = AUF.exec(x.au), S = fr ? +fr[2] : 0, E = fr ? +fr[3] : 0, long = E - S > 60;
+      const lim = x.pl | 0; let left = lim, a = new Audio(auSrc(fr ? fr[1] : x.au)); AU = a; a.preload = fr ? "metadata" : "auto";
+      const PK = "og_au|" + x.au; let kept = 0; if (long) { try { kept = +localStorage.getItem(PK) || 0; } catch (e) {} if (kept > S + 1 && kept < E - 1) b.textContent = "▶ Continue"; else { kept = 0; b.textContent = "▶ Listen"; } }
+      const keep = v => { kept = v; if (long) try { v ? localStorage.setItem(PK, v.toFixed(1)) : localStorage.removeItem(PK); } catch (e) {} };
+      const mid = () => long && a.currentTime > S + 1 && a.currentTime < E - 1;
+      // how far it was really heard (mx). Time passed is checked with the clock: it also counts with the phone screen off, but a jump ahead from the lock screen is taken back
+      const MK = "og_auM|" + x.au; let mx = E, saved = 0, lw = Date.now();
+      if (long) { mx = HEARD[MK] || 0; try { mx = Math.max(mx, +localStorage.getItem(MK) || 0); } catch (e) {} mx = Math.max(S, Math.min(E, mx)); saved = mx; if (kept > mx) kept = mx > S + 1 ? mx : 0; }
+      const saveMx = () => { saved = HEARD[MK] = mx; try { localStorage.setItem(MK, mx.toFixed(1)); } catch (e) {} };
+      const lock = on => { B.querySelectorAll(".og-o, #ogIn").forEach(o => { o.disabled = on; o.classList.toggle("lk", on); }); const n = $("ogAuL"); if (n) n.textContent = on ? "🔒 Listen to the end to open the answers. You can go back, but you can't skip ahead." : ""; };
+      const heard = t => { if (t <= mx) return; mx = Math.min(t, E); if (mx >= E || mx - saved > 3) saveMx(); if (mx >= E && AU === a) lock(false); };
+      if (long && mx < E) lock(true);
+      const bar = long && $("ogAuR"), show = t => { const n = $("ogAuT"); if (n) n.textContent = mmss(t); }; let drag = false;
+      const at = () => a.readyState && (!a.paused || mid()) ? a.currentTime : kept || S;
+      if (bar) {
+        const seek = t => { t = Math.max(S, Math.min(E - 2, mx, t)); if (a.readyState) a.currentTime = t; keep(t > S + 1 ? t : 0); bar.value = t - S; show(t - S); if (a.paused) b.textContent = t > S + 1 ? "▶ Continue" : "▶ Listen"; };
+        bar.oninput = () => { drag = true; if (+bar.value > mx - S) bar.value = Math.floor(mx - S); show(+bar.value); }; bar.onchange = () => { drag = false; seek(S + +bar.value); };
+        $("ogAuB").onclick = () => seek(at() - 5); $("ogAuF").onclick = () => seek(at() + 5);
+        if (kept) { bar.value = kept - S; show(kept - S); }
+      }
+      if (fr) a.ontimeupdate = () => {
+        const t = a.currentTime;
+        if (long && !a.paused && !a.seeking) { const n = Date.now(); if (t - mx > (n - lw) / 1000 + 3) { a.currentTime = mx; return; } heard(t); lw = n; }
+        if (t >= E) keep(0); else if (long && !a.paused && t > S + 1 && Math.abs(t - kept) > 3) keep(t); if (t >= E && !a.paused) a.pause(); if (bar && !drag && AU === a && t >= S && !(a.paused && t < E)) { bar.value = Math.min(t, E) - S; show(Math.min(t, E) - S); }
+      };
       const lab = () => { const n = $("ogAuN"); if (n && lim > 0) n.textContent = left > 0 ? left + " plays left" : "No plays left"; };
-      a.onended = a.onpause = () => { b.classList.remove("on"); b.textContent = left > 0 || lim <= 0 ? "▶ Listen again" : "🔇"; b.disabled = lim > 0 && left <= 0; };
-      a.onerror = () => { b.textContent = "⚠️ Audio did not load"; b.disabled = true; };
-      b.onclick = () => { if (!a.paused) { a.pause(); return; } if (lim > 0 && left <= 0) return; if (lim > 0) left--; lab(); a.currentTime = 0; b.classList.add("on"); b.textContent = "⏸ Playing…"; a.play().catch(() => { b.classList.remove("on"); b.textContent = "▶ Listen"; }); };
+      a.onended = a.onpause = () => { if (long && mx > saved) saveMx(); b.classList.remove("on"); b.textContent = mid() ? "▶ Continue" : left > 0 || lim <= 0 ? "▶ Listen again" : "🔇"; b.disabled = lim > 0 && left <= 0; };
+      a.onerror = () => { if (long) { b.classList.remove("on"); b.textContent = "⚠️ Try again"; b.onclick = () => auWire(x); return; } b.textContent = "⚠️ Audio did not load"; b.disabled = true; };
+      b.onclick = () => { if (!a.paused) { a.pause(); return; } if (lim > 0 && left <= 0) return; if (lim > 0) left--; lab(); lw = Date.now(); if (!fr) a.currentTime = 0; else if (!mid()) { const go = () => { a.currentTime = kept || S; }; if (a.readyState) go(); else a.addEventListener("loadedmetadata", go, { once: true }); } b.classList.add("on"); b.textContent = "⏸ Playing…"; a.play().catch(() => { b.classList.remove("on"); b.textContent = "▶ Listen"; }); };
     }
     const ruleOf = t => (M.rules || []).filter(r => r.type === t)[0];
     const praise = () => ["Well done!", "Great!", "Correct!", "Excellent!", "That's it!"][Math.floor(Math.random() * 5)];
@@ -386,7 +421,7 @@
           : k === "B" && x.type === "Check" ? `<div class="og-chk"><small>💡 From a note you read</small>${mk(String(x.q).replace(/^From an earlier 💡 note:\s*/, ""))}</div>`
           : k === "C" ? ctxBox(x, "") + `<div class="og-ex">${esc(x.q).replace(/_{2,}/, '<span class="og-gap">?</span>')}</div>`
           : x.au ? auHtml(x) + `<div class="og-q">${mk(x.q)}</div>`
-          : cmpOf(x) || ctxBox(x, x.cl || "From the text") + `<div class="og-q">${mk(x.q)}</div>`)
+          : (x.img ? `<img class="og-img" src="${esc(auSrc(x.img))}" alt="">` : "") + (cmpOf(x) || ctxBox(x, x.cl || "From the text") + `<div class="og-q">${mk(x.q)}</div>`))
         : k === "D" ? `<div class="og-q" style="font-size:1.5rem;text-align:center;margin:10px 0 18px">${esc(x.q)} = ?</div>` : `<div class="og-ex">${esc(x.q).replace(/_{2,}/, '<span class="og-gap">?</span>')}</div>`;
       let miss = 0;
       const draw = () => {

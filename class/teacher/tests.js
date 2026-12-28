@@ -1,4 +1,4 @@
-// Sinfda ochish mumkin bo'lgan testlar (class/<skill>/<key>/ sahifasi bor)
+// Sinfda ochish mumkin bo'lgan testlar (class/<skill>/<key>/ sahifasi bor); hwOnly: only homework, no class page
 window.CLASS_TESTS = [
 {
 "key": "c12t5",
@@ -413,5 +413,17 @@ window.CLASS_TESTS = [
 452.23,
 364.72
 ]
+},
+{
+"key": "intw1r14",
+"skill": "reading",
+"title": "Week 1 · Lesson 1 · Step 3: extra reading",
+"hwOnly": true
+},
+{
+"key": "intw1l10",
+"skill": "listening",
+"title": "Week 1 · Lesson 3 · Step 4: extra listening",
+"hwOnly": true
 }
 ];

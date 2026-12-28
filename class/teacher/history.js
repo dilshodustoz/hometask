@@ -142,7 +142,7 @@
   }
   function nextUndone(sk, all) {
     const g = curGroup(), mine = doneMap(all, sk, g);
-    const list = (window.CLASS_TESTS || []).filter(t => t.skill === sk);
+    const list = (window.CLASS_TESTS || []).filter(t => t.skill === sk && !t.hwOnly);
     let last = -1;   // eng oxirgi o'tilgan testdan keyingi birinchi o'tilmagan
     let lastAt = 0;
     list.forEach((t, i) => { if (mine[t.key] && mine[t.key] >= lastAt) { lastAt = mine[t.key]; last = i; } });
@@ -167,7 +167,7 @@
       labelSelect(sk, all); warn(sk);
       const mine = all.filter(e => e.skill === sk && e.group === g);
       const done = new Set(mine.filter(e => e.started).map(e => e.test));
-      const total = (window.CLASS_TESTS || []).filter(t => t.skill === sk);
+      const total = (window.CLASS_TESTS || []).filter(t => t.skill === sk && !t.hwOnly);
       const left = total.filter(t => !done.has(t.key)).length;
       const nx = nextUndone(sk, all);
       const otherAt = (e) => {   // boshqa guruhda ham o'tilganmi
