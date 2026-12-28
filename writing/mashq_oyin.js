@@ -188,16 +188,18 @@
     function auWire(x) {
       if (AU) { try { AU.pause(); } catch (e) {} AU = null; }
       const b = $("ogAu"); if (!b || !x.au) return;
-      // 28.12: "https://…mp3#t=START,END" plays only that part of a long file (podcast on its own site); a part over 1 minute can be paused and continued
+      // 28.12: "https://…mp3#t=START,END" plays only that part of a long file (podcast on its own site); a part over 1 minute can be paused and continued, also after the page was closed (place kept in localStorage)
       const fr = /^([^#]+)#t=([\d.]+),([\d.]+)$/.exec(x.au), S = fr ? +fr[2] : 0, E = fr ? +fr[3] : 0, long = E - S > 60;
       const lim = x.pl | 0; let left = lim, a = new Audio(auSrc(fr ? fr[1] : x.au)); AU = a; a.preload = fr ? "metadata" : "auto";
+      const PK = "og_au|" + x.au; let kept = 0; if (long) { try { kept = +localStorage.getItem(PK) || 0; } catch (e) {} if (kept > S + 1 && kept < E - 1) b.textContent = "▶ Continue"; else kept = 0; }
+      const keep = v => { kept = v; if (long) try { v ? localStorage.setItem(PK, v.toFixed(1)) : localStorage.removeItem(PK); } catch (e) {} };
       const mid = () => long && a.currentTime > S + 1 && a.currentTime < E - 1;
       const mmss = t => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
-      if (fr) a.ontimeupdate = () => { if (a.currentTime >= E && !a.paused) a.pause(); const n = $("ogAuN"); if (long && n && AU === a && a.currentTime >= S) n.textContent = mmss(Math.min(a.currentTime, E) - S) + " / " + mmss(E - S); };
+      if (fr) a.ontimeupdate = () => { const t = a.currentTime; if (t >= E) keep(0); else if (long && !a.paused && t > S + 1 && Math.abs(t - kept) > 3) keep(t); if (t >= E && !a.paused) a.pause(); const n = $("ogAuN"); if (long && n && AU === a && a.currentTime >= S) n.textContent = mmss(Math.min(a.currentTime, E) - S) + " / " + mmss(E - S); };
       const lab = () => { const n = $("ogAuN"); if (n && lim > 0) n.textContent = left > 0 ? left + " plays left" : "No plays left"; };
       a.onended = a.onpause = () => { b.classList.remove("on"); b.textContent = mid() ? "▶ Continue" : left > 0 || lim <= 0 ? "▶ Listen again" : "🔇"; b.disabled = lim > 0 && left <= 0; };
       a.onerror = () => { b.textContent = "⚠️ Audio did not load"; b.disabled = true; };
-      b.onclick = () => { if (!a.paused) { a.pause(); return; } if (lim > 0 && left <= 0) return; if (lim > 0) left--; lab(); if (!fr) a.currentTime = 0; else if (!mid()) { const go = () => { a.currentTime = S; }; if (a.readyState) go(); else a.addEventListener("loadedmetadata", go, { once: true }); } b.classList.add("on"); b.textContent = "⏸ Playing…"; a.play().catch(() => { b.classList.remove("on"); b.textContent = "▶ Listen"; }); };
+      b.onclick = () => { if (!a.paused) { a.pause(); return; } if (lim > 0 && left <= 0) return; if (lim > 0) left--; lab(); if (!fr) a.currentTime = 0; else if (!mid()) { const go = () => { a.currentTime = kept || S; }; if (a.readyState) go(); else a.addEventListener("loadedmetadata", go, { once: true }); } b.classList.add("on"); b.textContent = "⏸ Playing…"; a.play().catch(() => { b.classList.remove("on"); b.textContent = "▶ Listen"; }); };
     }
     const ruleOf = t => (M.rules || []).filter(r => r.type === t)[0];
     const praise = () => ["Well done!", "Great!", "Correct!", "Excellent!", "That's it!"][Math.floor(Math.random() * 5)];
