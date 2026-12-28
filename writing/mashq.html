@@ -95,7 +95,7 @@
   document.addEventListener("visibilitychange", () => { if (document.hidden && R && (R.phase === "new" || R.phase === "retry")) leaves++; });
   document.addEventListener("paste", e => { if (e.target && (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT")) { e.preventDefault(); pastes++; save(); modal("Pasting does not work", "Write the sentence yourself."); } });
 
-  function save() { if (R && (R.phase === "new" || R.phase === "retry")) { lsSet({ phase: R.phase, ans: ans, pastes: pastes, leaves: leaves }); dirty = true; } progress(); }
+  function save() { if (R && (R.phase === "new" || R.phase === "retry")) { lsSet({ phase: R.phase, ans: ans, pastes: pastes, leaves: leaves, min: Math.ceil(active / 60) }); dirty = true; } progress(); }
 
   // ⏰ Avtomatik topshirish (25.12, Dilshod): Submit bosilmasa ham muddatda ishlangan qismi topshiriladi.
   // 1) Ishlangan joy har 30 soniyada (va sahifadan chiqilganda) serverga qoralama bo'lib yoziladi -> muddat o'tgach server o'zi topshiradi.
@@ -117,10 +117,31 @@
     const d = M.A.filter((x, i) => (ans.A[i] || "").trim() && (ans.A[i] || "").trim() !== x.s).length + ["B", "C", "D"].reduce((s, k) => s + M[k].filter((_, i) => ans[k][i] !== "" && ans[k][i] != null).length, 0);
     return { d: d, n: tot };
   }
+  // ↺ Qayta ochish (28.12): o'yin holati ham yuboriladi, ustoz vazifani "davom ettirish" bilan qayta ochsa, o'quvchi shu kartadan davom etadi
+  function ogPack() { const G = R.me.v === 3 && ans.og3; return G ? { first: G.first || {}, done: Object.keys(G.done || {}), extra: G.extra || [], xp: G.xp || 0, best: G.best || 0 } : null; }
+  function reApply(re) {   // R.re = {at, mode, j: topshirilgan ish, x: {minutes…}}: har qayta ochish bu qurilmada bir marta qo'llanadi
+    const RK = LS + "_re"; let seen = ""; try { seen = localStorage.getItem(RK) || ""; } catch (e) {}
+    if (seen === re.at) return;
+    const loc = lsGet(), nOf = a => Object.keys(((a || {}).og3 || {}).first || {}).length;
+    if (re.mode === "fresh") { try { localStorage.removeItem(LS); } catch (e) {} }
+    else if (re.j) {
+      const j = re.j, a = { A: j.A || [], B: j.B || [], C: j.C || [], D: j.D || [] }, miss = (j.st || {}).miss || {};
+      if (R.me.v === 3) {
+        const g = j.og || { first: {}, done: [], extra: [] };
+        if (!j.og) ["B", "C", "D"].forEach(s => a[s].forEach((v, i) => { if (v !== "" && v != null) { const id = (s === "C" ? "Cm" : s) + i; g.first[id] = !miss[id]; g.done.push(id); } }));   // eski topshiriq: javoblardan tiklanadi
+        const first = {}, done = {}; Object.keys(g.first).forEach(k => { first[k] = !!g.first[k]; }); g.done.forEach(k => { done[k] = 1; });
+        a.og3 = { first: first, done: done, extra: g.extra, miss: miss, xp: g.xp || 0, best: g.best || 0, combo: 0 };
+      }
+      if (!loc || loc.phase !== "new" || nOf(a) > nOf(loc.ans)) lsSet({ phase: "new", ans: a, pastes: (re.x || {}).pastes || 0, leaves: (re.x || {}).leaves || 0, min: (re.x || {}).minutes || 0 });
+    }
+    const l2 = lsGet(); if (l2 && l2.ans && l2.ans.st) { delete l2.ans.st; lsSet(l2); }
+    try { localStorage.setItem(RK, re.at); } catch (e) {}
+  }
   function bodyNew(extra) {
     const M = R.me, w = workDone();
     const b = Object.assign({ skill: "writing", mq: 1, t: TID, k: KEY, A: M.A.map((x, i) => ans.A[i] != null ? ans.A[i] : x.s), B: ans.B, C: ans.C, D: ans.D, minutes: Math.ceil(active / 60), pastes: pastes, leaves: leaves }, extra || {});
     if (w.st) b.st = w.st;
+    if (ogPack()) b.og = ogPack();
     return { b: b, w: w };
   }
   function pushDraft(beacon) {
@@ -295,6 +316,7 @@
     const M = R.me;
     const body = { skill: "writing", mq: ph === "retry" ? 2 : 1, t: TID, k: KEY, A: M.A.map((x, i) => ans.A[i] != null ? ans.A[i] : (ph === "retry" ? (R.a1.A || [])[i] : x.s)), B: ans.B, C: ans.C, D: ans.D, minutes: Math.ceil(active / 60), pastes: pastes, leaves: leaves };
     if (ans.st) body.st = ans.st;
+    if (ogPack()) body.og = ogPack();
     post(body).then(r => {
       busy = false; $("btnGo").disabled = false;
       if (!r.ok) { onErr && onErr(r.error || "Error"); return; }
@@ -312,8 +334,9 @@
       if (!r.ok) { $("who").textContent = "⛔ " + (r.error || "Error"); $("main").innerHTML = `<div class="banner re">${esc(r.error || "Error")}</div>`; return; }
       if (r.type !== "mashq") { location.replace("index.html" + location.search); return; }
       R = r; ans = { A: [], B: [], C: [], D: [] };
+      if (r.re && r.phase === "new") reApply(r.re);
       const st = lsGet();
-      if (st && st.phase === r.phase) { ans = Object.assign(ans, st.ans || {}); pastes = st.pastes || 0; leaves = st.leaves || 0; }
+      if (st && st.phase === r.phase) { if (st.min) active = Math.max(active, st.min * 60); ans = Object.assign(ans, st.ans || {}); pastes = st.pastes || 0; leaves = st.leaves || 0; }
       document.title = r.title;
       skew = r.now ? Date.parse(r.now) - Date.now() : 0;
       dirty = !!st;   // qurilmadagi ishlangan joy serverda yo'q bo'lishi mumkin

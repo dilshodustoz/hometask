@@ -359,6 +359,8 @@
     if (r.submitted) { done = true; A = fill(r.sub.a); $("foot").classList.add("hide"); hide(); render(); return; }
     if (VIEW) { A = fill(r.draft && r.draft.a); $("foot").classList.add("hide"); hide(); render(); if (!r.draft) toast("Hali boshlamagan."); return; }
     // 15.11: bo'sh yoki kamroq to'ldirilgan nusxa hech qachon to'liqroq nusxani bosib ketmaydi
+    if (r.re) { let seen = ""; try { seen = localStorage.getItem(LS + "_re") || ""; } catch (e) {}   // ↺ ustoz 0 dan qayta ochgan bo'lsa, bu qurilmadagi eski nusxa o'chadi (28.12)
+      if (seen !== r.re.at) { try { if (r.re.mode === "fresh") localStorage.removeItem(LS); localStorage.setItem(LS + "_re", r.re.at); } catch (e) {} } }
     const loc = lsGet(), srvAt = r.draft ? new Date(r.draft.at).getTime() : 0;
     const LA = loc && loc.a ? fill(loc.a) : null, SA = r.draft && r.draft.a ? fill(r.draft.a) : null;
     const nL = LA ? check(W, LA).ok : -1, nS = SA ? check(W, SA).ok : -1;

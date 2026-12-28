@@ -126,6 +126,14 @@
     return iso(base + add * DAY).slice(0, 10) + "T20:00";
   }
   function dOf(S) { const k = S.w + "_" + S.l; return dr[k] = dr[k] || { off: {}, dl: {}, add: [] }; }
+  // kimga: D.who = null (hamma) yoki tanlangan o'quvchilar kalitlari; guruhlar bo'yicha bo'linadi
+  const whoOf = (D, g) => { const all = X().keys(g); return D.who ? all.filter(k => D.who.indexOf(k) >= 0) : all; };
+  const chips = (ks, on, attr) => ks.slice().sort((a, b) => names(a).localeCompare(names(b))).map(k => `<label class="hk-p"><input type="checkbox" ${attr}="${E(k)}" ${on(k) ? "checked" : ""}> ${E(names(k))}</label>`).join("");
+  function whoHtml(D, T) {
+    const n = T.reduce((s, g) => s + whoOf(D, g).length, 0);
+    return `<div class="hk-who"><b>Students</b><div class="seg" id="hkWho"><button type="button" data-who="0" class="${D.who ? "" : "active"}">Everyone</button><button type="button" data-who="1" class="${D.who ? "active" : ""}">Choose students</button></div>${D.who ? `<span class="muted">${n} chosen</span><button class="hk-l" type="button" data-wall="1">all</button><button class="hk-l" type="button" data-wall="0">none</button>` : ""}
+      ${D.who ? T.map(g => `<div class="hk-ps">${T.length > 1 ? `<small>${E(CLS.GROUPS[g].name)}</small>` : ""}${chips(X().keys(g), k => D.who.indexOf(k) >= 0, "data-wk")}</div>`).join("") : ""}</div>`;
+  }
   const targets = () => X().both() ? ["morning", "afternoon"].filter(g => CLS.GROUPS[g]) : [X().group];
   function pickHtml(S) {
     const D = dOf(S), T = targets(), on = S.open.filter(x => !D.off[x.id]).length, realG = ["morning", "afternoon"].indexOf(X().group) >= 0;
@@ -139,23 +147,24 @@
         || `<div class="muted" style="padding:10px 0">${load ? "Loading tasks…" : S.l === EX ? "For tasks between lessons or on Sunday. Choose a task below, set its deadline and send." : "No tasks are prepared for this lesson yet. You can add one from the full list below."}</div>`}
       <div class="hk-add"><button class="hk-l" type="button" data-addb>➕ Add another task</button><span class="${S.l === EX && !S.open.length ? "" : "hide"}" id="hkAddBox"><select class="field" id="hkAddSk">${SKN.map(([v, n]) => `<option value="${v}">${n}</option>`).join("")}</select>
         <select class="field" id="hkAddT"></select><button class="btn btn-secondary btn-sm" type="button" id="hkAddOk">Add</button></span></div>
-      ${S.open.length ? `<div class="hk-s"><button class="btn btn-orange" type="button" id="hkSend" ${on && !sending && X().fresh ? "" : "disabled"}>📤 ${S.sent.length ? "Send these" : S.l === EX ? "Send extra tasks" : "Send Lesson " + S.l}</button>
+      ${S.open.length ? whoHtml(D, T) : ""}
+      ${S.open.length ? `<div class="hk-s"><button class="btn btn-orange" type="button" id="hkSend" ${on && !sending && X().fresh && T.some(g => whoOf(D, g).length) ? "" : "disabled"}>📤 ${S.sent.length ? "Send these" : S.l === EX ? "Send extra tasks" : "Send Lesson " + S.l}</button>
         ${realG ? `<div class="seg" id="hkBoth"><button type="button" data-b="1" class="${X().both() ? "active" : ""}">👥 Both groups</button><button type="button" data-b="0" class="${X().both() ? "" : "active"}">Only ${E(CLS.GROUPS[X().group].name)}</button></div>` : ""}
-        <span class="muted">${T.map(g => E(CLS.GROUPS[g].name) + " " + X().keys(g).length).join(" + ")} students · in the cabinet: “${E(S.name)}”</span></div>` : ""}</div>`;
+        <span class="muted">${T.map(g => E(CLS.GROUPS[g].name) + " " + whoOf(D, g).length).join(" + ")} students · in the cabinet: “${E(S.name)}”</span></div>` : ""}</div>`;
   }
   function send(S) {
-    const D = dOf(S), T = targets(), rows = S.open.filter(x => !D.off[x.id]).map(x => ({ x: x, dl: D.dl[x.id] || defDl(x, S) }));
+    const D = dOf(S), T = targets().filter(g => whoOf(D, g).length), rows = S.open.filter(x => !D.off[x.id]).map(x => ({ x: x, dl: D.dl[x.id] || defDl(x, S) }));
     const bad = rows.find(r => !/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(r.dl)), ms = r => new Date(r.dl.slice(0, 16) + ":00+05:00").getTime(), past = !bad && rows.find(r => ms(r) < CLS.now());
     if (bad || past) { msg = `⚠️ ${short((bad || past).x)}: ${bad ? "choose the deadline" : "the deadline is in the past"}`; draw(); return; }
     const jobs = [], skip = [];
     rows.forEach(r => T.forEach(g => (infoOf(r.x.id, g) ? skip : jobs).push({ r: r, g: g })));   // boshqa guruhga oldin yuborilgan bo'lsa, qayta yuborilmaydi
-    if (!confirm(`Send "${S.name}" to ${T.map(g => CLS.GROUPS[g].name).join(" + ")}?\n\n` + rows.map((r, i) => `${i + 1}. ${short(r.x)} · deadline ${dlTxt(ms(r))}`).join("\n") +
+    if (!confirm(`Send "${S.name}" to ${T.map(g => CLS.GROUPS[g].name + (D.who ? ` (${whoOf(D, g).map(names).join(", ")})` : "")).join(" + ")}?\n\n` + rows.map((r, i) => `${i + 1}. ${short(r.x)} · deadline ${dlTxt(ms(r))}`).join("\n") +
       (skip.length ? "\n\nAlready sent, will be skipped: " + skip.map(j => short(j.r.x) + " → " + CLS.GROUPS[j.g].name).join(", ") : ""))) return;
     sending = true; const out = []; let i = 0;
     const next = () => {
       if (i >= jobs.length) return Promise.resolve();
       const j = jobs[i++]; msg = `Sending ${i}/${jobs.length}: ${short(j.r.x)} → ${CLS.GROUPS[j.g].name}…`; draw();
-      return X().api({ admin: "hw_send", skill: real(j.r.x.sk), t: j.r.x.t, chat: CLS.GROUPS[j.g].chat, date: j.r.dl.slice(0, 10), time: j.r.dl.slice(11, 16), set: S.name })
+      return X().api({ admin: "hw_send", skill: real(j.r.x.sk), t: j.r.x.t, chat: CLS.GROUPS[j.g].chat, date: j.r.dl.slice(0, 10), time: j.r.dl.slice(11, 16), set: S.name, ...(D.who && whoOf(D, j.g).length < X().keys(j.g).length ? { keys: whoOf(D, j.g) } : {}) })
         .then(r => out.push({ j: j, ok: !!r.ok, n: r.sent || 0, err: r.error, fail: r.fail || [] }), e => out.push({ j: j, ok: false, err: e.message })).then(next);
     };
     next().then(() => {
@@ -174,11 +183,12 @@
     return `<div class="card"><div class="hk-h"><h3>${E(S.w ? lName(S.l) : S.name)}</h3><span class="hk-b">${ahead ? `<button class="btn btn-secondary btn-sm" type="button" id="hkRem">🔔 Remind missing</button>` : ""}<button class="btn btn-secondary btn-sm" type="button" id="hkRef">Refresh</button></span></div>
       <div class="hk-w"><table class="hk-m"><thead><tr><th>Student</th>${S.sent.map((x, j) => {
         const c = cs.map(r => r[j]).filter(q => q.s !== "-"), n = c.filter(done).length;
-        return `<th><button type="button" class="hk-t" data-st="${E(x.id)}" title="${E(x.title)}: details, reopen, extend for one student"><span>${IC[x.sk]}</span>${E(short(x))}</button><small>${Rs[j] ? n + "/" + c.length : "…"}</small>
-          <button type="button" class="hk-dd ${lateOf(x) ? "past" : ""}" data-ed="${E(x.id)}" title="Change the deadline">⏰ ${E(dlTxt(new Date(x.info.deadline).getTime()).replace(/^\w+ /, ""))}</button></th>`; }).join("")}<th class="tot">Done</th></tr></thead>
+        return `<th><button type="button" class="hk-t" data-st="${E(x.id)}" title="${E(x.title)}: who submitted, details"><span>${IC[x.sk]}</span>${E(short(x))}</button><small>${Rs[j] ? n + "/" + c.length : "…"}</small>
+          <button type="button" class="hk-dd ${lateOf(x) ? "past" : ""}" data-ed="${E(x.id)}" title="Change the deadline">⏰ ${E(dlTxt(new Date(x.info.deadline).getTime()).replace(/^\w+ /, ""))}</button>
+          <button type="button" class="hk-dd" data-mg="${E(x.id)}" title="Deadline, more students, delete">⚙️ Manage</button></th>`; }).join("")}<th class="tot">Done</th></tr></thead>
       <tbody>${ks.map((k, i) => { const my = cs[i].filter(c => c.s !== "-"), n = my.filter(done).length, miss = my.filter(c => c.s === "x").length;
-        return `<tr class="${miss && !n ? "bad" : ""}"><td>${E(names(k))}</td>${cs[i].map((c, j) => `<td>${c.d ? `<button type="button" class="hk-c ${c.s}" data-k="${E(k)}" data-id="${E(S.sent[j].id)}" title="Open the answers">${cTxt(c)}</button>` : `<i class="hk-c ${c.s}">${cTxt(c)}</i>`}${X().extOf(S.sent[j].id, k) ? '<sup title="Deadline extended for this student">⏰</sup>' : ""}</td>`).join("")}<td class="tot"><b>${n}/${my.length}</b></td></tr>`; }).join("")}</tbody></table></div>
-      <div class="hk-g"><i class="hk-c v">✓</i> done <i class="hk-c l">late</i> late <i class="hk-c p">part</i> partly done <i class="hk-c x">✕</i> missed <i class="hk-c n">not yet</i> deadline ahead</div></div>`;
+        return `<tr class="${miss && !n ? "bad" : ""}"><td>${E(names(k))}</td>${cs[i].map((c, j) => `<td><button type="button" class="hk-c ${c.s}" data-k="${E(k)}" data-id="${E(S.sent[j].id)}" title="${c.s === "-" ? "Send this task to " + E(names(k)) : "Answers, new deadline, reopen"}">${cTxt(c)}</button>${X().extOf(S.sent[j].id, k) ? '<sup title="Deadline extended for this student">⏰</sup>' : ""}</td>`).join("")}<td class="tot"><b>${n}/${my.length}</b></td></tr>`; }).join("")}</tbody></table></div>
+      <div class="hk-g"><i class="hk-c v">✓</i> done <i class="hk-c l">late</i> late <i class="hk-c p">part</i> partly done <i class="hk-c x">✕</i> missed <i class="hk-c n">not yet</i> deadline ahead <span>Press a result to see the answers, give a new deadline or reopen the task for that student</span></div></div>`;
   }
   function remind(S, btn) {   // faqat muddati o'tmagan vazifalar (muddatdan keyin havola yopiq)
     const c = CLS.GROUPS[X().group].chat, L = S.sent.filter(x => !lateOf(x)); btn.disabled = true;
@@ -191,6 +201,108 @@
       return go.reduce((p, j) => p.then(() => X().api({ admin: "remind", skill: real(j.x.sk), t: j.x.t, chat: c })).then(r => { if (r.ok) n += r.sent; else bad.push(short(j.x) + ": " + r.error); }), Promise.resolve())
         .then(() => { msg = `✅ ${n} reminder(s) sent.` + bad.map(b => "\n⚠️ " + b).join(""); draw(); });
     }).catch(e => { msg = "⚠️ " + e.message; draw(); });
+  }
+
+  // ---------- oynalar: bitta o'quvchi (muddat, qayta ochish) va vazifani boshqarish ----------
+  function dialog(html) {
+    let d = $("hkDlg");
+    if (!d) { d = document.createElement("dialog"); d.id = "hkDlg"; document.body.appendChild(d); d.addEventListener("click", e => { if (e.target === d) d.close(); }); }
+    d.innerHTML = html; d.querySelectorAll("[data-x]").forEach(b => b.onclick = () => d.close());
+    if (!d.open) d.showModal();
+    return d;
+  }
+  const say = t => { const m = $("hkDm"); if (m) m.textContent = t; };
+  const taskOf = id => { const h = X().log[id], info = infoOf(id, X().group), sk = skOf(h.skill, h.t); return { id: id, sk: sk, t: h.t, title: h.title, info: info, h: h }; };
+  const nextEve = () => iso(dayMs(iso(CLS.now()).slice(0, 10)) + DAY).slice(0, 10) + "T20:00";   // ertaga 20:00
+  function refresh(x) { X().load(); return X().fetch(real(x.sk), x.t).then(() => redraw(), () => redraw()); }
+
+  function student(id, k) {
+    const x = taskOf(id), chat = chatOf(X().group), nm = names(k);
+    if (!x.info) return;
+    if (x.info.sent.indexOf(k) < 0) return more(id, [k]);
+    const R = stOf(x), c = cell(x, k, R), ext = X().extOf(id, k), due = new Date(ext ? ext.at : x.info.deadline).getTime(), past = CLS.now() > due;
+    const voice = x.sk === "speaking" && R && !R.prep, full = c.d && c.s !== "p", has = !!c.d;
+    // to'xtagan joyidan: chala ish uchun odatiy; to'liq topshirilgan drill / ovozli speaking'da davom ettiradigan narsa yo'q
+    const noCont = full && (x.sk === "drill" || voice), dflt = full ? "fresh" : "resume";
+    const d = dialog(`<h3>${E(nm)}</h3><div class="muted">${IC[x.sk]} ${E(short(x))}</div>
+      <div class="hk-dl2"><i class="hk-c ${c.s}">${cTxt(c)}</i><span>${has ? "submitted" : past ? "not submitted" : "waiting"} · ⏰ ${E(dlTxt(due))}${ext ? " (personal)" : ""}</span>${has ? `<button class="btn btn-secondary btn-sm" type="button" id="hkAns">👁 Open the answers</button>` : ""}</div>
+      <fieldset><legend>${has || past ? "↺ Reopen" : "⏰ New deadline"} for ${E(nm.split(" ")[0])}</legend>
+        <label class="hk-o ${noCont ? "dis" : ""}"><input type="radio" name="hkMode" value="resume" ${dflt === "resume" ? "checked" : ""} ${noCont ? "disabled" : ""}><span><b>Continue from where they stopped</b><small>${noCont ? "Everything is already done in this task, there is nothing to continue." : x.sk === "listening" ? "The chosen answers stay, the audio plays from the beginning." : voice ? "Recorded answers stay, only the missing questions are open." : "Everything done so far stays in place."}</small></span></label>
+        <label class="hk-o"><input type="radio" name="hkMode" value="fresh" ${dflt === "fresh" ? "checked" : ""}><span><b>Start from zero</b><small>The task opens empty.${has ? " The old work leaves this table; a copy stays in the archive sheet." : ""}</small></span></label>
+        <label class="hk-f">New deadline <input type="datetime-local" class="hk-dl" id="hkNd" value="${E(past ? nextEve() : iso(due).slice(0, 16))}"></label>
+        <label class="hk-f"><input type="checkbox" id="hkNt" checked> Tell the student in the cabinet</label>
+        <button class="btn btn-orange" type="button" id="hkRo">${has || past ? "↺ Reopen" : "Save"}</button>
+      </fieldset>
+      ${ext ? `<button class="hk-l" type="button" id="hkXd">✕ Cancel the personal deadline (${E(ext.text)})</button>` : ""}
+      <div class="msg" id="hkDm"></div><div class="hk-de"><button class="btn btn-secondary" type="button" data-x>Close</button></div>`);
+    if (has) $("hkAns").onclick = () => { d.close(); X().detail(x.h, k); };
+    const nd = () => {   // {date, time} | {} (muddat o'zgarmagan) | null (xato)
+      const v = $("hkNd").value, ms = new Date(v.slice(0, 16) + ":00+05:00").getTime();
+      if (!v || isNaN(ms)) { say("⚠️ Choose the new deadline"); return null; }
+      if (ms <= CLS.now()) { say("⚠️ The new deadline is in the past"); return null; }
+      if (!past && v.slice(0, 16) === iso(due).slice(0, 16)) return {};
+      if (ms <= new Date(x.info.deadline).getTime()) { say("⚠️ It must be later than the group deadline (" + x.info.deadline_text + ")"); return null; }
+      return { date: v.slice(0, 10), time: v.slice(11, 16) };
+    };
+    const run = (btn, body, done) => {
+      const b = d.querySelectorAll("button"); b.forEach(q => q.disabled = true); say("Saving…");
+      X().api(body).then(r => { if (!r.ok) throw new Error(r.error || "Error"); if (r.ext) X().setExt(r.ext); d.close(); msg = done(r); draw(); return refresh(x); })
+        .catch(e => { b.forEach(q => q.disabled = false); say("⚠️ " + e.message); });
+    };
+    $("hkRo").onclick = e => {
+      const n = nd(); if (!n) return; const mode = d.querySelector("[name=hkMode]:checked").value;
+      if (!has && mode === "resume") {   // topshirmagan: ishi qurilmasida / qoralamada turibdi, faqat muddat kerak
+        if (!n.date) { say("⚠️ Choose a later deadline first"); return; }
+        run(e.currentTarget, { admin: "hw_ext", id: id, chat: chat, k: k, notify: $("hkNt").checked, ...n }, r => `✅ ${nm}: new deadline ${r.deadline_text} for ${short(x)}.`); return;
+      }
+      if (mode === "fresh" && has && !confirm(`${nm}: open "${short(x)}" from zero?\n\nThe submitted work leaves the table (a copy stays in the archive sheet).`)) return;
+      run(e.currentTarget, { admin: "hw_reopen", skill: real(x.sk), t: x.t, k: k, chat: chat, mode: mode, notify: $("hkNt").checked, ...n }, r => `✅ ${nm}: ${short(x)} is open again, ${mode === "fresh" ? "from zero" : "continues from where they stopped"}. Deadline: ${r.deadline_text}.`);
+    };
+    if ($("hkXd")) $("hkXd").onclick = e => run(e.currentTarget, { admin: "hw_ext", id: id, chat: chat, k: k, del: true }, () => `✅ ${nm}: the group deadline applies again.`);
+  }
+
+  function manage(id) {
+    const x = taskOf(id), g = X().group, left = X().keys(g).filter(k => x.info.sent.indexOf(k) < 0), og = ["morning", "afternoon"].filter(q => q !== g && CLS.GROUPS[q] && ["morning", "afternoon"].indexOf(g) >= 0 && infoOf(id, q))[0];
+    const d = dialog(`<h3>${IC[x.sk]} ${E(short(x))}</h3><div class="muted">${E(CLS.GROUPS[g].name)} · sent to ${x.info.sent.length} · ⏰ ${E(x.info.deadline_text)}</div>
+      <div class="hk-ms"><button class="btn btn-secondary" type="button" id="hkM1">⏰ Change the deadline for the group</button>
+      <button class="btn btn-secondary" type="button" id="hkM2" ${left.length ? "" : "disabled"}>➕ Send to more students${left.length ? ` (${left.length} without it)` : ": everyone has it"}</button>
+      <button class="btn btn-secondary" type="button" id="hkM3">📋 Who submitted, details</button>
+      <button class="btn btn-secondary hk-del" type="button" id="hkM4">🗑 Delete this task</button></div>
+      <div class="muted hk-n2">For one student: press their result in the table.</div>
+      <div class="msg" id="hkDm"></div><div class="hk-de"><button class="btn btn-secondary" type="button" data-x>Close</button></div>`);
+    $("hkM1").onclick = () => { d.close(); X().deadline(id, chatOf(g)); };
+    $("hkM2").onclick = () => more(id, []);
+    $("hkM3").onclick = () => { d.close(); X().status(id); $("hwStCard").scrollIntoView({ behavior: "smooth", block: "start" }); };
+    $("hkM4").onclick = () => {
+      dialog(`<h3>🗑 Delete “${E(short(x))}”?</h3><p>It disappears from this table and from the students' cabinets. Work already submitted stays in the results sheet, and you can send the task again later.</p>
+        ${og ? `<label class="hk-f"><input type="checkbox" id="hkD2"> Also delete it in ${E(CLS.GROUPS[og].name)}</label>` : ""}
+        <div class="msg" id="hkDm"></div><div class="hk-de"><button class="btn btn-secondary" type="button" data-x>Keep it</button><button class="btn hk-del" type="button" id="hkD1">🗑 Delete in ${E(CLS.GROUPS[g].name)}</button></div>`);
+      if ($("hkD2")) $("hkD2").onchange = e => { $("hkD1").textContent = "🗑 Delete in " + (e.target.checked ? "both groups" : CLS.GROUPS[g].name); };
+      $("hkD1").onclick = () => {
+        const G = [g].concat($("hkD2") && $("hkD2").checked ? [og] : []); $("hkD1").disabled = true; say("Deleting…");
+        G.reduce((p, q) => p.then(() => X().api({ admin: "hw_delete", id: id, chat: chatOf(q) })).then(r => { if (!r.ok) throw new Error(CLS.GROUPS[q].name + ": " + (r.error || "Error")); }), Promise.resolve())
+          .then(() => { d.close(); X().closeSt(); msg = `✅ ${short(x)} deleted in ${G.map(q => CLS.GROUPS[q].name).join(" + ")}.`; G.forEach(q => X().drop(id, chatOf(q))); redraw(); X().load(); })
+          .catch(e => { $("hkD1").disabled = false; say("⚠️ " + e.message); X().load(); });
+      };
+    };
+  }
+
+  function more(id, pick) {   // yuborilgan vazifani yana bir nechta o'quvchiga; guruh muddati o'zgarmaydi, o'tgan bo'lsa ularga alohida muddat
+    const x = taskOf(id), g = X().group, chat = chatOf(g), left = X().keys(g).filter(k => x.info.sent.indexOf(k) < 0), past = lateOf(x), dl = tash(new Date(x.info.deadline).getTime()).toISOString();
+    const d = dialog(`<h3>➕ Send to more students</h3><div class="muted">${IC[x.sk]} ${E(short(x))}</div>
+      <div class="hk-ps">${chips(left, k => pick.indexOf(k) >= 0, "data-mk")}</div>
+      ${past ? `<label class="hk-f">The group deadline has passed. Deadline for them <input type="datetime-local" class="hk-dl" id="hkNd" value="${E(nextEve())}"></label>` : `<div class="hk-f muted">Same deadline as the group: ⏰ ${E(x.info.deadline_text)}</div>`}
+      <div class="msg" id="hkDm"></div><div class="hk-de"><button class="btn btn-secondary" type="button" data-x>Close</button><button class="btn btn-orange" type="button" id="hkMs">📤 Send</button></div>`);
+    $("hkMs").onclick = () => {
+      const ks = Array.from(d.querySelectorAll("[data-mk]:checked")).map(c => c.dataset.mk), v = past ? $("hkNd").value : "";
+      if (!ks.length) { say("⚠️ Choose at least one student"); return; }
+      if (past && !(new Date(v.slice(0, 16) + ":00+05:00").getTime() > CLS.now())) { say("⚠️ Choose a deadline in the future"); return; }
+      $("hkMs").disabled = true; say("Sending…");
+      X().api({ admin: "hw_send", skill: real(x.sk), t: x.t, chat: chat, date: dl.slice(0, 10), time: dl.slice(11, 16), keys: ks, add: true, ...(x.info.set ? { set: x.info.set } : {}) }).then(r => {
+        if (!r.ok) throw new Error(r.error || "Error");
+        return past ? ks.reduce((p, k) => p.then(() => X().api({ admin: "hw_ext", id: id, chat: chat, k: k, date: v.slice(0, 10), time: v.slice(11, 16), notify: true })).then(q => { if (!q.ok) throw new Error(names(k) + ": sent, but the deadline was not saved: " + q.error); X().setExt(q.ext); }), Promise.resolve()) : null;
+      }).then(() => { d.close(); msg = `✅ ${short(x)} sent to ${ks.map(names).join(", ")}.`; draw(); return refresh(x); }).catch(e => { $("hkMs").disabled = false; say("⚠️ " + e.message); X().load(); });
+    };
   }
 
   // ---------- chizish ----------
@@ -228,7 +340,8 @@
     if ($("hkRetry")) $("hkRetry").onclick = () => { window.HWK.err = ""; redraw(); X().load(); };
     if (!S) return;
     // jadval
-    all("[data-k]", b => b.onclick = () => X().detail(X().log[b.dataset.id], b.dataset.k));
+    all("[data-k]", b => b.onclick = () => student(b.dataset.id, b.dataset.k));
+    all("[data-mg]", b => b.onclick = () => manage(b.dataset.mg));
     all("[data-st]", b => b.onclick = () => { X().status(b.dataset.st); $("hwStCard").scrollIntoView({ behavior: "smooth", block: "start" }); });
     all("[data-ed]", b => b.onclick = () => X().deadline(b.dataset.ed, chatOf(X().group)));
     if ($("hkRef")) $("hkRef").onclick = () => { msg = ""; X().load(); fetchAll(S, true); };
@@ -253,9 +366,12 @@
     all("[data-addb2]", b => b.onclick = () => { b.parentNode.outerHTML = pickHtml(S); bind(S); $("hkAddBox").classList.remove("hide"); fillNow(); });
     const fillNow = () => { if ($("hkAddSk")) $("hkAddSk").onchange(); };
     all("#hkBoth button", b => b.onclick = () => { X().setBoth(b.dataset.b === "1"); redraw(); });
+    all("[data-who]", b => b.onclick = () => { D.who = b.dataset.who === "1" ? D.who || [] : null; drSave(); redraw(); });
+    all("[data-wall]", b => b.onclick = () => { D.who = b.dataset.wall === "1" ? targets().reduce((a, g) => a.concat(X().keys(g)), []) : []; drSave(); redraw(); });
+    all("[data-wk]", c => c.onchange = () => { D.who = D.who.filter(k => k !== c.dataset.wk).concat(c.checked ? [c.dataset.wk] : []); drSave(); redraw(); });
     if ($("hkSend")) $("hkSend").onclick = () => send(S);
   }
   window.addEventListener("cls-tab", e => { if (e.detail === "hw") draw(); });
   window.addEventListener("cls-group", () => { if (!sending) msg = ""; X() && X().closeSt(); redraw(); });
-  window.HWK = { draw: draw, weekly: () => !other };
+  window.HWK = { draw: draw, weekly: () => !other, student: student };
 })();

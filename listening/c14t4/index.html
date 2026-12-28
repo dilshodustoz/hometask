@@ -2975,6 +2975,12 @@
     }
     if (r.closed) { bar.innerHTML = "⛔ Muddat tugagan"; show("Muddat tugagan", "Topshirish muddati (" + esc(r.deadline) + ") o'tib ketgan."); me = null; return; }
     bar.innerHTML = `👤 <b>${esc(r.name)}</b> · Muddat: ${esc(r.deadline)} · Javoblaringiz shu qurilmada saqlanib boradi`;
+    if (r.re && lsGet(ST + "_re") !== r.re.at) {   // ↺ ustoz qayta ochgan (28.12): 0 dan yoki belgilagan javoblari bilan (audio boshidan); bu qurilmada bir marta
+      const loc = lsGet(ST), a = r.re.mode === "fresh" ? null : r.re.a || (loc && loc.a);
+      try { localStorage.removeItem(LS); localStorage.removeItem(ST); } catch (e) {}
+      if (a) lsSet(ST, { a: a });
+      lsSet(ST + "_re", r.re.at);
+    }
     const pending = lsGet(LS);
     if (pending && pending.answers) {
       show("Yuborilmay qolgan javoblar bor", "Oldingi urinishda javoblaringiz internet sababli yuborilmagan. Hozir yuboramiz.", "Yuborish", () => {

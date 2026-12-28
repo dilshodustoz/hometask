@@ -253,6 +253,15 @@
       show("Siz bu vazifani topshirgansiz", `${esc(r.name)}, essayingiz (${r.sub.words} so'z) ustozga yuborilgan. Feedback kabinetingizga keladi.`, "Matnimni ko'rish");
       return;
     }
+    if (r.re && lsGet(ST + "_re") !== r.re.at) {   // ↺ ustoz qayta ochgan (28.12): 0 dan yoki yozgan matni bilan davom ettirish; bu qurilmada bir marta
+      const loc = lsGet(ST); lsDel(PEND);
+      if (r.re.mode === "fresh") lsDel(ST);
+      else {
+        const text = r.re.text || (loc && loc.text) || "";
+        if (text) lsSet(ST, { text: text, texts: PARTS ? (r.re.text ? splitParts(text) || [text] : loc.texts) : null, left: Math.max(r.re.text ? total - (r.re.minutes || 0) * 60 : loc.left || 0, 600), pastes: r.re.pastes || 0, leaves: r.re.leaves || 0 });
+      }
+      lsSet(ST + "_re", r.re.at);
+    }
     const pend = lsGet(PEND);
     if (pend) {
       if (PARTS) $("ptabs").classList.add("hide");
