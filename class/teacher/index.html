@@ -1094,6 +1094,13 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
       .hk-c.v{background:#E7F7EC;color:#15803D}.hk-c.l{background:#FEF3D6;color:#92600A}.hk-c.p{background:#FFE9D6;color:#B4470B}.hk-c.x{background:#FDE8E8;color:#C81E1E}.hk-c.n,.hk-c.w{background:#F1F4F9;color:#64748B;font-weight:500}.hk-c.\-{color:var(--faint)}
       .hk-c s{text-decoration:none}
       .hk-g{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:12px;color:var(--muted);font-size:.82rem}.hk-g i:not(:first-child){margin-left:9px}
+      .hk-who{margin-top:14px;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}.hk-who .hk-l{width:auto}.hk-ps{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%;margin:6px 0}.hk-ps small{flex:1 1 100%;color:var(--muted);font-weight:700}
+      .hk-p{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:10px;padding:6px 10px;font-size:.88rem;cursor:pointer}.hk-p:has(:checked){border-color:var(--primary);background:color-mix(in srgb,var(--primary) 10%,transparent)}.hk-p input{accent-color:var(--primary)}
+      #hkDlg{box-sizing:border-box;border:0;border-radius:18px;padding:22px;width:min(480px,calc(100vw - 24px));max-height:88vh;overflow:auto;background:var(--card);color:inherit;box-shadow:0 20px 60px rgba(0,0,0,.3)}#hkDlg::backdrop{background:rgba(15,23,42,.45)}#hkDlg h3{margin:0 0 2px;font-size:1.15rem}
+      .hk-dl2{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0;font-size:.9rem}#hkDlg fieldset{border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin:0 0 12px}#hkDlg legend{font-weight:700;padding:0 6px}
+      .hk-o{display:flex;gap:10px;padding:8px 0;cursor:pointer}.hk-o input{width:19px;height:19px;flex:none;margin-top:2px;accent-color:var(--primary)}.hk-o small{display:block;color:var(--muted)}.hk-o.dis{opacity:.55;cursor:default}
+      .hk-f{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;font-size:.9rem}#hkDlg .hk-l{width:auto}#hkDlg .msg:empty{display:none}.hk-de{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:14px}
+      .hk-ms{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:14px 0 10px}.hk-ms .btn{justify-content:flex-start;text-align:left;white-space:normal}.hk-ms .btn.hk-del{color:#C81E1E}.hk-de .hk-del{background:#C81E1E;color:#fff}.hk-n2{font-size:.85rem}
       @media(max-width:1500px){.hk-r{flex-wrap:wrap}.hk-n{flex:1 1 240px}}
       @media(max-width:760px){.hk-wk{order:3;width:100%;overflow-x:auto}.hk-wk button{flex:1;padding:9px 7px}.hk-ls,.hk-ls.w4{gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}.hk-ls .ex{grid-column:1/-1;display:flex;align-items:baseline;gap:9px}.hk-ls .ex em{margin-left:auto}.hk-ls button{padding:10px 9px}.hk-ls small{font-size:.72rem}.hk-ls em{font-size:.74rem}.hk-ls b{overflow-wrap:anywhere}
         #hkBox .card{padding:16px}.hk-n{flex:1 1 100%}.hk-d{margin-left:32px}.hk-dl{font-size:16px;padding:6px}.hk-sp{display:none}.hk-r .hk-l{order:3;flex:1 1 100%;margin-left:0;padding-left:55px}.hk-d{flex:1 1 235px;min-width:235px;display:flex;gap:6px;align-items:center}.hk-dl{flex:1;min-width:0;width:100%}.hk-r{gap:7px 10px}
@@ -1459,7 +1466,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
 <script src="../speaking/sp.js?v=2"></script>
 <script src="speaking.js?v=12"></script>
 <script src="integrated.js?v=6"></script>
-<script src="hwweek.js?v=2"></script>
+<script src="hwweek.js?v=3"></script>
 <script src="scroll-guard.js?v=2"></script>
 <script src="mnav.js?v=4"></script>
 <script>
@@ -2347,6 +2354,8 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
     get log() { return hwLog; }, get roster() { return roster; }, get group() { return group; }, get wTasks() { return wTasks; }, get sTasks() { return sTasks; }, get fresh() { return hwFresh; },
     tab: () => tab, api: api, isMM: isMM, qTotal: t => qTotal(t), inRoster: k => inRoster(k), keys: hwGrpKeys, extOf: extOf, load: () => hwLoad(), wLoad: () => wLoad(), sLoad: () => sLoad(), showList: hwShowList,
     both: hwBothOn, setBoth: v => { hwBoth = v; try { localStorage.setItem("cls_hw_both", v ? "1" : "0"); } catch (e) {} hwWhoTxt(); },
+    setExt: e => { hwExt = e || {}; try { localStorage.setItem("hw_ext_c", JSON.stringify(hwExt)); } catch (x) {} },
+    drop: (id, chat) => { if (hwLog && hwLog[id]) { delete hwLog[id].chats[chat]; if (!Object.keys(hwLog[id].chats).length) delete hwLog[id]; } },
     fetch: (sk, t) => hwStFetch(sk, t), status: id => hwStatus(id), closeSt: () => { hwCur = null; $("hwStCard").classList.add("hide"); }, detail: (h, k) => hwDetail(h, k), deadline: hwDlOpen,
     stC: x => { const ck = x.id; if (!hwStC[ck]) try { const j = localStorage.getItem("hwst_" + ck); if (j) hwStC[ck] = { r: JSON.parse(j), j: j }; } catch (e) {} return hwStC[ck]; }
   };
@@ -2527,6 +2536,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
       $("hwFbAll").onclick = () => fbSend("", $("hwFbAll"));
       $("hwStBody").querySelectorAll("[data-reopen]").forEach(b => b.onclick = () => {
         const k = b.dataset.reopen, nm = (roster[k] || {}).name || k;
+        if (window.HWK && info.sent.indexOf(k) >= 0) { HWK.student(id, k); return; }   // 28.12: davom ettirish / 0 dan + yangi muddat
         if (!confirm(`Reopen the ${W ? "task" : "test"} for ${nm}?\n\nThe previous result is removed from the list (kept in the "qayta_ochilgan" sheet). The student redoes it from the start with the same task button in the cabinet.`)) return;
         b.disabled = true; b.textContent = "…";
         api({ admin: "hw_reopen", skill: h.skill, t: t, k: k }).then(r => {
@@ -2558,6 +2568,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
       $("hwStBody").querySelectorAll("tr[data-det]").forEach(tr => tr.onclick = e => { if (e.target.closest("button")) return; hwDetail(h, tr.dataset.det); });
       $("hwStBody").querySelectorAll("[data-reopen]").forEach(b => b.onclick = () => {
         const k = b.dataset.reopen, nm = (roster[k] || {}).name || k;
+        if (window.HWK && info.sent.indexOf(k) >= 0) { HWK.student(id, k); return; }
         if (!confirm(`Reopen the workbook for ${nm}?\n\nThe submission is removed from the list (kept in the "qayta_ochilgan" sheet); the student continues from the draft and resubmits.`)) return;
         b.disabled = true; b.textContent = "…";
         api({ admin: "hw_reopen", skill: h.skill, t: t, k: k }).then(x => { if (!x.ok) { alert("⚠️ " + x.error); b.disabled = false; b.textContent = "↺ Reopen"; return; } hwStatus(id); })

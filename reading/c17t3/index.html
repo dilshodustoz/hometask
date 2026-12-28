@@ -1375,6 +1375,14 @@ async function afterSubmit() {
       return;
     }
     if (r.closed) { bar.innerHTML = "⛔ Muddat tugagan"; show("Muddat tugagan", "Topshirish muddati (" + esc2(r.deadline) + ") o'tib ketgan."); me = null; return; }
+    if (r.re && lsGet(ST + "_re") !== r.re.at) {   // ↺ ustoz qayta ochgan (28.12): 0 dan yoki belgilagan javoblari bilan; bu qurilmada bir marta
+      const loc = lsGet(ST); lsDel(PEND); lsDel(ST);
+      if (r.re.mode !== "fresh") {
+        const a = r.re.a || (loc && loc.a), g = {}; Object.keys(r.re.a || {}).forEach(n => { g[n] = String(a[n]).split(" and "); });
+        if (a) lsSet(ST, { a: a, g: r.re.a ? g : loc.g || {}, t: Math.max(r.re.a ? ((r.minutes || 60) - (r.re.minutes || 0)) * 60 : loc.t || 0, 600), part: 1 });
+      }
+      lsSet(ST + "_re", r.re.at);
+    }
     if (typeof r.minutes === "number" && !lsGet(ST)) { timeLeft = r.minutes * 60; drawTimer(); }
     bar.innerHTML = `👤 <b>${esc2(r.name)}</b> · Muddat: ${esc2(r.deadline)} · Javoblaringiz shu qurilmada saqlanib boradi`;
     const pend = lsGet(PEND);
