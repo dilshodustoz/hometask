@@ -1299,11 +1299,11 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
   <!-- Sozlash -->
   <section data-pane="setup" class="hide">
     <div class="card" id="limCard">
-      <div class="card-header"><h3 class="card-title">Site limits <small>free plans, today (Tashkent time)</small></h3><button class="btn btn-secondary btn-sm" id="limReload">↻</button></div>
+      <div class="card-header"><h3 class="card-title">Site limits <small>free plans, per day from 05:00 (Tashkent time)</small></h3><button class="btn btn-secondary btn-sm" id="limReload">↻</button></div>
       <div id="limBox" class="muted">Loading…</div>
     </div>
     <div class="card">
-      <div class="card-header"><h3 class="card-title">Apps Script connection</h3></div>
+      <div class="card-header"><h3 class="card-title">Server connection</h3></div>
       <div id="secretBox"></div>
       <div class="row" style="margin-top:14px">
         <button class="btn btn-secondary" id="btnPing">Test connection</button>
@@ -1645,7 +1645,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
   function randKey(n) { const a = new Uint8Array(n); crypto.getRandomValues(a); return Array.from(a, b => "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789"[b % 56]).join(""); }
   function drawSecret() {
     $("secretBox").innerHTML = admin.verified
-      ? "✅ Apps Script connection is set up."
+      ? "✅ The connection to the Cloudflare server is set up."
       : `⚠️ <b>One-time setup.</b> Apps Script "LC Panel" → Project Settings → Script Properties → Add script property: name <code>CLASS_SECRET</code>, value <code>${CLS.esc(admin.secret)}</code>. Then press "Test connection".`;
     if (!admin.verified) { showTab("setup"); return; }
     tickOnce();
@@ -2558,7 +2558,7 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
     });
   }
 
-  // ---------- Sayt limitlari (Full Mock platformasidagi kartaga o'xshash): Apps Script, Drive, GitHub Pages, Firebase, zaxira ----------
+  // ---------- Sayt limitlari: Cloudflare (server use.js), Drive, GitHub Pages, zaxira ----------
   const LIM_PAGES = "https://api.github.com/repos/dilshodustoz/hometask/git/trees/claude%2Fproject-thread-m5spia?recursive=1";
   let limPagesMb = null;
   function limPages() {   // sayt hajmi: GitHub'dagi fayllar yig'indisi (brauzerdan, 12 soatda bir marta)
@@ -2582,44 +2582,41 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
       ${max ? `<div class="lim-bar"><i class="${cls}" style="width:${pct}%"></i></div>` : ""}${sub ? `<div class="lim-sub">${sub}</div>` : ""}</div>`;
   }
   function limDraw(r) {
-    const L = r.lim || {}, M = L.lim || { trig_min: 90, uf: 20000, fb_mb: 1000, pages_mb: 1000 }, box = $("limBox");
+    const C = (r.lim || {}).cf || {}, X = C.max || {}, box = $("limBox");
     if (!box) return;
-    if (L.error) { box.textContent = "⚠️ " + L.error; return; }
-    const trigOk = r.trig && Date.now() - new Date(r.trig.at).getTime() < 3 * 3600e3;
-    const y = (L.hist || [])[0];
+    const trigOk = r.trig && Date.now() - new Date(r.trig.at).getTime() < 3600e3;
     const GB = 1073741824;
     box.classList.remove("muted");
     box.innerHTML = `<div><span class="lim-dot${trigOk ? "" : " off"}"></span><b>Permanent link</b> <span class="muted" style="font-size:13px">student cabinets</span>
         <a class="lim-link" href="${KAB_URL}" target="_blank" rel="noopener">${KAB_URL.replace(/^https:\/\//, "").replace(/\/$/, "")}</a></div>
-      ${limRow("Automatic jobs time", L.trig_ms != null ? L.trig_ms / 60000 : null, M.trig_min, "min", `Apps Script trigger: 90 minutes a day. Ran ${limNum(L.trig_n)} times today.`, 1)}
-      ${limRow("External requests", L.uf, M.uf, "", "Phone push, Gemini AI, backups: 20,000 a day.")}
-      ${limRow("Page requests", L.req, 0, "", "When students and you open pages. No daily limit (up to 30 at a time).")}
-      ${limRow("Google Drive storage", L.drive_used != null ? L.drive_used / GB : null, L.drive_limit ? Math.round(L.drive_limit / GB) : 15, "GB", "Shared with Gmail and Google Photos.", 1)}
-      ${limRow("Site size (GitHub Pages)", limPagesMb, M.pages_mb, "MB", "Pages and Listening audio. Above 800 MB the audio will need to be moved.")}
-      ${limRow("Firebase database", L.fb_bytes != null ? L.fb_bytes / 1048576 : null, M.fb_mb, "MB", "In-class tests. Based on the daily backup size" + (L.fb_at ? ", " + limAgo(L.fb_at) : "") + ".", 2)}
+      ${limRow("Site requests", C.req, X.req || 1e5, "", "Every time a page asks the Cloudflare server for something.")}
+      ${limRow("Database writes", C.w, X.w || 1e5, "", "Homework, scores, attendance, messages being saved.")}
+      ${limRow("Live class writes", C.rt_w, X.rt_w || 1e5, "", "In-class tests and speaking. A 90-minute class uses about 9,000.")}
+      ${limRow("Database size", C.size != null ? C.size / 1e6 : null, (X.size || 5e8) / 1e6, "MB", "All homework, results and tasks.", 1)}
+      ${limRow("Google Drive storage", C.drive_used != null ? C.drive_used / GB : null, C.drive_limit ? Math.round(C.drive_limit / GB) : 15, "GB", "Voice answers, audio and daily backups. Shared with Gmail and Google Photos.", 1)}
+      ${limRow("Site size (GitHub Pages)", limPagesMb, 1000, "MB", "Pages and Listening audio. Above 800 MB the audio will need to be moved.")}
       <div class="lim-row">🛟 Backup: ${r.backup ? limAgo(r.backup.at) : "none yet"}${r.backup && r.backup.folder ? ` · <a href="${CLS.esc(r.backup.folder)}" target="_blank" rel="noopener">open</a>` : ""}</div>
-      ${y ? `<div class="lim-sub" style="margin-top:10px">Yesterday (${CLS.esc(String(y.d).slice(8, 10) + "." + String(y.d).slice(5, 7))}): automatic jobs ~${limNum((y.tms || 0) / 60000, 1)} min, external requests ~${limNum(y.uf)}, page requests ~${limNum(y.req)}</div>` : ""}
-      ${trigOk ? "" : `<div class="lim-sub" style="margin-top:10px;color:var(--amber)">⚠️ The trigger hasn't run for 3 hours: automatic jobs may have stopped.</div>`}
-      <div class="lim-sub" style="margin-top:8px">Counting started on 9 Nov. Green = safe, yellow = over 60%, red = over 85%.</div>`;
+      ${C.y ? `<div class="lim-sub" style="margin-top:10px">Yesterday (${CLS.esc(String(C.y.d).slice(8, 10) + "." + String(C.y.d).slice(5, 7))}): site requests ~${limNum(C.y.req)}, database writes ~${limNum(C.y.w)}</div>` : ""}
+      ${trigOk ? "" : `<div class="lim-sub" style="margin-top:10px;color:var(--amber)">⚠️ Automatic jobs haven't run for an hour: they may have stopped.</div>`}
+      <div class="lim-sub" style="margin-top:8px">Counting started on 28 Dec. Green = safe, yellow = over 60%, red = over 85%.</div>`;
   }
   function limTop(r, err) {   // tepadagi doim ko'rinadigan holat: sayt ishlayaptimi + kun davomida to'lib boradigan 2 ta limit
     const pill = $("limPill"); if (!pill) return;
     pill.classList.remove("hide");
     const hdr = document.querySelector("header.topbar"), side = $("limSide");
-    if (err) { $("lpDot").className = "lim-dot bad"; $("lpSt").textContent = "No connection"; $("lpMs").innerHTML = ""; pill.title = "LC Panel did not respond: " + err;
+    if (err) { $("lpDot").className = "lim-dot bad"; $("lpSt").textContent = "No connection"; $("lpMs").innerHTML = ""; pill.title = "The server did not respond: " + err;
       hdr.dataset.st = "No connection"; hdr.dataset.c = "bad"; side.classList.add("hide"); return; }
-    const L = r.lim || {}, M = L.lim || { trig_min: 90, uf: 20000 };
-    const trigOk = r.trig && Date.now() - new Date(r.trig.at).getTime() < 3 * 3600e3;
+    const C = (r.lim || {}).cf || {}, X = C.max || {}, mr = X.req || 1e5, mw = X.w || 1e5;
+    const trigOk = r.trig && Date.now() - new Date(r.trig.at).getTime() < 3600e3;
     $("lpDot").className = "lim-dot" + (trigOk ? "" : " off");
     $("lpSt").textContent = trigOk ? "Site is running" : "Automatic jobs stopped";
     const m = (lab, used, max, txt) => { const pct = used != null ? Math.min(100, used / max * 100) : 0, c = pct >= 85 ? "d" : pct >= 60 ? "w" : "";
       return `<span class="lp-m"><span class="lp-l">${lab} </span>${used != null ? txt : "—"}<span class="lim-bar"><i class="${c}" style="width:${pct}%"></i></span></span>`; };
-    const tm = L.trig_ms != null ? L.trig_ms / 60000 : null;
-    $("lpMs").innerHTML = m("Auto jobs", tm, M.trig_min, limNum(tm) + "/" + M.trig_min + " min") + m("Requests", L.uf, M.uf, limNum(L.uf) + "/" + limNum(M.uf / 1000) + "k");
+    $("lpMs").innerHTML = m("Requests", C.req, mr, limNum(C.req) + "/" + limNum(mr / 1000) + "k") + m("Writes", C.w, mw, limNum(C.w) + "/" + limNum(mw / 1000) + "k");
     hdr.dataset.st = $("lpSt").textContent; hdr.dataset.c = trigOk ? "ok" : "off";
-    side.innerHTML = m("Automatic jobs", tm, M.trig_min, limNum(tm) + " / " + M.trig_min + " min") + m("External requests", L.uf, M.uf, limNum(L.uf) + " / " + limNum(M.uf));
-    side.classList.remove("hide"); side.title = pill.title;
-    pill.title = "Today (Tashkent): automatic jobs ~" + limNum(tm, 1) + " / " + M.trig_min + " min, external requests ~" + limNum(L.uf) + " / " + limNum(M.uf) + ". Details: Settings.";
+    side.innerHTML = m("Site requests", C.req, mr, limNum(C.req) + " / " + limNum(mr)) + m("Database writes", C.w, mw, limNum(C.w) + " / " + limNum(mw));
+    side.classList.remove("hide");
+    pill.title = side.title = "Cloudflare free plan, today (from 05:00): site requests ~" + limNum(C.req) + " / " + limNum(mr) + ", database writes ~" + limNum(C.w) + " / " + limNum(mw) + ". Details: Settings.";
   }
   function limTopLoad() { if (!admin.verified) return; api({ admin: "auto_get" }).then(r => { if (r.ok) limTop(r); else limTop(null, r.error); }).catch(e => limTop(null, e.message)); }
   $("limPill").onclick = () => showTab("setup"); $("limSide").onclick = () => showTab("setup");
@@ -2634,12 +2631,12 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
     box.innerHTML = `<label style="display:block;margin:4px 0"><input type="checkbox" data-au="remind" ${c.remind ? "checked" : ""}> 🔔 Remind non-submitters <input class="field" id="auH" value="${c.remind_h}" style="width:56px;min-height:32px;display:inline-block" inputmode="numeric"> hours before the deadline (once per task)</label>
       <label style="display:block;margin:4px 0 4px 24px"><input type="checkbox" data-au="remind24"> 📅 Also a first reminder 24 hours before the deadline (cabinet + phone)</label>
       <label style="display:block;margin:4px 0"><input type="checkbox" data-au="course"> 📥 When a Reading/Listening homework deadline ends, scores (and error log %) are written to Course ASSESSMENT automatically</label>
-      <label style="display:block;margin:4px 0"><input type="checkbox" data-au="backup"> 💾 Daily full backup (Course, results sheet, students, keys, tasks, Firebase) as one archive in the Drive "Hometask/Zaxira" folder (last 30 days + 1 per month). Once a week the archive is also sent to your Telegram by the bot</label>
+      <label style="display:block;margin:4px 0"><input type="checkbox" data-au="backup"> 💾 Daily full backup (Course, results sheet, students, keys, tasks, live classes) as one archive in the Drive "Hometask/Zaxira" folder (last 30 days + 1 per month). Once a week the archive is also sent to your Telegram by the bot</label>
       <div style="margin-top:10px;font-size:14px">
         <div>Last backup: <b>${r.backup ? CLS.esc(r.backup.name) + " · " + ago(r.backup.at) : "none yet"}</b>${r.backup && r.backup.files ? ` · ${r.backup.files} files, ${r.backup.bad && r.backup.bad.length || r.backup.errs && r.backup.errs.length ? `<span class="badge b-warn">has problems</span>` : `<span class="badge b-ok">verified</span>`}` : ""}${r.backup ? ` · <a href="${CLS.esc(r.backup.folder)}" target="_blank" rel="noopener">open folder</a>` : ""}</div>
-        ${r.backup && r.backup.files ? `<div class="muted">Firebase copy: ${r.backup.fb_at ? ago(r.backup.fb_at) : "none yet"} · Last copy to Telegram: ${r.backup.tg === true ? ago(r.backup.at) : r.backup.tg_last ? ago(r.backup.tg_last) : r.backup.tg ? "⚠️ " + CLS.esc(r.backup.tg) : "none yet"}</div>` : ""}
+        ${r.backup && r.backup.files ? `<div class="muted">Live class copy: ${r.backup.fb_at ? ago(r.backup.fb_at) : "none yet"} · Last copy to Telegram: ${r.backup.tg === true ? ago(r.backup.at) : r.backup.tg_last ? ago(r.backup.tg_last) : r.backup.tg ? "⚠️ " + CLS.esc(r.backup.tg) : "none yet"}</div>` : ""}
         <div class="muted">GitHub (site + audio) copy on Drive: ${r.github ? (r.github.done ? ago(r.github.at) + " · " + r.github.total + " updated files" : "in progress, " + r.github.left + " files left") + (r.github.errs ? ` <span class="badge b-warn">${r.github.errs} errors</span>` : "") + ` · <a href="${CLS.esc(r.github.folder)}" target="_blank" rel="noopener">open</a>` : "none yet (taken automatically once a week)"}</div>
-        <div>Hourly trigger: ${trigOk ? `<span class="badge b-ok">running</span> <span class="muted">${ago(r.trig.at)}</span>` : `<span class="badge b-warn">not connected</span> <span class="muted">for now these jobs run when this page is open. To connect: Guide → "Turn on automatic jobs".</span>`}</div>
+        <div>Automatic jobs (every 10 min): ${trigOk ? `<span class="badge b-ok">running</span> <span class="muted">${ago(r.trig.at)}</span>` : `<span class="badge b-warn">not running</span> <span class="muted">last run: ${r.trig ? ago(r.trig.at) : "none yet"}. Please tell Claude.</span>`}</div>
         ${r.tick && r.tick.did && Object.keys(r.tick.did).length ? `<div class="muted">Last run: ${ago(r.tick.at)} · ${CLS.esc(Object.keys(r.tick.did).map(k => k + ": " + r.tick.did[k]).join("; "))}</div>` : ""}
       </div>
       <div class="row" style="margin-top:10px"><button class="btn btn-secondary" id="auBk">💾 Back up now</button><button class="btn btn-secondary" id="auBkTg">📨 Send backup to Telegram</button></div>`;
