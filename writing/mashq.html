@@ -59,6 +59,9 @@
   #modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:70;padding:16px}
   #modal .box{background:#fff;border-radius:16px;max-width:440px;width:100%;padding:20px}
   #modal h3{margin:0 0 8px}#modal .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+  .pause{max-width:460px;margin:8vh auto 0;padding:28px 22px;text-align:center}.pause .big{font-size:2.6rem;line-height:1.2}.pause h2{justify-content:center;font-size:1.25rem;margin:6px 0 12px}
+  .pbar{height:10px;border-radius:6px;background:#ECECE8;overflow:hidden;margin-bottom:10px}.pbar i{display:block;height:100%;background:var(--primary)}
+  .pacts{display:flex;flex-direction:column;gap:10px;margin-top:16px}.pacts .btn{padding:13px;text-decoration:none;text-align:center}
   @media (max-width:560px){.opt{flex:1 1 100%}}
 </style>
 </head>
@@ -148,6 +151,7 @@
   function progress() {
     if (!R) return;
     const M = R.me;
+    if (M.v === 3) { if (R.phase === "new") { const w = workDone(); $("score").textContent = w.d + " / " + w.n; } return; }
     if (R.phase === "new") {
       const tot = M.A.length + M.B.length + M.C.length + M.D.length;
       const done = M.A.filter((x, i) => (ans.A[i] || "").trim() && (ans.A[i] || "").trim() !== x.s).length + ["B", "C", "D"].reduce((s, k) => s + M[k].filter((_, i) => ans[k][i] !== "" && ans[k][i] != null).length, 0);
@@ -170,7 +174,7 @@
   }
   function render() {
     const M = R.me, ph = R.phase, graded = !!R.g, out = [];
-    $("who").textContent = R.name; $("ttl").textContent = R.title + (R.deadline ? " · muddat: " + R.deadline : "");
+    $("who").textContent = R.name; $("ttl").textContent = R.title + (R.deadline ? " · deadline: " + R.deadline : "");
     if (M.v === 3 && ph !== "new") {   // v3 (o'yin): natija = birinchi urinishda to'g'ri kartalar foizi
       const q = (R.a1 && R.a1.st) || {}, miss = q.miss || {}, sec = { A: "✍️ Fix the mistake", B: "📘 Rule", C: "🔤 Spelling", D: "📖 Synonym" };
       const txt = (L, i) => { const x = ((M[L] || [])[i]) || {}; return L === "A" ? x.s : x.q; };
@@ -185,6 +189,18 @@
     }
     if (R.shut) {   // the deadline passed before the drill was submitted: the samples stay closed
       $("main").innerHTML = `<div class="banner re">⛔ The deadline (${esc(R.deadline)}) has passed. This drill and its samples are closed.</div>`; $("foot").classList.add("hide"); $("score").textContent = "—";
+      return;
+    }
+    if (M.v === 3) {   // v3 faqat o'yin ko'rinishida ishlanadi (28.12, Dilshod): ✕ bosilganda eski ro'yxat emas, shu "to'xtatildi" ekrani chiqadi
+      const w = workDone(), all = !!ans.st, pct = Math.round(100 * w.d / Math.max(1, w.n));
+      $("foot").classList.add("hide"); $("score").className = "pill"; $("score").textContent = w.d + " / " + w.n;
+      const back = `<a class="btn sec" href="../kabinet/">← Back to my tasks</a>`;
+      $("main").innerHTML = R.closed ? `<div class="sec pause"><div class="big">⛔</div><h2>The deadline has passed</h2><p class="hint">Deadline: ${esc(R.deadline)}. This drill is closed.</p><div class="pacts">${back}</div></div>`
+        : !oyinOn() ? `<div class="sec pause"><div class="big">⚠️</div><h2>The drill did not load</h2><p class="hint">Check your internet and reload the page.</p><div class="pacts"><button class="btn" onclick="location.reload()">Reload</button>${back}</div></div>`
+        : `<div class="sec pause"><div class="big">${all ? "🏁" : "⏸"}</div><h2>${all ? "All cards are done" : w.d ? "Drill paused" : "Ready to start?"}</h2>
+          <div class="pbar"><i style="width:${pct}%"></i></div><p class="hint"><b>${w.d} / ${w.n}</b> cards done. ${all ? "One step left: open the drill and submit it." : w.d >= w.n ? "Only the cards you missed are left to repeat." : w.d ? "Your progress is saved, you can continue at any time before the deadline." : ""}${R.deadline ? `<br>⏰ Deadline: <b>${esc(R.deadline)}</b>` : ""}</p>
+          <div class="pacts"><button class="btn" id="btnOyin">${all ? "Finish and submit" : w.d ? "▶ Continue" : "▶ Start"}</button>${back}</div></div>`;
+      if ($("btnOyin")) $("btnOyin").onclick = oyin;
       return;
     }
     if (ph === "new") {
@@ -258,7 +274,6 @@
     $("score").className = "pill" + (ph === "done" ? " ok" : "");
     $("score").textContent = ph === "done" ? R.pct + "%" : graded ? "✅ " + R.g.ok + "/" + R.g.n : "—";
     if (ph === "new" && R.closed) $("main").insertAdjacentHTML("afterbegin", `<div class="banner re">⛔ The deadline (${esc(R.deadline)}) has passed.</div>`);
-    if (oyinOn()) { $("main").insertAdjacentHTML("afterbegin", `<button class="btn" id="btnOyin" style="width:100%;margin-bottom:14px;padding:13px">🎮 Continue as a game</button>`); $("btnOyin").onclick = oyin; }
     progress();
   }
   function submit() {
@@ -305,7 +320,7 @@
       render();
       if (r.phase === "new" && r.closed && st && st.phase === "new" && !msg) { autoSubmit(); return; }   // muddat o'tgan, lekin qurilmada ishlangan qism bor
       if (oyinOn() && !msg) oyin();
-      if (msg) modal("Yuborildi ✅", msg);
+      if (msg) modal("Submitted ✅", msg);
     }).catch(() => { $("who").textContent = "⛔ Internet error"; $("main").innerHTML = `<div class="banner re">Please reload the page.</div>`; });
   }
   if (!KEY || !TID || !API) { $("who").textContent = "⛔ Wrong link"; return; }
