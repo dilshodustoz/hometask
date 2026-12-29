@@ -835,7 +835,10 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
   <h2 class="card-title" style="font-size:1.1rem;margin-bottom:6px">IELTS Practice</h2>
   <p class="muted" style="margin:0 0 16px">Only the teacher can access this control page.</p>
   <div class="muted" id="authWait" style="margin:4px 0 8px"><i class="at-sp" aria-hidden="true"></i> Checking sign-in…</div>
-  <button class="btn btn-primary hide" id="btnLogin">Sign in with Google</button>
+  <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+    <button class="btn btn-primary hide" id="btnGoogle" style="min-width:240px">Sign in with Google</button>
+    <button class="btn btn-secondary hide" id="btnLogin" style="min-width:240px">🔑 Sign in with password</button>
+  </div>
   <div class="msg" id="loginMsg"></div>
 </div>
 
@@ -1503,10 +1506,16 @@ html[data-th=glass] .tb-right .seg button.active{background:rgba(255,255,255,.9)
     authByBtn = true;
     auth.signInWithPopup(p).catch(e => { $("loginMsg").textContent = "Could not sign in: " + e.message; });
   };
+  // 29.12: ikki yo'l: Google yoki parol (ikkalasi ham Cloudflare'dan bir xil 1 yillik token oladi)
+  $("btnGoogle").onclick = () => {
+    authByBtn = true; $("loginMsg").textContent = "";
+    const go = auth.signInWithGoogle ? auth.signInWithGoogle() : auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+    go.catch(e => { if (!/popup-closed|cancelled-popup/.test(e.code || "")) $("loginMsg").textContent = "Could not sign in with Google: " + e.message; });
+  };
   // 27.11: Firebase sahifa ochilganda kirish yozuvini tekshirib, tokenni yangilaydi (internet sekin bo'lsa bir necha soniya).
   // Shu vaqtda "Google bilan kirish" tugmasi ko'rinib, kirish so'ralayotgandek tuyulardi. Endi javob kelguncha faqat "tekshirilmoqda" ko'rinadi.
   let authKnown = false;
-  const showLoginBtn = () => { $("authWait").classList.add("hide"); $("btnLogin").classList.remove("hide"); };
+  const showLoginBtn = () => { $("authWait").classList.add("hide"); $("btnLogin").classList.remove("hide"); if (!auth.hasGoogle || auth.hasGoogle()) $("btnGoogle").classList.remove("hide"); };
   setTimeout(() => { if (!authKnown) { showLoginBtn(); if (!$("loginMsg").textContent) $("loginMsg").textContent = "Slow internet, checking sign-in… Wait or sign in again."; } }, 20000);
   // 27.11: qurilma eslab qolinadi — oldin kirilgan bo'lsa sahifa Firebase javobini kutmay darhol ochiladi
   // (admin sozlamalari nusxasi localStorage'da). Firebase so'rovlari kirish tekshiruvi tugaguncha o'zi kutib turadi.
