@@ -372,6 +372,29 @@ window.RT_BASE = "https://lc-server.ielts-lms.workers.dev";
 
   // ---------- ustoz kirishi: parol (Google o'rniga). firebase.auth() bilan bir xil ko'rinish ----------
   const TK = "rt_tok", EM = "dtogaymurod@gmail.com";
+  // 29.12: Google bilan kirish (parolga qo'shimcha). Haqiqiy Firebase Auth faqat bir lahza Google ID tokenini olish uchun ishlatiladi:
+  // server uni tekshirib, parol bilan bir xil 1 yillik token beradi; Firebase'dagi kirish darhol o'chiriladi (Safari muammosi qaytmaydi).
+  const REAL = typeof firebase.auth === "function" ? firebase.auth : null;
+  let gA = null;
+  const gAuth = () => {
+    if (!gA && REAL && firebase.apps && firebase.apps.length) { try { gA = REAL(); gA.setPersistence("none").catch(() => {}); } catch (e) { gA = null; } }
+    return gA;
+  };
+  if (REAL) { const pre = () => { try { gAuth(); } catch (e) {} }; if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", pre); else setTimeout(pre, 0); }
+  function googleIn() {
+    const a = gAuth();
+    if (!a) { const e = new Error("Google sign-in is not available on this page. Use the password."); e.code = "auth/no-google"; return Promise.reject(e); }
+    const p = new REAL.GoogleAuthProvider(); p.setCustomParameters({ login_hint: EM });
+    return a.signInWithPopup(p).then(c => c.user.getIdToken())
+      .then(idt => fetch(BASE + "/rt/.login", { method: "POST", headers: { "content-type": "text/plain;charset=utf-8" }, body: JSON.stringify({ google: idt }) }))
+      .then(r => r.json())
+      .then(j => {
+        a.signOut().catch(() => {});
+        if (!j.ok) { const e = new Error(j.error || "Error"); e.code = "auth/rt"; throw e; }
+        try { localStorage.setItem(TK, j.tok); } catch (e) {}
+        const u = mkUser(j.tok); setUser(u, j.tok); return { user: u };
+      }, e => { try { a.signOut().catch(() => {}); } catch (x) {} throw e; });
+  }
   const authCbs = [], idCbs = [];
   let user = null;
   function mkUser(t) { return { uid: "teacher", email: EM, emailVerified: true, displayName: "Dilshod", providerData: [], getIdToken: () => Promise.resolve(t), getIdTokenResult: () => Promise.resolve({ token: t, claims: { email: EM } }), reload: () => Promise.resolve(), toJSON: () => ({ uid: "teacher", email: EM }) }; }
@@ -385,11 +408,16 @@ window.RT_BASE = "https://lc-server.ielts-lms.workers.dev";
     return new Promise((res, rej) => {
       const bg = document.createElement("div");
       bg.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:99999;font-family:system-ui,-apple-system,sans-serif";
-      bg.innerHTML = '<form style="background:#fff;color:#0f172a;border-radius:14px;padding:22px;width:min(340px,90vw);box-shadow:0 10px 40px rgba(0,0,0,.25)"><div style="font-weight:700;font-size:17px;margin-bottom:12px">🔑 Teacher password</div><input type="password" name="password" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px"><div class="m" style="color:#b91c1c;font-size:13px;min-height:18px;margin:8px 0"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="c" style="padding:9px 14px;border:0;border-radius:9px;background:#e2e8f0;cursor:pointer;font-size:14px">Cancel</button><button type="submit" style="padding:9px 16px;border:0;border-radius:9px;background:#111827;color:#fff;font-weight:600;cursor:pointer;font-size:14px">Sign in</button></div></form>';
+      bg.innerHTML = '<form style="background:#fff;color:#0f172a;border-radius:14px;padding:22px;width:min(340px,90vw);box-shadow:0 10px 40px rgba(0,0,0,.25)"><div style="font-weight:700;font-size:17px;margin-bottom:12px">🔑 Teacher password</div><input type="password" name="password" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:11px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px"><div class="m" style="color:#b91c1c;font-size:13px;min-height:18px;margin:8px 0"></div><div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">' + (REAL ? '<button type="button" class="g" style="padding:9px 14px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;cursor:pointer;font-size:14px;margin-right:auto">G Google</button>' : '') + '<button type="button" class="c" style="padding:9px 14px;border:0;border-radius:9px;background:#e2e8f0;cursor:pointer;font-size:14px">Cancel</button><button type="submit" style="padding:9px 16px;border:0;border-radius:9px;background:#111827;color:#fff;font-weight:600;cursor:pointer;font-size:14px">Sign in</button></div></form>';
       document.body.appendChild(bg);
       const f = bg.querySelector("form"), inp = bg.querySelector("input"), msg = bg.querySelector(".m"), btn = bg.querySelector("button[type=submit]");
       setTimeout(() => inp.focus(), 50);
       bg.querySelector(".c").onclick = () => { bg.remove(); const e = new Error("Cancelled"); e.code = "auth/popup-closed-by-user"; rej(e); };
+      const gb = bg.querySelector(".g");
+      if (gb) gb.onclick = () => {
+        msg.style.color = "#475569"; msg.textContent = "Signing in with Google…"; gb.disabled = true;
+        googleIn().then(r => { bg.remove(); res(r); }, e => { gb.disabled = false; msg.style.color = "#b91c1c"; msg.textContent = /popup-closed|cancelled-popup/.test(e.code || "") ? "" : (e.message || "Error"); });
+      };
       f.onsubmit = ev => {
         ev.preventDefault(); if (!inp.value) return;
         msg.style.color = "#475569"; msg.textContent = "Checking…"; btn.disabled = true;
@@ -407,7 +435,7 @@ window.RT_BASE = "https://lc-server.ielts-lms.workers.dev";
     get currentUser() { return user; },
     onAuthStateChanged(cb) { authCbs.push(cb); setTimeout(() => cb(user), 0); return () => { const i = authCbs.indexOf(cb); if (i >= 0) authCbs.splice(i, 1); }; },
     onIdTokenChanged(cb) { idCbs.push(cb); setTimeout(() => cb(user), 0); return () => { const i = idCbs.indexOf(cb); if (i >= 0) idCbs.splice(i, 1); }; },
-    signInWithPopup: () => askPass(), signInWithRedirect: () => askPass(), getRedirectResult: () => Promise.resolve({ user: null, credential: null }),
+    signInWithPopup: () => askPass(), signInWithGoogle: () => googleIn(), hasGoogle: () => !!REAL, signInWithRedirect: () => askPass(), getRedirectResult: () => Promise.resolve({ user: null, credential: null }),
     setPersistence: () => Promise.resolve(), useEmulator() {}, languageCode: null, useDeviceLanguage() {},
     signOut() {
       let t = null; try { t = localStorage.getItem(TK); localStorage.removeItem(TK); } catch (e) {}
